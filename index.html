@@ -6778,7 +6778,7 @@ async function ensureGfitToken(){
 }
 
 async function syncGoogleFit(){
-  if(!gfitConnected()){ renderGfitDisconnectedState(); return; }
+  if(!ghealthConnected()){ renderGfitDisconnectedState(); return; }
   const label = document.getElementById('gfit-sync-label');
   if(label) label.textContent = 'Syncing…';
 
