@@ -6617,10 +6617,8 @@ function updateKeyStatus(){
 async function anthropicCall(prompt, maxTokens=1000, imageContent=null, systemPrompt=null){
   const userKey = localStorage.getItem('fos_api_key');
   const backendUrl = gfitBackendUrl();
-
   // Prepend system identity if provided
   const fullPrompt = systemPrompt ? systemPrompt + '\n\n' + prompt : prompt;
-
   if(userKey && userKey.startsWith('sk-ant-')){
     // Direct call with user's own key
     let userContent = imageContent && imageContent.length
@@ -6647,37 +6645,38 @@ async function anthropicCall(prompt, maxTokens=1000, imageContent=null, systemPr
     const data=await resp.json();
     return data.content?.map(b=>b.text||'').join('')||'';
   }
-
   // Proxy via backend (no user key needed — key is in Vercel environment)
   if(!backendUrl){ openKeyModal(); throw new Error('no_key'); }
+
+  // Backend now requires a signed-in Supabase user (added as a security fix —
+  // this endpoint used to accept unauthenticated requests from anyone).
+  // Attach the current session token the same way getValidToken() is already
+  // used for account-linking elsewhere in the app.
+  const authToken = await getValidToken().catch(()=>null);
+  if(!authToken){
+    throw new Error('Please sign in to use AI features — open Account & Sync from the menu.');
+  }
+
   const body = { prompt: fullPrompt, maxTokens };
   if(imageContent && imageContent.length) body.imageContent = imageContent;
   const resp = await fetch(`${backendUrl}/api/ai/chat`,{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization': `Bearer ${authToken}`,
+    },
     body:JSON.stringify(body),
   });
   if(!resp.ok){
     const err=await resp.json().catch(()=>({error:`HTTP ${resp.status}`}));
-    throw new Error(err.error||`AI proxy error ${resp.status}`);
+    let msg = err.error||`AI proxy error ${resp.status}`;
+    // Surface the new quota/auth error cases from the backend with clearer wording
+    if(resp.status===401){ msg = 'Your session has expired — please sign in again to use AI features.'; }
+    if(resp.status===429){ msg = err.error || 'Daily AI request limit reached — try again tomorrow.'; }
+    throw new Error(msg);
   }
   const data=await resp.json();
   return data.content?.map(b=>b.text||'').join('')||'';
-}
-
-function showAIError(contentEl, loadingEl, msg){
-  if(loadingEl) loadingEl.style.display='none';
-  if(!contentEl) return;
-  contentEl.style.display='block';
-  if(msg==='no_key'){
-    contentEl.innerHTML=`<div class="warn">⚠️ <strong>AI unavailable.</strong> The backend server is not configured. Contact the app admin or add your own API key via the 🔑 button.</div>`;
-    return;
-  }
-  const keyHint=msg.toLowerCase().includes('key')||msg.toLowerCase().includes('auth')
-    ? `<div style="margin-top:10px;padding:10px;background:rgba(255,149,0,.08);border-radius:6px;font-size:12px">
-        <strong>Key issue detected.</strong> Your saved key has been cleared. Click <strong>🔑 API Key</strong> in the top-right to enter a fresh key from <a href="https://console.anthropic.com" target="_blank" style="color:var(--acc)">console.anthropic.com</a>.
-       </div>` : '';
-  contentEl.innerHTML=`<div class="warn"><strong>API error:</strong> ${msg}${keyHint}</div>`;
 }
 
 // ===== GOOGLE FIT INTEGRATION =====
