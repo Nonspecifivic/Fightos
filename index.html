@@ -2015,6 +2015,29 @@ html,body{
 <div class="tab" id="tab-trackers">
   <div class="tip">Connect Google Health to automatically import heart rate, sleep, steps and calories from your watch directly into your AI coach briefs and dashboard.</div>
 
+  <!-- ── HEALTH HUB: every source, then the daily timeline ── -->
+  <div class="card" id="hub-card">
+    <div class="card-header">
+      <h3>🔗 Connections</h3>
+      <button class="btn btn-ghost" id="hub-sync" style="font-size:11px;padding:5px 10px;display:none" onclick="loadHub({sync:true})">↻ Sync now</button>
+    </div>
+    <div id="hub-msg" role="status" aria-live="polite" style="display:none;padding:10px 14px;font-size:12px;line-height:1.6;border-bottom:1px solid var(--bdr)"></div>
+    <div id="hub-sources"></div>
+  </div>
+  <div class="card" id="hub-chart-card" style="display:none">
+    <div class="card-header"><h3 id="hub-chart-title">Last 30 days</h3></div>
+    <div class="card-body">
+      <div id="hub-metrics" role="group" aria-label="Choose a reading" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+      <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <span class="stat-v" id="hub-now"></span><span style="font-size:12px;color:var(--mut2)" id="hub-now-sub"></span>
+      </div>
+      <div id="hub-chart" style="position:relative;touch-action:pan-y"></div>
+      <details style="margin-top:8px"><summary style="font-size:12px;color:var(--mut2);cursor:pointer;min-height:32px;display:flex;align-items:center">Show as a table</summary>
+        <div style="max-height:240px;overflow:auto"><table id="hub-table" style="width:100%;font-size:12px;border-collapse:collapse"></table></div>
+      </details>
+    </div>
+  </div>
+
   <!-- ── ATHLETEDATA CARD (shown only for the linked account) ── -->
   <div class="card" id="ad-card" style="display:none">
     <div class="card-header">
@@ -2584,6 +2607,7 @@ function showTab(id){
   if(id==='coach') renderSavedBriefs();
   if(id==='training'){ refreshTrainingDateInputs(); }
   if(id==='body'){ refreshBodyDateInputs(); renderBodyLog(); }
+  if(id==='trackers') loadHub();
 }
 
 // Handle browser back gesture / hardware back button
@@ -7253,6 +7277,192 @@ function initGoogleFit(){
   }
 }
 
+// ===== HEALTH HUB =====
+// The server keeps the Google sign-in and one value per day for each reading.
+// This page only shows them. A missing day is a gap, never a zero.
+const HUB_METRICS = {
+  hrv:         { name:'HRV',        unit:'ms',   dp:0 },
+  resting_hr:  { name:'Resting HR', unit:'bpm',  dp:0 },
+  sleep_min:   { name:'Sleep',      unit:'',     fmt:m=>fmtMins(Math.round(m)) },
+  weight_kg:   { name:'Weight',     unit:'kg',   dp:1 },
+  body_fat_pct:{ name:'Body fat',   unit:'%',    dp:1 },
+  kcal:        { name:'Food',       unit:'kcal', dp:0 },
+};
+const HUB_READINGS = { 'daily-heart-rate-variability':'HRV', 'daily-resting-heart-rate':'resting HR', sleep:'sleep', steps:'steps', weight:'weight', 'body-fat':'body fat', 'nutrition-log':'food' };
+const HUB_NORMAL_MIN = 14;
+let hub = { google:null, days:[], loading:false, metric:'hrv', error:'' };
+let hubRequest = 0; // a newer request, or signing out, makes older replies void
+
+async function hubFetch(action, { method='GET', body, query='' }={}){
+  const token = await getValidToken();
+  const res = await fetch(`${ACCT.backendUrl||gfitBackendUrl()}/api/health?action=${action}${query}`, {
+    method, headers:{ 'Authorization':`Bearer ${token}`, ...(body&&{'Content-Type':'application/json'}) }, ...(body&&{body:JSON.stringify(body)}),
+  });
+  const d = await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(/^Unknown action/.test(d.error||'') ? 'The FightOS server needs its health hub update first' : res.status===401 ? 'Your FightOS sign-in has expired. Sign in again to see your connections' : d.error || `The server replied with an error (${res.status})`);
+  return d;
+}
+const hubDaysAgo = n => { const d=new Date(); d.setDate(d.getDate()-n); return localDateStr(d); };
+function clearHub(){ hubRequest++; if(!ghealthConnected()) window.gfitLiveData=null; hub={ google:null, days:[], loading:false, metric:'hrv', error:'' }; renderHub(); }
+
+async function loadHub({sync=false}={}){
+  if(!isSignedIn()){ renderHub(); return; }
+  if(hub.loading) return;
+  const request = ++hubRequest;
+  hub.loading=true; hub.error=''; renderHub();
+  let google=hub.google, days=hub.days, error='';
+  try{
+    // The timeline syncs first, so ask for connection status after it
+    days = (await hubFetch('timeline', { query:`&from=${hubDaysAgo(29)}&to=${todayStr()}${sync?'&sync=now':''}` })).days;
+    google = (await hubFetch('connections')).sources[0];
+  }catch(e){ error = e instanceof TypeError ? 'Could not reach the FightOS server. Check your connection' : e.message; }
+  if(request !== hubRequest) return;
+  hub={ ...hub, google, days, error, loading:false };
+  // Coaches read gfitLiveData. Where the older Google card isn't in use, fill it from here
+  const day=[...days].reverse().find(d=>d.date>=hubDaysAgo(1) && ['resting_hr','sleep_min','steps'].some(k=>d.metrics[k]));
+  if(!ghealthConnected() && day){
+    const v=k=>day.metrics[k]?.value ?? null;
+    window.gfitLiveData={ heart_rate:{ resting:v('resting_hr') }, steps:day.date===todayStr()?v('steps'):null, calories:{}, sleep:{ hours:v('sleep_min')&&Math.round(v('sleep_min')/6)/10 }, weight:{ kg:v('weight_kg') } };
+  }
+  renderHub();
+}
+
+async function connectHub(){
+  try{
+    const { url } = await hubFetch('connect', { method:'POST', body:{ tz:Intl.DateTimeFormat().resolvedOptions().timeZone } });
+    window.location.href = url;
+  }catch(e){ hub.error=e.message; renderHub(); }
+}
+async function disconnectHub(){
+  if(!confirm('Disconnect Google Health? Readings already in FightOS stay.')) return;
+  try{ await hubFetch('disconnect', { method:'POST' }); hubRequest++; hub.loading=false; if(!ghealthConnected()) window.gfitLiveData=null; await loadHub(); }
+  catch(e){ hub.error=e.message; renderHub(); }
+}
+
+// Google sends people back with #health_grant or #health_error
+async function handleHubReturn(){
+  const p = new URLSearchParams(window.location.hash.slice(1));
+  const grant=p.get('health_grant'), error=p.get('health_error');
+  if(!grant && !error) return;
+  window.history.replaceState(history.state,'',window.location.pathname);
+  hubRequest++; hub.loading=true; // so opening the page doesn't load before the sign-in is saved
+  showTab('trackers');
+  const stop = error || (!isSignedIn() && 'Sign in to FightOS, then connect Google Health again');
+  if(stop){ hub.loading=false; if(isSignedIn()) await loadHub(); hub.error=stop; renderHub(); return; }
+  try{ await hubFetch('finish', { method:'POST', body:{ grant } }); hub.loading=false; await loadHub(); }
+  catch(e){ hub.loading=false; hub.error=e.message; renderHub(); }
+}
+
+function hubAgo(iso){
+  if(!iso) return 'not synced yet';
+  const min=Math.max(0,Math.round((Date.now()-Date.parse(iso))/60000));
+  return min<1?'synced just now':min<60?`synced ${min} min ago`:min<1440?`synced ${Math.round(min/60)} h ago`:`synced ${fmtDateShort(localDateStr(new Date(iso)))}`;
+}
+function hubRow({icon,name,pill,tone,lines=[],actions=''}){
+  return `<div class="row" style="align-items:flex-start;gap:10px"><div style="flex:1;min-width:0">
+    <div style="font-size:13px;font-weight:600">${icon} ${esc(name)}</div>
+    ${lines.filter(Boolean).map(l=>`<div style="font-size:12px;color:var(--mut2);line-height:1.6;margin-top:2px;overflow-wrap:anywhere">${esc(l)}</div>`).join('')}
+    ${actions?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${actions}</div>`:''}</div>
+    <span class="pill ${tone}" style="flex-shrink:0">${esc(pill)}</span></div>`;
+}
+
+function renderHub(){
+  const box=document.getElementById('hub-sources'); if(!box) return;
+  const g=hub.google, signedIn=isSignedIn(), connected=g&&g.status!=='not_connected';
+  const msg=document.getElementById('hub-msg');
+  msg.textContent = hub.error || (hub.loading ? (connected&&g.last_sync_at ? 'Syncing…' : 'Loading. The first sync reads 90 days, so it can take a minute…') : '');
+  msg.style.display = msg.textContent ? 'block' : 'none';
+  msg.style.color = hub.error ? 'var(--ora)' : 'var(--mut2)';
+  const syncBtn=document.getElementById('hub-sync');
+  syncBtn.style.display = connected&&g.status!=='needs_reconnect' ? '' : 'none';
+  syncBtn.disabled = hub.loading;
+
+  // The older Google card only matters on a device still using it
+  document.getElementById('gfit-connect-card').style.display = signedIn && g && !ghealthConnected() ? 'none' : '';
+
+  const btn=(label,fn,main)=>`<button class="btn ${main?'btn-acc':'btn-ghost'}" style="font-size:12px;padding:8px 14px" onclick="${fn}">${label}</button>`;
+  const rows=[];
+  if(!signedIn){
+    rows.push(hubRow({icon:'💚',name:'Google Health',pill:'Sign in first',tone:'pill-ora',lines:['Sign in to FightOS to connect your watch and scale.'],actions:btn('Sign in','openAccountModal()',true)}));
+  } else if(!g){
+    rows.push(hubRow({icon:'💚',name:'Google Health',pill:hub.loading?'Checking…':'Unknown',tone:'pill-blu',lines:['Watch, scale and any food app linked to Google Health.']}));
+  } else if(!connected){
+    rows.push(hubRow({icon:'💚',name:'Google Health',pill:'Not connected',tone:'pill-ora',
+      lines:['Brings in sleep, HRV, resting HR, steps, weight, body fat and food. FightOS can read these but never change them.', g.last_date&&`Saved readings up to ${fmtDateShort(g.last_date)}`],actions:btn('Connect Google Health','connectHub()',true)}));
+  } else {
+    const failed=Object.entries(g.last_error||{});
+    const gaps=Object.entries(g.gaps||{}).filter(([,d])=>d.length).map(([m,d])=>`${m==='steps'?'steps':(HUB_METRICS[m]?.name||m)} ${d.length}`);
+    const expired=g.status==='needs_reconnect';
+    rows.push(hubRow({icon:'💚',name:'Google Health',
+      pill: expired?'Reconnect':g.status==='error'?'Sync problem':failed.length?'Partly synced':'Connected ✓', tone: expired||g.status==='error'||failed.length?'pill-ora':'pill-grn',
+      lines:[ expired?'Google ended the connection. Your saved readings are safe. If this happens weekly, your Google Cloud app is still in Testing.' : `${hubAgo(g.last_sync_at).replace(/^./,c=>c.toUpperCase())}${g.last_date?` · newest reading ${fmtDateShort(g.last_date)}`:''}`,
+        !expired&&g.last_date&&(gaps.length?`Days missing in the last 28: ${gaps.join(', ')}`:'No gaps in the last 28 days'),
+        !expired&&failed.length&&`Could not read ${failed.map(([t,e])=>t==='sync'?e:`${HUB_READINGS[t]||t} (${e})`).join('; ')}` ],
+      actions:(expired||g.status==='error'?btn('Reconnect','connectHub()',true):'')+btn('Disconnect','disconnectHub()') }));
+    const food=[...hub.days].reverse().find(d=>d.metrics.kcal);
+    rows.push(hubRow({icon:'🍽️',name:'MacroFactor',pill:food?'Arriving ✓':'No food yet',tone:food?'pill-grn':'pill-blu',
+      lines:[food?`Newest food day ${fmtDateShort(food.date)}, through Google Health`:'Turn on nutrition in MacroFactor and in Health Connect, then let Google Health read it.']}));
+  }
+  const last=sortByDateDesc(getTrainingLog().filter(t=>!t.isMissedDay))[0];
+  rows.push(hubRow({icon:'🥋',name:'FightOS logs',pill:signedIn?'Connected ✓':'This device only',tone:signedIn?'pill-grn':'pill-ora',lines:[last?`Newest session ${fmtDateShort(last.date)}`:'No sessions logged yet']}));
+  rows.push(hubRow({icon:'🥚',name:'Pip',pill:'Coming next',tone:'pill-blu',lines:['Training minutes, water and habits from your activity pet.']}));
+  rows.push(hubRow({icon:'🌸',name:'Clue',pill:'Coming later',tone:'pill-blu',lines:['Period dates and flow, imported from your Clue file.']}));
+  box.innerHTML=rows.join('');
+  renderHubChart();
+}
+
+const hubFmt = (m,v) => { const c=HUB_METRICS[m]; return c.fmt ? c.fmt(v) : `${Number(v).toLocaleString(userLocale,{maximumFractionDigits:c.dp})}${c.unit?(c.unit==='%'?'%':' '+c.unit):''}`; };
+
+function renderHubChart(){
+  const card=document.getElementById('hub-chart-card');
+  const present=Object.keys(HUB_METRICS).filter(m=>hub.days.some(d=>d.metrics[m]));
+  card.style.display = isSignedIn()&&present.length ? 'block' : 'none';
+  if(!present.length) return;
+  if(!present.includes(hub.metric)) hub.metric=present[0];
+  const m=hub.metric, c=HUB_METRICS[m];
+  document.getElementById('hub-metrics').innerHTML=present.map(k=>`<button class="pill" aria-pressed="${k===m}" onclick="hub.metric='${k}';renderHubChart()" style="cursor:pointer;min-height:34px;padding:6px 12px;font-size:12px;font-family:inherit;border:1px solid ${k===m?'var(--blu)':'var(--bdr2)'};background:${k===m?'var(--blu)':'transparent'};color:${k===m?'var(--surf)':'var(--txt)'}">${HUB_METRICS[k].name}</button>`).join('');
+  document.getElementById('hub-chart-title').textContent=`${c.name}, last 30 days`;
+
+  const pts=hub.days.map((d,i)=>({i,date:d.date,...(d.metrics[m]||{value:null})}));
+  const have=pts.filter(p=>p.value!=null), latest=have[have.length-1], normal=latest.normal;
+  document.getElementById('hub-now').textContent=hubFmt(m,latest.value);
+  document.getElementById('hub-now-sub').textContent=`${latest.date===todayStr()?'today':fmtDateShort(latest.date)}${m==='kcal'?'':normal!=null?` · your normal is ${hubFmt(m,normal)}`:` · still learning your normal (${latest.normal_days||0} of ${HUB_NORMAL_MIN} days)`}`;
+
+  const host=document.getElementById('hub-chart');
+  const W=Math.max(280,host.clientWidth||320), H=170, L=m==='sleep_min'?52:40, R=10, T=12, B=22;
+  const vals=have.map(p=>p.value).concat(normal!=null?[normal]:[]);
+  let lo=Math.min(...vals), hi=Math.max(...vals); const padV=(hi-lo||Math.abs(hi)*0.05||1)*0.12; lo-=padV; hi+=padV;
+  const X=i=>L+i*(W-L-R)/Math.max(pts.length-1,1), Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  // A missing day breaks the line. A reading with gaps both sides still shows as a dot.
+  const runs=[]; let run=[];
+  for(const p of pts){ if(p.value==null){ if(run.length) runs.push(run); run=[]; } else run.push(p); }
+  if(run.length) runs.push(run);
+  const ticks=[0,.5,1].map(t=>lo+padV+(hi-lo-2*padV)*t);
+  const dateIdx=[0,Math.round((pts.length-1)/2),pts.length-1];
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${esc(c.name)} over the last 30 days. Latest ${esc(hubFmt(m,latest.value))}" style="display:block">
+    ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bdr)"/><text x="${L-6}" y="${Y(v)+3.5}" text-anchor="end" font-size="10" fill="var(--mut2)">${esc(m==='sleep_min'?hubFmt(m,v):Number(v).toLocaleString(userLocale,{maximumFractionDigits:hi-lo<6?1:0}))}</text>`).join('')}
+    ${dateIdx.map((i,n)=>`<text x="${X(i)}" y="${H-5}" text-anchor="${['start','middle','end'][n]}" font-size="10" fill="var(--mut2)">${esc(fmtDateShort(pts[i].date))}</text>`).join('')}
+    ${normal!=null?`<line x1="${L}" x2="${W-R}" y1="${Y(normal)}" y2="${Y(normal)}" stroke="var(--mut2)" stroke-width="1.5" stroke-dasharray="4 4"/>`:''}
+    ${runs.map(r=>r.length>1?`<polyline points="${r.map(p=>`${X(p.i)},${Y(p.value)}`).join(' ')}" fill="none" stroke="var(--blu)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`:`<circle cx="${X(r[0].i)}" cy="${Y(r[0].value)}" r="3" fill="var(--blu)"/>`).join('')}
+    <circle cx="${X(latest.i)}" cy="${Y(latest.value)}" r="4.5" fill="var(--blu)" stroke="var(--surf)" stroke-width="2"/>
+    <g id="hub-cross" style="display:none;pointer-events:none"><line y1="${T}" y2="${H-B}" stroke="var(--mut2)"/><circle r="4.5" fill="var(--blu)" stroke="var(--surf)" stroke-width="2"/></g>
+  </svg>${normal!=null?'<div style="font-size:11px;color:var(--mut2);margin-top:2px">Dashed line: your average over the 60 days before</div>':''}
+  <div id="hub-tip" style="display:none;position:absolute;top:0;pointer-events:none;background:var(--surf3);color:var(--txt);border:1px solid var(--bdr2);border-radius:8px;padding:5px 9px;font-size:12px;white-space:nowrap"></div>`;
+
+  const svg=host.querySelector('svg'), cross=host.querySelector('#hub-cross'), tip=host.querySelector('#hub-tip');
+  svg.onpointermove=svg.onpointerdown=e=>{
+    const r=svg.getBoundingClientRect(), i=Math.max(0,Math.min(pts.length-1,Math.round(((e.clientX-r.left)*W/r.width-L)/((W-L-R)/Math.max(pts.length-1,1))))), p=pts[i];
+    cross.style.display='block';
+    const [line,dot]=cross.children; line.setAttribute('x1',X(i)); line.setAttribute('x2',X(i));
+    dot.style.display=p.value==null?'none':''; if(p.value!=null){ dot.setAttribute('cx',X(i)); dot.setAttribute('cy',Y(p.value)); }
+    tip.innerHTML='<strong></strong> <span style="color:var(--mut2)"></span>';
+    tip.firstChild.textContent=p.value==null?'No reading':hubFmt(m,p.value); tip.lastChild.textContent=fmtDateShort(p.date);
+    tip.style.display='block'; tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,X(i)*r.width/W-tip.offsetWidth/2))+'px';
+  };
+  svg.onpointerleave=()=>{ cross.style.display='none'; tip.style.display='none'; };
+  document.getElementById('hub-table').innerHTML=`<tr><th style="text-align:left;padding:4px 0">Day</th><th style="text-align:right">${esc(c.name)}</th></tr>`+[...pts].reverse().map(p=>`<tr style="border-top:1px solid var(--bdr)"><td style="padding:5px 0">${esc(fmtDateShort(p.date))}</td><td style="text-align:right">${p.value==null?'No reading':esc(hubFmt(m,p.value))}</td></tr>`).join('');
+}
+
 // ===== ATHLETEDATA (recovery + Renpho) =====
 // Only the linked account gets data; the backend tells everyone else
 // { available:false } and they stay on Google Health. Read-only.
@@ -7734,7 +7944,7 @@ const ACCT={user:null,accessToken:null,refreshToken:null,expiresAt:0,backendUrl:
 
 function loadAccountSession(){ try{ const s=JSON.parse(localStorage.getItem('fos_account')||'null'); if(s){ ACCT.user=s.user;ACCT.accessToken=s.accessToken;ACCT.refreshToken=s.refreshToken;ACCT.expiresAt=s.expiresAt;ACCT.backendUrl=s.backendUrl||DEFAULT_BACKEND_URL||''; } else { ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }catch(e){ ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }
 function saveAccountSession(){ try{ localStorage.setItem('fos_account',JSON.stringify({user:ACCT.user,accessToken:ACCT.accessToken,refreshToken:ACCT.refreshToken,expiresAt:ACCT.expiresAt,backendUrl:ACCT.backendUrl})); }catch(e){} }
-function clearAccountSession(){ clearRecovery(); ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} }
+function clearAccountSession(){ clearRecovery(); ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} clearHub(); }
 function isSignedIn(){ return !!(ACCT.user&&ACCT.accessToken); }
 
 async function getValidToken(){
@@ -8093,6 +8303,7 @@ async function loadFromCloud(){
     ACCT.lastSynced=new Date().toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'});
     saveAccountSession(); updateSyncBadge();
     syncAthleteData({cloudOk:true});
+    loadHub();
   }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); syncAthleteData(); }
 }
 
@@ -8212,7 +8423,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
       try{ renderWaterDisplay(); renderWaterLog(); }catch(e){}
       try{ renderNutritionStats(profile); }catch(e){}
       try{ renderBodyLog(); }catch(e){}
-      try{ handleAccountOAuthCallback(); checkLinkResult(); }catch(e){}
+      try{ handleAccountOAuthCallback(); checkLinkResult(); handleHubReturn(); }catch(e){}
       if(isSignedIn()) loadFromCloud().catch(()=>{});
     }, 0);
 
@@ -8229,6 +8440,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
           try{ renderDashboard(); renderCal(); renderTrainingLog(); renderFoodLog(); }catch(e){}
           try{ renderMatchRecord(); renderMatchHistory(); renderSavedBriefs(); }catch(e){}
           ensureAppShell();
+          handleHubReturn();
         }, 0);
       } else {
         document.getElementById('main-app').style.display='none';
@@ -9116,7 +9328,7 @@ function renderDashAIBanner(){
             if(tabId==='mobility')     { try{renderMobilityLog();}catch(e){} }
             if(tabId==='analysis')     { try{renderMatchRecord();renderMatchHistory();}catch(e){} }
             if(tabId==='coach')        { try{renderSavedBriefs();}catch(e){} }
-            if(tabId==='trackers')     { try{syncGoogleFit();syncAthleteData({force:true});}catch(e){} }
+            if(tabId==='trackers')     { try{syncGoogleFit();syncAthleteData({force:true});await loadHub({sync:true});}catch(e){} }
           }
         }catch(e){ console.error('PTR refresh error:', e); }
 
