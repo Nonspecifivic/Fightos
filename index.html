@@ -7372,7 +7372,7 @@ function renderHub(){
   syncBtn.disabled = hub.loading;
 
   // The older Google card only matters on a device still using it
-  document.getElementById('gfit-connect-card').style.display = connected && !ghealthConnected() ? 'none' : '';
+  document.getElementById('gfit-connect-card').style.display = signedIn && g && !ghealthConnected() ? 'none' : '';
 
   const btn=(label,fn,main)=>`<button class="btn ${main?'btn-acc':'btn-ghost'}" style="font-size:12px;padding:8px 14px" onclick="${fn}">${label}</button>`;
   const rows=[];
