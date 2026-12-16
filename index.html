@@ -2680,18 +2680,19 @@ function buildAthleteContext(){
   // ── Body & recovery ──
   const lastBody   = sortByDateDesc(bodyLog)[0];
   const todayBody  = bodyLog.find(b=>b.date===today);
-  const soreness   = todayBody?.soreness ?? lastBody?.soreness ?? null;
-  const sleepH     = todayBody?.sleepHours ?? lastBody?.sleepHours ?? null;
-  const sleepHHMM  = todayBody?.sleepHHMM ?? lastBody?.sleepHHMM ?? null;
-  const sleepQ     = todayBody?.sleepQuality ?? lastBody?.sleepQuality ?? null;
-  const injNotes   = todayBody?.injuries || lastBody?.injuries || profile.injuries || 'none';
+  // An older check-in is always given with its date, never as today's
+  const asOf       = b => b && b.date!==today ? ` (from ${fmtDate(b.date)} check-in, not today)` : '';
+  const checkIn    = todayBody || lastBody;
+  const soreTxt    = checkIn?.soreness!=null ? `${checkIn.soreness}/10${asOf(checkIn)}` : 'not logged';
+  const injNotes   = checkIn?.injuries ? checkIn.injuries+asOf(checkIn) : profile.injuries || 'none';
 
   // Avg soreness & sleep last 7 days
-  const body7 = sortByDateDesc(bodyLog).slice(0,7);
+  const weekStart7 = new Date(now); weekStart7.setDate(weekStart7.getDate()-6);
+  const body7 = bodyLog.filter(b=>b.date>=localDateStr(weekStart7) && b.date<=today);
   const avgSoreness = body7.length ? (body7.reduce((s,b)=>s+(b.soreness||0),0)/body7.length).toFixed(1) : null;
-  const avgSleep    = body7.filter(b=>b.sleepHours).length
-    ? (body7.filter(b=>b.sleepHours).reduce((s,b)=>s+b.sleepHours,0)/body7.filter(b=>b.sleepHours).length).toFixed(1)
-    : null;
+  const watchNights = recoveryUsable() ? (adData.week||[]).filter(d=>d.sleep_min).map(d=>d.sleep_min/60) : [];
+  const nights      = watchNights.length ? watchNights : body7.filter(b=>b.sleepHours).map(b=>b.sleepHours);
+  const avgSleep    = nights.length ? (nights.reduce((a,b)=>a+b,0)/nights.length).toFixed(1) : null;
 
   // ── Nutrition ──
   const todayFood = foodLog.filter(f=>f.date===today);
@@ -2767,6 +2768,11 @@ function buildAthleteContext(){
   // ── Recovery and wearable data: AthleteData first, Google Health as fallback ──
   const adToday = recoveryIsToday();
   const wearSleep = adToday && adData.today.sleep_min ? Math.round(adData.today.sleep_min/6)/10 : gf?.sleep?.hours;
+  // One sleep figure for last night: the watch's if there is one, else today's check-in
+  const sleepTxt = (adToday && adData.today.sleep_min ? fmtMins(adData.today.sleep_min)+' (watch)'
+    : wearSleep ? wearSleep+'h (watch)'
+    : todayBody?.sleepHHMM || (todayBody?.sleepHours ? todayBody.sleepHours+'h' : 'not logged today'))
+    + (todayBody?.sleepQuality ? ` – felt: ${todayBody.sleepQuality}` : '');
   let trackerCtx = recoveryContext();
   if(gf && adToday){
     if(gf.heart_rate?.current) trackerCtx += `\n  Current HR: ${gf.heart_rate.current}bpm`;
@@ -2809,7 +2815,7 @@ Protein: ${macros.protein}g (${macros.protPerKg}g/kg) | Carbs: ${macros.carbs}g 
 Diet preference: ${profile.diet||'none'} | Cutting adaptation: ${tdeeResult.isCutting&&tdeeResult.toCut>2?'yes (−5% TDEE)':'no'}
 
 ═══ TODAY (${today}) ═══
-Sleep: ${sleepHHMM||sleepH?(sleepHHMM||sleepH+'h')+(sleepQ?' – '+sleepQ:''):'not logged'} | Soreness: ${soreness!==null?soreness+'/10':'not logged'}
+Sleep last night: ${sleepTxt} | Soreness: ${soreTxt}
 Nutrition: ${tCal?`${tCal} kcal / ${calTarget} kcal (${Math.round(tCal/calTarget*100)}%) | P:${tPro}g C:${tCarb}g F:${tFat}g`:'not logged yet'}
 Water: ${(waterML/1000).toFixed(1)}L / ${profile.waterTarget||3.5}L (${waterPct}%)
 ${trackerCtx}
@@ -3424,8 +3430,8 @@ async function generateMobilityRoutine(){
 
   // Get today's body check-in for context
   const bodyLog    = JSON.parse(localStorage.getItem('fos_body_log')||'[]');
-  const todayBody  = bodyLog.find(b=>b.date===todayStr())||bodyLog[0];
-  const bodyNote   = todayBody ? `Body check-in: soreness ${todayBody.soreness}/10, sleep ${todayBody.sleepHours||'?'}h` : 'No body check-in logged today';
+  const todayBody  = bodyLog.find(b=>b.date===todayStr());
+  const bodyNote   = todayBody ? `Body check-in today: soreness ${todayBody.soreness}/10` : 'No body check-in logged today';
 
   const prompt = `You are an elite mobility and movement coach specialising in combat sports athletes. Generate a complete, actionable mobility routine.
 
@@ -4054,7 +4060,7 @@ CORE RULES (apply to every response):
 3. Be direct and specific — confident coach voice, not a chatbot
 4. Maintain numerical consistency — if you calculate 2,200 kcal, that number stays the same everywhere
 5. Prioritise data: AthleteData > Google Health > manual FightOS logs > profile targets. Exception: logged sessions and RPE are the authority on training load, because wearables under-read wrestling and grappling. Never prescribe rest on a readiness score alone — it needs support from HRV, resting HR, sleep, soreness or RPE
-6. Flag data conflicts rather than silently ignoring them (e.g. logged sleep vs wearable sleep differs)
+6. Flag data conflicts only when they would change your advice. Small gaps between a typed-in figure and a measured one are normal (for sleep, anything under 45 minutes): use the measured one without comment
 7. Always factor in the full picture: training load + recovery + nutrition + hydration + comp timeline + cycle phase
 8. When missed training days or injuries are logged, reflect that in load and recovery recommendations
 9. Tone: direct, brief, evidence-based. No bullet-point overload. Short sentences.
