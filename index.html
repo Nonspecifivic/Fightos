@@ -1360,8 +1360,8 @@ html,body{
         <div><label class="lbl">Date</label><input type="date" id="tr-date"></div>
         <div><label class="lbl">Session type</label>
           <select id="tr-type" onchange="onSessionTypeChange(this.value)">
-            <option>BJJ — Drilling</option><option>BJJ — Sparring / Rolling</option>
-            <option>Wrestling</option><option>MMA sparring</option>
+            <option>BJJ — Drilling</option><option>BJJ — Sparring / Rolling</option><option>BJJ</option>
+            <option>Wrestling</option><option>Judo</option><option>MMA sparring</option>
             <option>Boxing / Striking</option><option>Muay Thai</option>
             <option>CrossFit — WOD</option><option>CrossFit — Weightlifting</option><option>CrossFit — Gymnastics</option>
             <option>Strength & Conditioning</option><option>Cardio / Roadwork</option>
@@ -2671,9 +2671,8 @@ function buildAthleteContext(){
   const recentMissed = sortByDateDesc(missedDays).slice(0,3);
   const wsStart    = new Date(now); wsStart.setDate(wsStart.getDate()-((now.getDay()+6)%7));
   const thisWeek   = training.filter(s=>{ try{ const d=parseDate(s.date); return d>=wsStart&&d<=now&&!s.isMissedDay; }catch(e){return false;} });
-  const avgRPE     = recent7.filter(s=>!s.isMissedDay).length
-    ? (recent7.filter(s=>!s.isMissedDay).reduce((s,t)=>s+(t.rpe||5),0)/recent7.filter(s=>!s.isMissedDay).length).toFixed(1)
-    : null;
+  const rated      = recent7.filter(s=>!s.isMissedDay&&s.rpe);
+  const avgRPE     = rated.length ? (rated.reduce((s,t)=>s+t.rpe,0)/rated.length).toFixed(1) : null;
   const lastSess   = sortByDateDesc(training.filter(s=>!s.isMissedDay))[0];
   const daysSince  = lastSess ? Math.round((now-parseDate(lastSess.date))/86400000) : null;
   const hardCount  = recent7.filter(s=>!s.isMissedDay&&s.rpe>=8).length;
@@ -2822,8 +2821,8 @@ Nutrition: ${yCal?`${yCal} kcal | Protein: ${yPro}g`:'not logged'}
 Avg sleep: ${avgSleep?avgSleep+'h':'—'} | Avg soreness: ${avgSoreness?avgSoreness+'/10':'—'} | Avg water: ${avgWater?avgWater+'L/day':'—'}
 
 ═══ TRAINING LOG ══════
-This week: ${thisWeek.length} sessions | Days since last session: ${daysSince!==null?daysSince:'unknown'} | Hard sessions (RPE≥8): ${hardCount}/last 7 | Avg RPE: ${avgRPE||'—'}
-${recent7.filter(s=>!s.isMissedDay).slice(0,6).map(s=>`• ${fmtDate(s.date)}: ${s.type}${s.dur?' '+s.dur+'min':''} RPE:${s.rpe||'—'}${s.focus?' – '+s.focus.slice(0,40):''}`).join('\n')||'No sessions logged'}
+This week: ${thisWeek.length} sessions | Days since last session: ${daysSince!==null?daysSince:'unknown'} | Hard sessions (RPE≥8): ${hardCount}/last 7 | Avg RPE: ${avgRPE||'—'} (from ${rated.length} rated of ${recent7.filter(s=>!s.isMissedDay).length})
+${recent7.filter(s=>!s.isMissedDay).slice(0,6).map(s=>`• ${fmtDate(s.date)}: ${s.type}${s.dur?' '+s.dur+'min':''} RPE:${s.rpe||'not rated'}${s.avgHr?` avg HR ${s.avgHr}`:''}${s.hardMin!=null?` (${s.hardMin} min hard)`:''}${s.focus?' – '+s.focus.slice(0,40):''}`).join('\n')||'No sessions logged'}
 ${missedCtx}
 
 STRENGTH (recent): ${recentStr.length?recentStr.map(s=>`${fmtDate(s.date)}: ${s.focus||'session'} ${s.dur?s.dur+'min':''}${s.exercises?' ['+s.notes+']':''}`).join(' | '):'none logged'}
@@ -3677,7 +3676,8 @@ function deleteActivityEntry(type, idOrIdx){
   // Try id match first, fall back to index
   const byId = entries.findIndex(e=>e.id===idOrIdx);
   const [removed] = entries.splice(byId>=0 ? byId : idOrIdx, 1);
-  if(type==='weight' && removed) skipWeightImport(removed.date);
+  if(type==='weight' && removed) skipImport('weight', removed.date);
+  if(type==='training') skipImport('sessions', removed?.ghId);
   saveLogEntries(type, entries);
   // Re-render the relevant list
   const renders = {
@@ -3808,7 +3808,7 @@ function saveActivityEdit(type, idOrIdx){
     }
     entries[i] = {...entries[i], date, soreness:parseInt(g('ae-soreness'))??entries[i].soreness, sleepHours, sleepHHMM, injuries:g('ae-injuries')};
   } else if(type==='weight'){
-    if(date !== entries[i].date) skipWeightImport(entries[i].date);
+    if(date !== entries[i].date) skipImport('weight', entries[i].date);
     entries[i] = {...entries[i], date, val:parseFloat(g('ae-val'))||entries[i].val};
     // Re-sort by date after edit so order stays correct
     entries.sort((a,b)=>{ try{ return parseDate(a.date)-parseDate(b.date); }catch(e){ return 0; } });
@@ -4173,7 +4173,10 @@ function saveTraining(){
     id:Date.now(),date,type,dur:parseInt(dur)||60,rpe,mood,focus,coach,
     ...(isCF&&{cfWod,cfFormat,cfScore,cfRx,cfMovements})
   };
-  log.unshift(entry);
+  // Already imported from Google Health and not rated? These are its details.
+  const imported=log.find(e=>e.source==='google_health' && !e.rpe && e.date===date && sessionFamily(e.type)===sessionFamily(type));
+  if(imported) Object.assign(imported, {...entry, id:imported.id, dur:parseInt(dur)||imported.dur});
+  else log.unshift(entry);
   saveTrainingLog(log);
   renderTrainingLog();
   renderCal();
@@ -4276,12 +4279,13 @@ function renderTrainingLog(){
     const cfBadge=s.cfWod?'<span style="font-size:10px;color:var(--ora);margin-left:4px">'+s.cfWod+(s.cfScore?' · '+s.cfScore:'')+' '+(s.cfRx||'')+'</span>':'';
     return '<div class="row" style="align-items:flex-start" id="tr-row-'+s.id+'">'
       +'<div style="flex:1;min-width:0">'
-      +'<div style="font-weight:500;font-size:13px">'+s.type+' · '+s.dur+' min '+cfBadge+'</div>'
-      +'<div style="font-size:11px;color:var(--mut2)">'+fmtDate(s.date)+(s.coach?' · '+esc(s.coach):'')+' '+(s.mood?'· '+s.mood:'')+'</div>'
+      +'<div style="font-weight:500;font-size:13px">'+esc(s.type)+' · '+s.dur+' min '+cfBadge+'</div>'
+      +'<div style="font-size:11px;color:var(--mut2)">'+fmtDate(s.date)+(s.startTime?' '+s.startTime:'')+(s.coach?' · '+esc(s.coach):'')+(s.mood?' · '+s.mood:'')+(s.avgHr?' · avg HR '+s.avgHr:'')+(s.source==='google_health'?' · Google Health':'')+'</div>'
       +(s.focus?'<div style="font-size:11px;color:var(--mut2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.focus)+'</div>':'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:8px">'
-      +(s.rpe?'<span class="pill '+pillClass+'">RPE '+s.rpe+'</span>':'')
+      +(s.rpe?'<span class="pill '+pillClass+'">RPE '+s.rpe+'</span>'
+        :'<select data-id="'+s.id+'" onchange="rateSession(this.dataset.id*1,this.value)" aria-label="Rate effort" style="width:auto;padding:3px 6px;font-size:11px;border-color:var(--ora);color:var(--ora)"><option value="">Rate effort</option>'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'">RPE '+n+'</option>').join('')+'</select>')
       +'<button data-id="'+s.id+'" onclick="editTrainingSession(this.dataset.id*1)" style="padding:3px 7px;border-radius:5px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-size:11px;cursor:pointer">✏️</button>'
       +'<button data-id="'+s.id+'" onclick="deleteTrainingSession(this.dataset.id*1)" style="padding:3px 7px;border-radius:5px;border:1px solid rgba(255,59,48,.2);background:transparent;color:var(--acc2);font-size:11px;cursor:pointer">✕</button>'
       +'</div></div>';
@@ -4289,6 +4293,7 @@ function renderTrainingLog(){
 }
 function deleteTrainingSession(id){
   if(!confirm('Delete this session?')) return;
+  skipImport('sessions', getTrainingLog().find(s=>s.id===id)?.ghId);
   const log=getTrainingLog().filter(s=>s.id!==id);
   saveTrainingLog(log);
   renderTrainingLog();
@@ -4321,7 +4326,7 @@ function editTrainingSession(id){
       <div><label class="lbl">Duration (min)</label><input type="number" id="edit-tr-dur" value="${s.dur}"></div>
       <div><label class="lbl">RPE</label>
         <select id="edit-tr-rpe">
-          ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===s.rpe?'selected':''}>${n}</option>`).join('')}
+          ${s.rpe?'':'<option value="" selected>Not rated</option>'}${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===s.rpe?'selected':''}>${n}</option>`).join('')}
         </select>
       </div>
     </div>
@@ -4336,7 +4341,9 @@ function editTrainingSession(id){
   if(row) row.before(form);
   else document.getElementById('training-log-list').before(form);
   // Set current type
-  document.getElementById('edit-tr-type').value=s.type;
+  const typeSel=document.getElementById('edit-tr-type');
+  if(![...typeSel.options].some(o=>o.value===s.type)) typeSel.add(new Option(s.type));
+  typeSel.value=s.type;
   form.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
@@ -4741,7 +4748,7 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 
 // Training colour by type
 const typeColors={competition:'#FF3B30',camp:'#E8FF00','weigh-in':'#FF9500',training:'#448AFF',recovery:'#00E676'};
-const sessionColors={BJJ:'#448AFF',MMA:'#E8FF00',Wrestling:'#FF9500',Boxing:'#FF3B30','Muay Thai':'#BF5FFF',CrossFit:'#00E676',Strength:'#FF9500',Cardio:'#00E676',Recovery:'#30D158',default:'#888'};
+const sessionColors={BJJ:'#448AFF',MMA:'#E8FF00',Wrestling:'#FF9500',Judo:'#FF6B9D',Boxing:'#FF3B30','Muay Thai':'#BF5FFF',CrossFit:'#00E676',Strength:'#FF9500',Cardio:'#00E676',Recovery:'#30D158',default:'#888'};
 
 function getSessionColor(type){
   for(const[k,v] of Object.entries(sessionColors)) if(type.includes(k)) return v;
@@ -4826,7 +4833,7 @@ function makeDay(y,m,d,other){
     sessions.slice(0,4).forEach(s=>{
       const dot=document.createElement('div');
       dot.style.cssText=`width:5px;height:5px;border-radius:50%;background:${getSessionColor(s.type)};flex-shrink:0`;
-      dot.title=`${s.type} · RPE ${s.rpe}`;
+      dot.title=s.type+(s.rpe?` · RPE ${s.rpe}`:'');
       dotRow.appendChild(dot);
     });
     if(sessions.length>4){
@@ -4892,10 +4899,10 @@ function openDayPanel(ds){
       <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--mut2);margin-bottom:6px">Training sessions</div>
       ${sessions.map(s=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 9px;background:var(--surf2);border-radius:7px;margin-bottom:4px;border-left:3px solid ${getSessionColor(s.type)}">
         <div style="flex:1">
-          <div style="font-size:13px;font-weight:500">${s.type} · ${s.dur} min</div>
+          <div style="font-size:13px;font-weight:500">${esc(s.type)} · ${s.dur} min</div>
           <div style="display:flex;gap:8px;align-items:center;margin-top:2px">
-            <span style="font-size:11px;color:var(--mut2)">${s.mood} ${s.coach?'· '+esc(s.coach):''}</span>
-            <span class="pill ${s.rpe>=8?'pill-red':s.rpe>=6?'pill-acc':'pill-blu'}" style="font-size:9px">RPE ${s.rpe}</span>
+            <span style="font-size:11px;color:var(--mut2)">${[s.startTime,s.mood,esc(s.coach)].filter(Boolean).join(' · ')}</span>
+            <span class="pill ${s.rpe>=8?'pill-red':s.rpe>=6?'pill-acc':'pill-blu'}" style="font-size:9px">${s.rpe?'RPE '+s.rpe:'Not rated'}</span>
           </div>
           ${s.focus?`<div style="font-size:11px;color:var(--mut2);margin-top:3px">${esc(s.focus)}</div>`:''}
           ${s.cfWod?`<div style="font-size:11px;color:var(--ora);margin-top:2px">🏋️ ${s.cfWod} · ${s.cfScore||''} ${s.cfRx||''}</div>`:''}
@@ -7273,7 +7280,7 @@ async function syncAthleteData({force=false, cloudOk=false}={}){
     const userId = ACCT.user?.id;
     try{
       const token = await getValidToken();
-      const res = await fetch(`${ACCT.backendUrl||gfitBackendUrl()}/api/health?action=recovery`, { headers:{'Authorization':`Bearer ${token}`} });
+      const res = await fetch(`${ACCT.backendUrl||gfitBackendUrl()}/api/health?action=recovery${localStorage.getItem('fos_sessions_imported')?'':'&days=30'}`, { headers:{'Authorization':`Bearer ${token}`} });
       const d = await res.json().catch(()=>({}));
       if(ACCT.user?.id !== userId) return; // signed out or switched while loading
       if(!res.ok){
@@ -7287,17 +7294,22 @@ async function syncAthleteData({force=false, cloudOk=false}={}){
       }
     }catch(e){ adError = adData ? 'Could not reach the server' : ''; }
   }
-  if(cloudOk && adData) importRenphoWeights(adData.weights||[]);
+  if(cloudOk && adData){ importRenphoWeights(adData.weights||[]); importSessions(adData.sessions); }
   renderRecovery();
 }
 
 // Fills days with no weight entry. Never touches an existing entry, and never
 // brings back a day that was deleted or moved.
-function weightSkips(){ try{ return JSON.parse(localStorage.getItem('fos_weight_skip')||'[]'); }catch(e){ return []; } }
-function skipWeightImport(date){ localStorage.setItem('fos_weight_skip', JSON.stringify([...new Set([...weightSkips(), date])].slice(-60))); }
+// The lists live in the profile so that every device learns about a deletion.
+const importSkips = kind => new Set([...(loadProfile()?.importSkips?.[kind]||[]), ...(kind==='weight' ? readJSON('fos_weight_skip',[]) : [])]);
+function skipImport(kind, key){
+  const p=loadProfile(); if(!p || !key) return;
+  p.importSkips={...p.importSkips, [kind]:[...new Set([...(p.importSkips?.[kind]||[]), key])].slice(-100)};
+  saveProfile(p);
+}
 function importRenphoWeights(weights){
   const log = getLogEntries('weight');
-  const taken = new Set([...log.map(w=>w.date), ...weightSkips()]);
+  const taken = new Set([...log.map(w=>w.date), ...importSkips('weight')]);
   const profile = loadProfile();
   const perKg = profile?.weightUnit==='lbs' ? 2.20462 : 1;
   const added = weights.filter(w=>!taken.has(w.date))
@@ -7311,6 +7323,45 @@ function importRenphoWeights(weights){
   renderDashboard();
 }
 
+// ── Training sessions logged in Google Health ──
+const GH_TYPES = { WRESTLING:'Wrestling', JIU_JITSU:'BJJ', JUDO:'Judo', CROSSFIT:'CrossFit — WOD', BOXING:'Boxing / Striking', KICKBOXING:'Boxing / Striking', MUAY_THAI:'Muay Thai',
+  STRENGTH_TRAINING:'Strength & Conditioning', WEIGHTS:'Strength & Conditioning', WEIGHTLIFTING:'Strength & Conditioning', HIIT:'Strength & Conditioning', CIRCUIT_TRAINING:'Strength & Conditioning',
+  RUNNING:'Cardio / Roadwork', YOGA:'Recovery / Mobility', STRETCHING:'Recovery / Mobility', PILATES:'Recovery / Mobility' };
+const ghType = x => GH_TYPES[x.type] || x.name || 'Training';
+// Two names for the same kind of session, so one session is never listed twice
+function sessionFamily(type){
+  const t=String(type).toLowerCase();
+  return ['wrestling','bjj','judo','crossfit','mma'].find(k=>t.includes(k)) || (/box|strik|muay/.test(t)?'striking':/strength/.test(t)?'strength':/cardio|run/.test(t)?'cardio':/recovery|mobility/.test(t)?'recovery':t);
+}
+const ghFields = x => ({ ghId:x.id, startTime:x.start.slice(11,16), ...(x.avg_hr&&{avgHr:x.avg_hr}), ...(x.hard_min!=null&&{hardMin:x.hard_min}) });
+
+// Google has no effort score, so imported sessions have no RPE until she rates them
+function importSessions(sessions){
+  if(!sessions) return;
+  const log=getTrainingLog(), skip=importSkips('sessions');
+  const known=new Set(log.map(e=>e.ghId).filter(Boolean));
+  let changed=false;
+  for(const x of sessions){
+    if(known.has(x.id) || skip.has(x.id)) continue;
+    const type=ghType(x);
+    // Already logged by hand that day? Link the two instead of adding a copy.
+    const mine=log.find(e=>!e.ghId && !e.isMissedDay && e.date===x.date && sessionFamily(e.type)===sessionFamily(type));
+    if(mine) Object.assign(mine, ghFields(x));
+    else log.push({ id:Date.parse(x.start), date:x.date, type, dur:x.minutes, rpe:null, mood:'', focus:'', coach:'', source:'google_health', ...ghFields(x) });
+    changed=true;
+  }
+  localStorage.setItem('fos_sessions_imported','1');
+  if(!changed) return;
+  saveTrainingLog(sortByDateDesc(log));
+  renderTrainingLog(); renderCal(); renderDashboard();
+}
+function rateSession(id, rpe){
+  const log=getTrainingLog(), s=log.find(e=>e.id===id);
+  if(!s) return;
+  s.rpe=parseInt(rpe)||null;
+  saveTrainingLog(log); renderTrainingLog(); renderCal();
+}
+
 function renderRecovery(){
   const card = document.getElementById('ad-card');
   if(card){
@@ -7319,7 +7370,7 @@ function renderRecovery(){
     badge.textContent = adError ? 'Sync problem' : 'Connected ✓';
     badge.className   = 'pill ' + (adError ? 'pill-ora' : 'pill-grn');
     document.getElementById('ad-status').textContent = adError
-      ? `${adError}. FightOS is using Google Health and your logs until this clears.`
+      ? `${adError}. FightOS is using Google Health and your logs until this clears, and new sessions won't import.`
       : adData ? `Readings from ${adData.as_of?fmtDateShort(adData.as_of):'—'} · updated ${new Date(adFetchedAt).toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'})}` : '';
   }
   const box = document.getElementById('dash-recovery');
@@ -7945,7 +7996,7 @@ function claimDeviceFor(userId){
   const prev = localStorage.getItem('fos_sync_user');
   if(userId) localStorage.setItem('fos_sync_user', userId);
   if(!prev || !userId || prev===userId) return true;
-  [...Object.values(SYNC_KEYS).map(c=>c.key), 'fos_sync_base','fos_water_history','fos_weight_skip','fos_str_draft','fos_str_program', AD_CACHE_KEY, 'gfit_latest','ghealth_access_token','ghealth_refresh_token','ghealth_expires_at']
+  [...Object.values(SYNC_KEYS).map(c=>c.key), 'fos_sync_base','fos_water_history','fos_weight_skip','fos_sessions_imported','fos_str_draft','fos_str_program', AD_CACHE_KEY, 'gfit_latest','ghealth_access_token','ghealth_refresh_token','ghealth_expires_at']
     .forEach(k=>localStorage.removeItem(k));
   location.reload();
   return false;
@@ -8847,8 +8898,8 @@ function renderDashboard(){
   const bodyLogAll = JSON.parse(localStorage.getItem('fos_body_log')||'[]');
   const lastBody   = recentBodyCheck(bodyLogAll);
   const soreness   = lastBody?.soreness ?? null;
-  const recentSess = trainingLog.filter(s=>!s.isMissedDay).slice(0,5);
-  const avgRPE     = recentSess.length?(recentSess.reduce((s,t)=>s+(t.rpe||5),0)/recentSess.length).toFixed(1):null;
+  const ratedSess  = trainingLog.filter(s=>!s.isMissedDay).slice(0,5).filter(s=>s.rpe);
+  const avgRPE     = ratedSess.length?(ratedSess.reduce((s,t)=>s+t.rpe,0)/ratedSess.length).toFixed(1):null;
 
   // ── Stat grid — TARGETS only (no live today values; those are in mini-cards below) ──
   const grid = document.getElementById('dash-stat-grid');
