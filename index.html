@@ -30,21 +30,13 @@ html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"DM Sans
 .app{display:flex;flex-direction:row;height:100vh;width:100%;} /* old rule — overridden by layout CSS below */
 /* TOPBAR */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:54px;flex-shrink:0;background:var(--surf);border-bottom:1px solid var(--bdr);}
-.logo{font-family:"Bebas Neue",sans-serif;font-size:20px;letter-spacing:4px;color:var(--acc);}
-.logo em{color:var(--mut2);font-style:normal;font-size:11px;letter-spacing:1px;margin-left:6px;}
-.top-right{display:flex;align-items:center;gap:8px;}
 .topbar-btn{padding:5px 11px;border-radius:20px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);cursor:pointer;font-family:"DM Sans",sans-serif;font-size:11px;transition:all .15s;white-space:nowrap;}
 .topbar-btn:hover{border-color:var(--acc);color:var(--acc);}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#000;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
-.ai-badge{padding:4px 10px;background:rgba(232,255,0,.08);border:1px solid rgba(232,255,0,.2);border-radius:20px;font-size:11px;color:var(--acc);}
 /* NAV */
 .nav{display:none!important;}
 .nav::-webkit-scrollbar{display:none;}
-.nb{padding:10px 13px;border:none;background:transparent;color:var(--mut2);font-family:"DM Sans",sans-serif;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .15s;border-bottom:2px solid transparent;flex-shrink:0;}
 /* old nav rules removed */
-.nb:hover{color:var(--txt);}
-.nb.active{color:var(--txt);border-bottom-color:var(--acc);}
-.nb .dot{display:none;}
 /* PTR */
 #ptr-indicator{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surf);border-bottom:1px solid var(--bdr);font-size:12px;color:var(--mut2);height:0;overflow:hidden;transition:height .2s ease,color .15s;}
 #ptr-indicator.ptr-visible{height:48px;}
@@ -135,17 +127,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.6;}
 .meal-name{font-size:13px;font-weight:500;}.meal-macros{font-size:10px;color:var(--mut2);margin-top:2px;}
 .meal-kcal{font-family:"Bebas Neue",sans-serif;font-size:18px;color:var(--acc);}
 /* TRACKERS */
-.tracker-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bdr);}
-.tracker-card:last-child{border-bottom:none;}
-.tracker-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
-.tracker-name{font-size:13px;font-weight:600;}.tracker-desc{font-size:11px;color:var(--mut2);margin-top:1px;}
-.connect-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap;}
-.connect-btn.connected{border-color:rgba(0,230,118,.3);color:var(--grn);}
 /* CYCLE */
-.phase-bar{display:flex;border-radius:6px;overflow:hidden;height:7px;margin-bottom:8px;}
-.phase-legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
-.phase-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mut2);}
-.phase-dot{width:7px;height:7px;border-radius:2px;}
 /* MOOD */
 .mood-row{display:flex;gap:7px;margin-bottom:12px;}
 .mood-btn{width:42px;height:42px;border-radius:10px;border:1px solid var(--bdr2);background:var(--surf2);font-size:20px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
@@ -182,7 +164,6 @@ textarea{resize:vertical;min-height:70px;line-height:1.6;}
 .ob-input,.ob-select{width:100%;background:var(--surf2);border:1.5px solid var(--bdr2);border-radius:var(--radius-sm);padding:11px 13px;color:var(--txt);font-family:"DM Sans",sans-serif;font-size:15px;outline:none;transition:border-color .15s;}
 .ob-input:focus,.ob-select:focus{border-color:var(--acc);}
 .ob-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.ob-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
 .ob-chips{display:flex;gap:8px;flex-wrap:wrap;}
 .ob-chip{padding:8px 14px;border-radius:20px;border:1.5px solid var(--bdr2);background:transparent;color:var(--mut2);font-family:"DM Sans",sans-serif;font-size:13px;cursor:pointer;transition:all .15s;}
 .ob-chip:hover{border-color:rgba(232,255,0,.4);color:var(--txt);}
@@ -346,7 +327,7 @@ html,body{
 @media(min-width:1024px){
   .dash-desktop-grid{
     display:grid;
-    grid-template-columns:1fr 340px;
+    grid-template-columns:minmax(0,1fr) 340px;
     gap:24px;
     align-items:start;
   }
@@ -356,7 +337,7 @@ html,body{
   .stat-grid{grid-template-columns:repeat(3,1fr)!important;}
   .today-cards-grid{grid-template-columns:repeat(2,1fr)!important;}
   .card{border-radius:16px;}
-  .content{padding:24px 32px calc(env(safe-area-inset-bottom,0px)+32px);}
+  .content{padding:24px 32px calc(env(safe-area-inset-bottom,0px) + 32px);}
 }
 @media(max-width:1023px){
   /* On mobile/tablet: stack stats first (order:2 renders before order:1 when we set flex-direction) */
@@ -366,7 +347,7 @@ html,body{
 }
 @media(min-width:1400px){
   .app-sidebar{width:260px;}
-  .dash-desktop-grid{grid-template-columns:1fr 380px;}
+  .dash-desktop-grid{grid-template-columns:minmax(0,1fr) 380px;}
 }
 
 /* ── TABS ── */
@@ -477,7 +458,7 @@ html,body{
       <div class="ob-sub">Basic info so we can personalise everything from calorie targets to weight cut timelines.</div>
       <div class="ob-fields">
         <div class="ob-2col">
-          <div><label class="ob-label">First name</label><input class="ob-input" id="ob-fname" placeholder="e.g. Alex" oninput="validateStep2()"></div>
+          <div><label class="ob-label">First name</label><input class="ob-input" id="ob-fname" placeholder="e.g. Alex"></div>
           <div><label class="ob-label">Last name</label><input class="ob-input" id="ob-lname" placeholder="e.g. Reyes"></div>
         </div>
         <div class="ob-2col">
@@ -720,7 +701,7 @@ html,body{
             <button class="ob-chip" onclick="selChip(this,'tracker')">Garmin</button>
             <button class="ob-chip" onclick="selChip(this,'tracker')">Whoop</button>
             <button class="ob-chip" onclick="selChip(this,'tracker')">Oura Ring</button>
-            <button class="ob-chip" onclick="selChip(this,'tracker')">Fitbit</button>
+            <button class="ob-chip" onclick="selChip(this,'tracker')">Google Health</button>
             <button class="ob-chip" onclick="selChip(this,'tracker')">None</button>
           </div>
         </div>
@@ -798,8 +779,8 @@ html,body{
 
     <!-- Shown when a default admin key is already active -->
     <div id="apikey-admin-hint" style="display:none;background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.2);border-radius:8px;padding:11px;margin-bottom:14px;font-size:12px;line-height:1.7;color:var(--grn)">
-      ✅ <strong>AI is already active</strong> — a shared API key has been pre-configured. You don't need to add your own key to use AI features.<br>
-      <span style="color:var(--mut2)">Optionally paste your own key below to use your personal quota instead.</span>
+      ✅ <strong>AI is already active</strong> when you're signed in. You don't need your own key.<br>
+      <span style="color:var(--mut2)">Optionally paste your own key below to use your personal quota instead. Clear it to go back.</span>
     </div>
 
     <!-- Shown when no default key exists -->
@@ -1005,7 +986,7 @@ html,body{
   </div>
   <div class="topbar-right">
     <button id="account-btn" class="topbar-btn" onclick="openAccountModal()">👤 <span id="account-label">Account</span></button>
-    <div class="avatar" id="app-avatar" onclick="resetProfile()" title="Reset profile">MF</div>
+    <div class="avatar" id="app-avatar" onclick="showTab('profile')" title="My profile" style="cursor:pointer">MF</div>
   </div>
 </div>
 
@@ -1049,6 +1030,15 @@ html,body{
           <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;color:var(--ora)" id="dash-sessions-val">—</div>
           <div id="dash-sessions-sub" style="font-size:11px;color:var(--mut2);margin-top:3px"></div>
         </div></div>
+      </div>
+
+      <!-- Recovery (AthleteData) -->
+      <div id="dash-recovery" style="display:none;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div class="sec-title">Recovery</div>
+          <span id="dash-recovery-date" style="font-size:11px;color:var(--mut2)"></span>
+        </div>
+        <div class="stat-grid" id="dash-recovery-grid" style="grid-template-columns:1fr 1fr;margin-bottom:0"></div>
       </div>
 
       <!-- Competition countdown -->
@@ -1134,7 +1124,7 @@ html,body{
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
     <div>
       <div style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px">My Profile</div>
-      <div style="font-size:11px;color:var(--mut2)" id="profile-save-status">Changes save automatically</div>
+      <div style="font-size:11px;color:var(--mut2)" id="profile-save-status">Tap Save changes when you're done</div>
     </div>
     <button class="btn btn-acc" onclick="saveProfileEdits()" style="font-size:12px;padding:7px 14px">Save changes</button>
   </div>
@@ -1356,6 +1346,7 @@ html,body{
   </div>
 
   <button class="btn btn-acc btn-full btn-hero" onclick="saveProfileEdits()" style="margin-top:4px">SAVE ALL CHANGES</button>
+  <button class="btn btn-ghost btn-full" onclick="resetProfile()" style="margin-top:8px;font-size:12px">Start setup again</button>
   <div id="profile-saved-msg" style="display:none;text-align:center;padding:10px;font-size:13px;color:var(--grn)">✅ Profile updated successfully</div>
 
 </div>
@@ -1543,7 +1534,7 @@ html,body{
         <label class="lbl">Overall soreness today (1–10)</label>
         <div class="slider-wrap">
           <input type="range" min="0" max="10" value="0" id="soreness-slider" oninput="document.getElementById('soreness-val').textContent=this.value;updateSorenessColor(this.value)">
-          <div class="slider-val acc" id="soreness-val">3</div>
+          <div class="slider-val acc" id="soreness-val">0</div>
         </div>
       </div>
       <div class="fg">
@@ -1644,7 +1635,7 @@ html,body{
         4. Save to your device → upload here
       </div>
       <div style="border:2px dashed var(--bdr2);border-radius:8px;padding:18px;text-align:center;position:relative;cursor:pointer;margin-bottom:10px;transition:border-color .2s" id="csv-drop-zone" ondragover="event.preventDefault();this.style.borderColor='var(--acc)'" ondragleave="this.style.borderColor=''" ondrop="handleCSVDrop(event)">
-        <input type="file" accept=".csv,.txt,.xlsx" id="csv-file-input" onchange="handleCSVFile(this.files[0])" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2">
+        <input type="file" accept=".csv,.txt" id="csv-file-input" onchange="handleCSVFile(this.files[0])" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2">
         <div style="font-size:22px;margin-bottom:5px">📊</div>
         <div style="font-size:13px;font-weight:500">Drop MacroFactor CSV here</div>
         <div style="font-size:11px;color:var(--mut2);margin-top:3px">or tap to browse your files</div>
@@ -1776,7 +1767,7 @@ html,body{
     <div class="card-header"><h3>Log weight</h3></div>
     <div class="card-body">
       <div class="f2 fg">
-        <div><label class="lbl">Weight (kg)</label><input type="number" id="wt-input" step="0.1" placeholder="e.g. 80.2"></div>
+        <div><label class="lbl">Weight</label><input type="number" id="wt-input" step="0.1" placeholder="e.g. 80.2"></div>
         <div><label class="lbl">Date</label><input type="date" id="wt-date"></div>
       </div>
       <button class="btn btn-acc btn-full" onclick="logWeight()">LOG WEIGHT</button>
@@ -2022,9 +2013,23 @@ html,body{
 
 <!-- ==================== TRACKERS ==================== -->
 <div class="tab" id="tab-trackers">
-  <div class="tip">Connect Google Health to automatically import heart rate, sleep, steps and calories from your Pixel Watch 2 directly into your AI coach briefs and dashboard.</div>
+  <div class="tip">Connect Google Health to automatically import heart rate, sleep, steps and calories from your watch directly into your AI coach briefs and dashboard.</div>
 
-  <!-- ── GOOGLE FIT CONNECT CARD ── -->
+  <!-- ── ATHLETEDATA CARD (shown only for the linked account) ── -->
+  <div class="card" id="ad-card" style="display:none">
+    <div class="card-header">
+      <h3>📈 AthleteData</h3>
+      <span id="ad-badge" class="pill pill-grn">Connected ✓</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div style="font-size:13px;color:var(--mut2);line-height:1.6" id="ad-status"></div>
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;flex-shrink:0" onclick="syncAthleteData({force:true})">↻ Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GOOGLE HEALTH CONNECT CARD ── -->
   <div class="card" id="gfit-connect-card">
     <div class="card-header">
       <h3>💚 Google Health Connect</h3>
@@ -2034,11 +2039,11 @@ html,body{
       <!-- Disconnected state -->
       <div id="gfit-disconnected">
         <p style="font-size:13px;color:var(--mut2);line-height:1.6;margin-bottom:12px">
-          Connects to the <strong>Google Health API</strong> to pull heart rate, sleep, steps, active calories and weight directly from your <strong>Pixel Watch 2</strong> and Google Health app.
+          Connects to the <strong>Google Health API</strong> to pull heart rate, sleep, steps, active calories and weight directly from your <strong>watch</strong> and the Google Health app.
         </p>
         <div style="background:var(--surf2);border:1px solid var(--bdr);border-radius:8px;padding:11px;margin-bottom:12px;font-size:12px;line-height:1.9">
           <strong>Before connecting:</strong><br>
-          1. Make sure <strong>Google Health</strong> is installed on your Android phone and your Pixel Watch 2 is synced<br>
+          1. Make sure <strong>Google Health</strong> is installed on your Android phone and your watch is synced<br>
           <span id="gfit-step-backend">2. Deploy the <strong>fightos-backend</strong> folder to Vercel (see README)<br>
           3. Enter your backend URL below and click Connect</span>
           <span id="gfit-step-simple" style="display:none">2. Tap <strong>Connect Google Health</strong> below</span>
@@ -2077,7 +2082,7 @@ html,body{
             <div style="font-size:12px;font-weight:500;margin-bottom:6px">If all values show 0 or null:</div>
             <div style="font-size:12px;color:var(--mut2);line-height:1.7">
               1. Tap <strong>Force reconnect</strong> to request fresh Google Health permissions<br>
-              2. Open <strong>Google Health app</strong> on your phone and check your Pixel Watch 2 last synced recently<br>
+              2. Open <strong>Google Health app</strong> on your phone and check your watch last synced recently<br>
               3. HR data appears within 10–15 minutes of wearing the watch
             </div>
             <button class="btn btn-acc btn-full" onclick="reconnectGoogleHealth()" style="font-size:12px;margin-top:10px">🔄 Force reconnect with fresh permissions</button>
@@ -2086,32 +2091,6 @@ html,body{
       </div>
     </div>
   </div>
-
-  <!-- Other trackers -->
-  <div class="card" style="margin-top:10px">
-    <div class="card-header"><h3>Other devices</h3></div>
-    <div class="tracker-card">
-      <div class="tracker-icon" style="background:rgba(0,122,255,.15)">⌚</div>
-      <div class="tracker-info"><div class="tracker-name">Apple Watch / Health</div><div class="tracker-desc">HRV, heart rate, sleep, steps, active calories</div></div>
-      <button class="connect-btn" id="apple-btn" onclick="toggleTracker('apple-btn')">Connect</button>
-    </div>
-    <div class="tracker-card">
-      <div class="tracker-icon" style="background:rgba(0,180,180,.12)">📟</div>
-      <div class="tracker-info"><div class="tracker-name">Garmin</div><div class="tracker-desc">Body battery, stress score, VO2 max, sleep stages</div></div>
-      <button class="connect-btn" id="garmin-btn" onclick="toggleTracker('garmin-btn')">Connect</button>
-    </div>
-    <div class="tracker-card">
-      <div class="tracker-icon" style="background:rgba(191,95,255,.1)">💍</div>
-      <div class="tracker-info"><div class="tracker-name">Whoop</div><div class="tracker-desc">Recovery score, strain, HRV, sleep performance</div></div>
-      <button class="connect-btn" id="whoop-btn" onclick="toggleTracker('whoop-btn')">Connect</button>
-    </div>
-    <div class="tracker-card">
-      <div class="tracker-icon" style="background:rgba(255,59,48,.1)">⭕</div>
-      <div class="tracker-info"><div class="tracker-name">Oura Ring</div><div class="tracker-desc">Readiness score, HRV, temperature, deep sleep</div></div>
-      <button class="connect-btn" id="oura-btn" onclick="toggleTracker('oura-btn')">Connect</button>
-    </div>
-  </div>
-
 
 </div>
 
@@ -2154,9 +2133,7 @@ html,body{
 <div class="tab" id="tab-techniques">
   <div class="card">
     <div class="card-header"><h3>Technique library</h3></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding:13px">
-      <div id="tech-grid"></div>
-    </div>
+    <div id="tech-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:13px"></div>
   </div>
   <div id="tech-detail" style="display:none"></div>
 </div>
@@ -2188,10 +2165,10 @@ html,body{
 
       <!-- Drop zone — always additive, never replaces existing files -->
       <div style="border:2px dashed var(--bdr2);border-radius:10px;padding:18px 16px;text-align:center;position:relative;cursor:pointer;transition:border-color .2s,background .2s" id="upload-zone" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
-        <input type="file" accept="image/*,video/*" multiple id="ma-file-input" onchange="handleFiles(this.files)" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+        <input type="file" accept="image/*" multiple id="ma-file-input" onchange="handleFiles(this.files)" style="position:absolute;inset:0;opacity:0;cursor:pointer">
         <div style="font-size:22px;margin-bottom:5px">📎</div>
         <div style="font-size:13px;font-weight:500;margin-bottom:2px">Add more files</div>
-        <div style="font-size:11px;color:var(--mut2)">Click or drag — JPG, PNG, MP4, MOV · up to 10 files total</div>
+        <div style="font-size:11px;color:var(--mut2)">Click or drag — JPG or PNG screenshots · up to 10. Video can't be analysed yet.</div>
       </div>
 
       <!-- Thumbnail grid — shows all added files with individual remove buttons -->
@@ -2303,31 +2280,29 @@ html,body{
 <div class="tab" id="tab-strength">
   <!-- Program selector -->
   <div class="card">
-    <div class="card-header"><h3>Training program</h3><span class="pill pill-ora" id="str-program-badge">Fighter Strength — Week 3</span></div>
-    <div style="display:flex;gap:6px;padding:11px 13px;flex-wrap:wrap;border-bottom:1px solid var(--bdr)">
-      <button class="tog on" onclick="selStrProgram(this,'Fighter Strength')">Fighter Strength</button>
-      <button class="tog" onclick="selStrProgram(this,'Power & Explosiveness')">Power & Explosiveness</button>
-      <button class="tog" onclick="selStrProgram(this,'Calisthenics')">Calisthenics</button>
-      <button class="tog" onclick="selStrProgram(this,'Custom')">Custom</button>
-    </div>
+    <div class="card-header"><h3>Training program</h3><span class="pill pill-ora" id="str-program-badge"></span></div>
+    <div style="display:flex;gap:6px;padding:11px 13px;flex-wrap:wrap;border-bottom:1px solid var(--bdr)" id="str-program-tabs"></div>
     <div class="card-body">
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
-        <div class="stat"><div class="stat-l">Program week</div><div class="stat-v ora">3 / 8</div></div>
-        <div class="stat"><div class="stat-l">Sessions done</div><div class="stat-v acc">2 / 3</div></div>
-        <div class="stat"><div class="stat-l">Total volume</div><div class="stat-v blu">14,280<span style="font-size:11px">kg</span></div></div>
-      </div>
-      <div class="prog-row"><div class="prog-label"><span>Program progress</span><span>Week 3 of 8</span></div><div class="bar"><div class="bar-fill" style="width:37%;background:var(--ora)"></div></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px" id="str-program-stats"></div>
+      <div class="prog-row"><div class="prog-label"><span>Program progress</span><span id="str-progress-label"></span></div><div class="bar"><div class="bar-fill" id="str-progress-bar" style="width:0;background:var(--ora)"></div></div></div>
     </div>
   </div>
 
   <!-- Today's session -->
   <div class="card">
-    <div class="card-header"><h3>Today's session — Lower body power</h3><span class="pill pill-blu">Session B</span></div>
-    <div id="strength-exercises">
-      <!-- exercises injected by JS -->
-    </div>
+    <div class="card-header"><h3 id="str-session-title">Next session</h3><span class="pill pill-blu" id="str-session-badge"></span></div>
+    <div id="strength-exercises"></div>
     <div style="padding:11px 13px;border-top:1px solid var(--bdr)">
-      <button class="btn btn-ghost" style="width:100%;font-size:12px" onclick="addCustomExercise()">+ Add exercise</button>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input type="text" id="str-new-exercise" placeholder="Add an exercise, e.g. Pull-up" style="flex:1" onkeydown="if(event.key==='Enter')addCustomExercise()">
+        <button class="btn btn-ghost" style="font-size:12px;white-space:nowrap" onclick="addCustomExercise()">+ Add exercise</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <label class="lbl" for="str-session-mins" style="margin:0">Mins</label>
+        <input type="number" id="str-session-mins" value="60" min="1" style="width:70px">
+        <button class="btn btn-acc" id="str-complete-btn" style="flex:1" onclick="completeStrengthSession()">COMPLETE SESSION</button>
+      </div>
+      <div id="str-session-msg" style="font-size:12px;color:var(--mut2);margin-top:8px">Tick each exercise as you finish it.</div>
     </div>
   </div>
 
@@ -2336,7 +2311,7 @@ html,body{
     <div class="card-header"><h3>1RM calculator</h3><span style="font-size:11px;color:var(--mut2)">Epley formula</span></div>
     <div class="card-body">
       <div class="f3 fg">
-        <div><label class="lbl">Weight lifted (kg)</label><input type="number" id="orm-weight" placeholder="e.g. 100" oninput="calcORM()"></div>
+        <div><label class="lbl">Weight lifted</label><input type="number" id="orm-weight" placeholder="e.g. 100" oninput="calcORM()"></div>
         <div><label class="lbl">Reps completed</label><input type="number" id="orm-reps" placeholder="e.g. 5" oninput="calcORM()"></div>
         <div><label class="lbl">Est. 1RM</label><div id="orm-result" style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--acc);line-height:1;padding-top:6px">—</div></div>
       </div>
@@ -2346,7 +2321,7 @@ html,body{
 
   <!-- Log completed session -->
   <div class="card">
-    <div class="card-header"><h3>Log strength session</h3></div>
+    <div class="card-header"><h3>Log another session</h3></div>
     <div class="card-body">
       <div class="f2 fg">
         <div><label class="lbl">Session type</label>
@@ -2359,7 +2334,7 @@ html,body{
         <div><label class="lbl">Duration (mins)</label><input type="number" id="str-dur" placeholder="e.g. 60"></div>
       </div>
       <div class="fg"><label class="lbl">Notes / PRs hit</label><textarea id="str-notes" placeholder="e.g. Hit a new squat PR at 120kg · 5 reps. Felt strong on deadlifts..."></textarea></div>
-      <button class="btn btn-acc btn-full btn-hero" onclick="saveStrengthLog()">LOG SESSION</button>
+      <button class="btn btn-acc btn-full btn-hero" id="str-log-btn" onclick="saveStrengthLog()">LOG SESSION</button>
     </div>
   </div>
 
@@ -2407,19 +2382,19 @@ html,body{
 
   <!-- Active routine / timer -->
   <div class="card" id="mob-active-card" style="display:none">
-    <div class="card-header"><h3 id="mob-routine-title">Hip flexor flow</h3><span class="pill pill-grn" id="mob-progress-badge">1 / 8</span></div>
+    <div class="card-header"><h3 id="mob-routine-title"></h3><span class="pill pill-grn" id="mob-progress-badge"></span></div>
     <div style="padding:16px 13px;text-align:center">
-      <div style="font-size:12px;color:var(--mut2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px" id="mob-exercise-name">90/90 Hip Switch</div>
-      <div style="font-size:11px;color:var(--mut2);margin-bottom:14px;line-height:1.5" id="mob-exercise-cue">Sit in 90/90 position. Drive front knee into floor, feel the hip open. Switch sides with control.</div>
+      <div style="font-size:12px;color:var(--mut2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px" id="mob-exercise-name"></div>
+      <div style="font-size:13px;color:var(--mut2);margin:0 auto 14px;line-height:1.5;max-width:420px;min-height:40px" id="mob-exercise-cue"></div>
       <!-- Timer circle -->
       <div style="position:relative;width:120px;height:120px;margin:0 auto 16px">
         <svg width="120" height="120" style="transform:rotate(-90deg)">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--bdr2)" stroke-width="8"/>
           <circle cx="60" cy="60" r="52" fill="none" stroke="#00E676" stroke-width="8" stroke-linecap="round"
             stroke-dasharray="326.7" id="mob-timer-ring" stroke-dashoffset="0"/>
         </svg>
         <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--grn)" id="mob-timer-display">45</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--grn)" id="mob-timer-display"></div>
           <div style="font-size:10px;color:var(--mut2)">seconds</div>
         </div>
       </div>
@@ -2472,7 +2447,7 @@ html,body{
         <div><label class="lbl">Duration (mins)</label><input type="number" id="mob-log-dur" placeholder="e.g. 20"></div>
       </div>
       <div class="fg"><label class="lbl">How did it feel?</label><textarea id="mob-log-notes" style="min-height:50px" placeholder="Areas that felt tight, improvements noticed..."></textarea></div>
-      <button class="btn btn-acc btn-full" onclick="saveMobilityLog()">LOG SESSION</button>
+      <button class="btn btn-acc btn-full" id="mob-log-btn" onclick="saveMobilityLog()">LOG SESSION</button>
     </div>
   </div>
   <div class="card">
@@ -2491,12 +2466,9 @@ html,body{
 <script>
 // ===== LOCALE (must be first — used throughout) =====
 const userLocale = navigator.language || 'en-GB';
-const userTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // ===== STATE =====
 let waterML = 0;
-let weightData = [];   // populated from logged entries
-let weightDays = [];
 let selectedRPE = null;
 let selectedMood = null;
 let selectedWMood = null;
@@ -2504,7 +2476,6 @@ const _now = new Date();
 let calYear = _now.getFullYear(), calMonth = _now.getMonth();
 let calEvents = [];
 let nextEvtId = Date.now();  // unique IDs
-let uploadedFiles = [];
 const bodyParts = [
   'Neck',
   'Left shoulder','Right shoulder',
@@ -2548,12 +2519,6 @@ function toggleSidebar(){
   if(open) closeSidebar(); else openSidebar();
 }
 
-// Legacy stubs (kept for any remaining references)
-function showMoreMenu(){}
-function closeMoreMenu(){}
-function showTabFromMore(id){ showTab(id); }
-function syncBottomBar(){}
-
 // Tab name map
 const TAB_NAMES = {
   dashboard:'Dashboard', coach:'AI Coach', training:'Training', body:'Body & Recovery',
@@ -2568,6 +2533,7 @@ const TAB_NAMES = {
 let _handlingPopState = false;
 
 function showTab(id){
+  ensureAppShell();
   // Activate tab
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   const tab = document.getElementById('tab-'+id);
@@ -2612,10 +2578,12 @@ function showTab(id){
   if(id==='hydration'){ renderHydrationTab(); renderWaterWeekHistory(); }
   if(id==='profile') renderProfileTab();
   if(id==='womens') renderWomensTab();
-  if(id==='strength') renderStrengthLog();
-  if(id==='mobility') renderMobilityLog();
+  if(id==='strength'){ renderStrengthProgram(); renderStrengthLog(); }
+  if(id==='mobility'){ renderMobilityRoutines(); renderMobilityLog(); }
+  else mobPause();
+  if(id==='coach') renderSavedBriefs();
   if(id==='training'){ refreshTrainingDateInputs(); }
-  if(id==='body') refreshBodyDateInputs();
+  if(id==='body'){ refreshBodyDateInputs(); renderBodyLog(); }
 }
 
 // Handle browser back gesture / hardware back button
@@ -2647,9 +2615,10 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 
 function resetProfile(){
-  if(!confirm('Reset your profile and start onboarding again?')) return;
-  try{localStorage.removeItem('fightos_profile');}catch(e){}
-  location.reload();
+  if(!confirm('Set up your profile again from the start? Your logs are kept.')) return;
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('onboarding').style.display='flex';
+  obProceedToOnboarding();
 }
 
 // ===== BACK HEADERS =====
@@ -2754,7 +2723,7 @@ function buildAthleteContext(){
   const latestWt   = wLogSorted.length ? wLogSorted[wLogSorted.length-1] : null;
   const targetKg   = getTargetKg(profile);
   const targetDisp = getTargetKgDisplay(profile);
-  const toCut      = (targetKg && latestWt) ? Math.max(0, latestWt.val - targetKg).toFixed(1) : null;
+  const toCut      = (targetKg && latestWt) ? Math.max(0, currentKg(profile) - targetKg).toFixed(1) : null;
   // Weight trend (first vs last of last 7 entries)
   const wLast7     = wLogSorted.slice(-7);
   const wTrend     = wLast7.length >= 2
@@ -2784,9 +2753,9 @@ function buildAthleteContext(){
     if(cd?.lastDate && profile.sex==='Female'){
       const ci = getCurrentPhase(cd.lastDate, cd.cycleLen||28, cd.periodLen||5);
       if(ci) cycleCtx = `\nCycle phase: ${ci.phase} (Day ${ci.dayInCycle}/${ci.cycleLen}) — ${
-        ci.phase==='Menstrual'?'lower intensity recommended, iron focus':
-        ci.phase==='Follicular'?'rising energy, good for high-intensity work':
-        ci.phase==='Ovulatory'?'peak performance window':
+        ci.phase==='menstrual'?'lower intensity recommended, iron focus':
+        ci.phase==='follicular'?'rising energy, good for high-intensity work':
+        ci.phase==='ovulation'?'peak performance window':
         'higher fatigue, prioritise recovery and sleep'}`;
     }
     // Recent womens health log
@@ -2796,25 +2765,23 @@ function buildAthleteContext(){
     }
   }catch(e){}
 
-  // ── Google Health / Fit live data — prefer Google Health API ──
-  let trackerCtx = '';
-  if(gf){
-    const usingHealthAPI = ghealthConnected();
-    const restingHR = gf.heart_rate?.resting;
-    const currentHR = gf.heart_rate?.current;
-    const gfSleep   = gf.sleep?.hours;
-    const stages    = gf.sleep?.stages;
-    const source    = 'Google Health API (Pixel Watch 2)';
-    trackerCtx = `\nWEARABLE DATA (${source}):
-  HR: ${currentHR?currentHR+'bpm (current) / ':''}${restingHR?restingHR+'bpm resting':'no HR data'}
+  // ── Recovery and wearable data: AthleteData first, Google Health as fallback ──
+  const adToday = recoveryIsToday();
+  const wearSleep = adToday && adData.today.sleep_min ? Math.round(adData.today.sleep_min/6)/10 : gf?.sleep?.hours;
+  let trackerCtx = recoveryContext();
+  if(gf && adToday){
+    if(gf.heart_rate?.current) trackerCtx += `\n  Current HR: ${gf.heart_rate.current}bpm`;
+  } else if(gf){
+    const { resting, current } = gf.heart_rate || {};
+    trackerCtx += `\nWEARABLE DATA (Google Health):
+  HR: ${current?current+'bpm (current) / ':''}${resting?resting+'bpm resting':'no resting HR'}
   Steps today: ${gf.steps?fmtNum(gf.steps):'—'} | Active calories: ${gf.calories?.active?fmtNum(gf.calories.active)+' kcal':'—'}
-  Wearable sleep: ${gfSleep?gfSleep+'h':'—'}${stages?` (Deep:${stages.deep||0}m REM:${stages.rem||0}m Light:${stages.light||0}m Awake:${stages.awake||0}m)`:''}`
-    // Flag if wearable sleep differs significantly from manually logged sleep
-    + (sleepH && gfSleep && Math.abs(sleepH - gfSleep) > 0.75
-      ? `\n  ⚠️ Note: wearable sleep (${gfSleep}h) differs from manually logged sleep (${sleepH}h) by more than 45 min — use wearable data as primary`
-      : '');
-  } else {
-    trackerCtx = '\nWEARABLE DATA: not connected — relying on manual logs only';
+  Wearable sleep: ${gf.sleep?.hours?gf.sleep.hours+'h':'—'}`;
+  }
+  if(!trackerCtx) trackerCtx = '\nWEARABLE DATA: not connected — relying on manual logs only';
+  // Flag if wearable sleep differs significantly from manually logged sleep
+  if(todayBody?.sleepHours && wearSleep && Math.abs(todayBody.sleepHours - wearSleep) > 0.75){
+    trackerCtx += `\n  ⚠️ Note: wearable sleep (${wearSleep}h) differs from manually logged sleep (${todayBody.sleepHours}h) by more than 45 min — use wearable data as primary`;
   }
 
   // ── Missed training days ──
@@ -2859,7 +2826,7 @@ This week: ${thisWeek.length} sessions | Days since last session: ${daysSince!==
 ${recent7.filter(s=>!s.isMissedDay).slice(0,6).map(s=>`• ${fmtDate(s.date)}: ${s.type}${s.dur?' '+s.dur+'min':''} RPE:${s.rpe||'—'}${s.focus?' – '+s.focus.slice(0,40):''}`).join('\n')||'No sessions logged'}
 ${missedCtx}
 
-STRENGTH (recent): ${recentStr.length?recentStr.map(s=>`${fmtDate(s.date)}: ${s.focus||'session'} ${s.dur?s.dur+'min':''}`).join(' | '):'none logged'}
+STRENGTH (recent): ${recentStr.length?recentStr.map(s=>`${fmtDate(s.date)}: ${s.focus||'session'} ${s.dur?s.dur+'min':''}${s.exercises?' ['+s.notes+']':''}`).join(' | '):'none logged'}
 MOBILITY (recent): ${recentMob.length?recentMob.map(s=>`${fmtDate(s.date)}: ${s.routine||'session'} ${s.dur?s.dur+'min':''}`).join(' | '):'none logged'}
 ${techCtx}
 
@@ -2925,7 +2892,7 @@ ${hasComp}
 No generic advice. Every sentence must reference something specific from their data.`;
 
   try{
-    const text = await anthropicCall(prompt, 1000, null, systemPromptFor('coach'));
+    const text = await anthropicCall(prompt, 2000, null, systemPromptFor('coach'));
     loading.style.display='none'; content.style.display='block';
     content.innerHTML = renderCoachOutput(text);
     const fresh = document.getElementById('dash-brief-freshness');
@@ -2934,20 +2901,9 @@ No generic advice. Every sentence must reference something specific from their d
     if(window.innerWidth<768) content.scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch(e){
     loading.style.display='none'; content.style.display='block';
-    let errMsg = e.message || 'Unknown error';
-    let hint = '';
-    if(errMsg.includes('ANTHROPIC_API_KEY not configured')){
-      hint = 'The server AI key has not been set up yet. Go to your <strong>Vercel dashboard → fightos-backend → Settings → Environment Variables</strong> and add <code>ANTHROPIC_API_KEY</code>.';
-    } else if(errMsg.includes('authentication') || errMsg.includes('Invalid') || errMsg.includes('401')){
-      hint = 'API key authentication failed. Check that your Anthropic key is correct in Vercel environment variables.';
-    } else if(errMsg.includes('fetch') || errMsg.includes('network') || errMsg.includes('CORS')){
-      hint = 'Cannot reach the AI server. Check that <code>DEFAULT_BACKEND_URL</code> in the app code points to your deployed Vercel backend.';
-    } else if(errMsg === 'no_key'){
-      hint = 'No backend URL configured. Set <code>DEFAULT_BACKEND_URL</code> in the app code.';
-    }
-    content.innerHTML=`<div class="warn"><strong>Could not load brief:</strong> ${errMsg}${hint?'<br><br>'+hint:''}</div>`;
+    content.innerHTML = aiErrorHTML(e.message);
   }
-  btn.disabled=false; btn.textContent='GET BRIEF';
+  btn.disabled=false; btn.textContent='GO';
 }
 
 function loadLastCoachBrief(){
@@ -3099,7 +3055,7 @@ function renderBodyLog(){
     return `<div class="row" style="align-items:flex-start;gap:8px">
       <div style="flex:1;min-width:0">
         <div style="font-size:13px;font-weight:500">${fmtDate(b.date)} — Soreness ${b.soreness??'—'}/10</div>
-        <div style="font-size:11px;color:var(--mut2)">Sleep ${b.sleepHHMM||( b.sleepHours ? b.sleepHours+'h' : '?')} · ${b.sleepQuality||''}${b.injuries?' · '+b.injuries.slice(0,40):''}</div>
+        <div style="font-size:11px;color:var(--mut2)">Sleep ${b.sleepHHMM||( b.sleepHours ? b.sleepHours+'h' : '?')} · ${b.sleepQuality||''}${b.injuries?' · '+esc(b.injuries.slice(0,40)):''}</div>
       </div>
       <div style="display:flex;gap:4px;flex-shrink:0;align-items:center">
         <span class="pill ${pill}">${label}</span>
@@ -3146,18 +3102,169 @@ function resetDailyIfNeeded(){
   localStorage.setItem('fos_last_reset_date', today);
 }
 
+// ===== STRENGTH PROGRAMS =====
+// Week, sessions and volume all come from the strength log, so they survive a
+// new device. Only the chosen program and the half-done session live locally.
+const STR_WEEKS = 8, STR_PER_WEEK = 3;
+const STRENGTH_PROGRAMS = { // [exercise, sets, reps]
+  'Fighter Strength': [
+    { name:'Lower body strength', ex:[['Back squat',4,5],['Romanian deadlift',3,8],['Split squat (each leg)',3,8],['Box jump',4,3],['Side plank (secs each side)',3,40]] },
+    { name:'Upper body strength', ex:[['Bench press',4,5],['Weighted pull-up',4,5],['One-arm row (each side)',3,8],['Landmine press (each side)',3,8],['Farmer carry (metres)',3,30]] },
+    { name:'Full body',           ex:[['Trap bar deadlift',4,4],['Push press',3,5],['Chest-supported row',3,10],['Hamstring curl',3,10],['Pallof press (each side)',3,10]] },
+  ],
+  'Power & Explosiveness': [
+    { name:'Lower body power',    ex:[['Hang power clean',5,3],['Box jump',5,3],['Front squat',3,4],['Broad jump',4,3],['Hanging knee raise',3,10]] },
+    { name:'Upper body power',    ex:[['Push press',5,3],['Medicine ball chest throw',5,4],['Plyometric push-up',4,5],['Weighted pull-up',4,4],['Rotational medicine ball throw (each side)',4,4]] },
+    { name:'Full body power',     ex:[['Trap bar jump',5,3],['Kettlebell swing',4,10],['Dumbbell snatch (each arm)',4,4],['Sled push (metres)',5,15],['Bear crawl (metres)',3,20]] },
+  ],
+  'Calisthenics': [
+    { name:'Pull and core',       ex:[['Pull-up',5,6],['Inverted row',4,10],['Chin-up hold (secs)',3,20],['Hanging leg raise',3,10],['Hollow hold (secs)',3,30]] },
+    { name:'Push and core',       ex:[['Dip',4,8],['Push-up',4,15],['Pike push-up',3,8],['Plank shoulder tap',3,20],['Side plank (secs each side)',3,40]] },
+    { name:'Legs and bridge',     ex:[['Pistol squat or step-down (each leg)',4,6],['Walking lunge (each leg)',3,12],['Nordic curl',3,5],['Squat jump',4,6],['Wrestler\'s bridge hold (secs)',3,20]] },
+  ],
+  'Custom': null, // the athlete adds the exercises
+};
+
+function strengthRun(program){
+  // This run of the program: sessions with no gap over three weeks, newest first
+  const done = sortByDateDesc(getLogEntries('strength').filter(e=>e.program===program));
+  const run = [];
+  for(const e of done){
+    const after = run.length ? parseDate(run[run.length-1].date) : new Date();
+    if(daysBetween(parseDate(e.date), after) > 21) break;
+    run.push(e);
+  }
+  return run;
+}
+function currentStrengthProgram(){
+  const saved = localStorage.getItem('fos_str_program');
+  if(saved in STRENGTH_PROGRAMS) return saved;
+  const last = sortByDateDesc(getLogEntries('strength')).find(e=>e.program in STRENGTH_PROGRAMS);
+  return last ? last.program : 'Fighter Strength';
+}
+// Last time this exercise was logged, so the weight can be pre-filled
+function lastLift(name){
+  for(const e of sortByDateDesc(getLogEntries('strength'))){
+    const x=(e.exercises||[]).find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(x) return x;
+  }
+  return null;
+}
+
+function strengthDraft(){
+  const program = currentStrengthProgram();
+  const saved = readJSON('fos_str_draft', null);
+  if(saved?.program===program) return saved;
+  const sessions = STRENGTH_PROGRAMS[program], n = strengthRun(program).length;
+  const session = sessions ? sessions[n % sessions.length] : null;
+  const last = strengthRun(program)[0];
+  const list = session ? session.ex.map(([name,sets,reps])=>({name,sets,reps}))
+    : (last?.exercises||[]).map(({name,sets,reps})=>({name,sets,reps})); // Custom repeats last time
+  return { program, session: session ? session.name : 'Custom session', letter: sessions ? 'ABC'[n % sessions.length] : '',
+    items: list.map(x=>({...x, kg:lastLift(x.name)?.kg ?? '', done:false})) };
+}
+function saveStrengthDraft(d){ localStorage.setItem('fos_str_draft', JSON.stringify(d)); }
+
+function selStrProgram(name){
+  localStorage.setItem('fos_str_program', name);
+  renderStrengthProgram();
+}
+
+function renderStrengthProgram(){
+  const program=currentStrengthProgram(), d=strengthDraft(), run=strengthRun(program);
+  const unit=(loadProfile()||{}).weightUnit||'kg';
+  const monday=new Date(); monday.setHours(0,0,0,0); monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+  const thisWeek=run.filter(e=>parseDate(e.date)>=monday);
+  const volume=Math.round(thisWeek.reduce((t,e)=>t+(e.volume||0),0));
+  const week=run.length ? Math.floor(daysBetween(parseDate(run[run.length-1].date), new Date(new Date().setHours(0,0,0,0)))/7)+1 : 0;
+  const total=STR_WEEKS*STR_PER_WEEK, isCustom=program==='Custom';
+  const set=(id,t)=>{ document.getElementById(id).textContent=t; };
+
+  document.getElementById('str-program-tabs').innerHTML=Object.keys(STRENGTH_PROGRAMS).map(n=>
+    `<button class="tog${n===program?' on':''}" data-name="${esc(n)}" onclick="selStrProgram(this.dataset.name)">${esc(n)}</button>`).join('');
+  set('str-program-badge', !run.length ? 'Not started' : isCustom ? `${run.length} done` : week>STR_WEEKS ? 'Finished' : `Week ${week}`);
+  const stat=(l,v,c)=>`<div class="stat"><div class="stat-l">${l}</div><div class="stat-v ${c}">${v}</div></div>`;
+  document.getElementById('str-program-stats').innerHTML=
+    stat('Program week', !run.length ? '—' : isCustom ? week : `${Math.min(week,STR_WEEKS)} / ${STR_WEEKS}`,'ora')+
+    stat('This week', isCustom ? thisWeek.length : `${thisWeek.length} / ${STR_PER_WEEK}`,'acc')+
+    stat('Volume this week', `${fmtNum(volume)}<span style="font-size:11px">${unit}</span>`,'blu');
+  set('str-progress-label', isCustom ? `${run.length} session${run.length===1?'':'s'}` : `${Math.min(run.length,total)} of ${total} sessions`);
+  document.getElementById('str-progress-bar').style.width=Math.min(100,Math.round(run.length/total*100))+'%';
+
+  set('str-session-title', d.session);
+  const badge=document.getElementById('str-session-badge');
+  badge.style.display=d.letter?'':'none'; badge.textContent='Session '+d.letter;
+  const num=(i,f,label)=>`<label style="font-size:10px;color:var(--mut2);text-align:center">${label}<input type="number" min="0" step="any" inputmode="decimal" value="${esc(d.items[i][f])}" onchange="editStrengthItem(${i},'${f}',this.value)" style="width:100%;text-align:center;padding:6px 4px"></label>`;
+  document.getElementById('strength-exercises').innerHTML = d.items.length ? d.items.map((x,i)=>{
+    const last=lastLift(x.name);
+    return `<div style="padding:10px 13px;border-bottom:1px solid var(--bdr)${x.done?';opacity:.6':''}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <input type="checkbox" ${x.done?'checked':''} onchange="editStrengthItem(${i},'done',this.checked)" aria-label="${esc(x.name)} done" style="width:20px;height:20px;flex-shrink:0;accent-color:var(--grn)">
+        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${esc(x.name)}</div>
+          ${last?`<div style="font-size:11px;color:var(--mut2)">Last: ${last.sets}×${last.reps}${last.kg?' @ '+last.kg+unit:''}</div>`:''}</div>
+        <button onclick="removeStrengthItem(${i})" aria-label="Remove ${esc(x.name)}" style="padding:3px 7px;border-radius:5px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-size:11px;cursor:pointer">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-left:30px">${num(i,'sets','Sets')}${num(i,'reps','Reps')}${num(i,'kg',unit)}</div>
+    </div>`;
+  }).join('') : '<div class="row" style="color:var(--mut2);font-size:13px">No exercises yet — add your first one below.</div>';
+}
+
+function editStrengthItem(i, field, value){
+  const d=strengthDraft();
+  d.items[i][field] = field==='done' ? value : value==='' ? '' : Math.max(0, parseFloat(value)||0);
+  saveStrengthDraft(d);
+  if(field==='done') renderStrengthProgram();
+}
+function removeStrengthItem(i){
+  const d=strengthDraft(); d.items.splice(i,1); saveStrengthDraft(d); renderStrengthProgram();
+}
+function addCustomExercise(){
+  const el=document.getElementById('str-new-exercise'), name=el.value.trim();
+  if(!name){ el.focus(); return; }
+  const d=strengthDraft(), last=lastLift(name);
+  d.items.push({name, sets:last?.sets||3, reps:last?.reps||8, kg:last?.kg??'', done:false});
+  saveStrengthDraft(d); el.value=''; renderStrengthProgram();
+}
+function completeStrengthSession(){
+  const d=strengthDraft(), msg=document.getElementById('str-session-msg');
+  const exercises=d.items.filter(x=>x.done).map(({name,sets,reps,kg})=>({name, sets:+sets||0, reps:+reps||0, kg:+kg||0}));
+  if(!exercises.length){ msg.textContent='Tick at least one exercise first.'; msg.style.color='var(--acc2)'; return; }
+  // Timed and distance work has no rep count, so it stays out of the volume
+  const volume=exercises.filter(x=>!/\((secs|metres)/.test(x.name)).reduce((t,x)=>t+x.sets*x.reps*x.kg,0);
+  const unit=(loadProfile()||{}).weightUnit||'kg';
+  const entry={ id:Date.now(), date:todayStr(), program:d.program, focus:d.program==='Custom'?'Custom session':`${d.program} — ${d.session}`,
+    dur:parseInt(document.getElementById('str-session-mins').value)||60, exercises, volume,
+    notes:exercises.map(x=>`${x.name} ${x.sets}×${x.reps}${x.kg?' @ '+x.kg+unit:''}`).join(', ') };
+  saveLogEntries('strength', sortByDateDesc([entry, ...getLogEntries('strength')]).slice(0,365));
+  localStorage.removeItem('fos_str_draft');
+  renderStrengthProgram(); renderStrengthLog();
+  msg.style.color='var(--grn)';
+  msg.textContent=`✅ Session logged: ${exercises.length} exercise${exercises.length===1?'':'s'}${volume?`, ${fmtNum(Math.round(volume))}${unit} lifted`:''}. Next one is ready above.`;
+}
+
+// ===== 1RM CALCULATOR (Epley: weight × (1 + reps/30)) =====
+function calcORM(){
+  const w=parseFloat(document.getElementById('orm-weight').value), r=parseInt(document.getElementById('orm-reps').value);
+  const out=document.getElementById('orm-result'), more=document.getElementById('orm-breakdown');
+  if(!(w>0) || !(r>0)){ out.textContent='—'; more.style.display='none'; return; }
+  const max=r===1 ? w : w*(1+r/30), half=x=>Math.round(x*2)/2;
+  out.textContent=half(max);
+  more.style.display='block';
+  more.innerHTML=[[95,'2'],[90,'3–4'],[85,'5–6'],[80,'7–8'],[70,'10–12']].map(([pct,reps])=>`<strong>${pct}%</strong> = ${half(max*pct/100)} for about ${reps} reps`).join('<br>')
+    +(r>10?'<br>Estimates from more than 10 reps are rough.':'');
+}
+
 // ===== STRENGTH LOG =====
 function saveStrengthLog(){
-  const focus = document.getElementById('str-focus')?.value||'';
-  const dur   = document.getElementById('str-dur')?.value||'';
-  const notes = document.getElementById('str-notes')?.value||'';
-  const week  = document.getElementById('str-week')?.value||'';
-  const entry = {id:Date.now(),date:todayStr(),focus,dur:parseInt(dur)||60,notes,week};
+  const focus = document.getElementById('str-session-type').value;
+  const dur   = document.getElementById('str-dur').value;
+  const notes = document.getElementById('str-notes').value;
+  const entry = {id:Date.now(),date:todayStr(),focus,dur:parseInt(dur)||60,notes};
   const log = JSON.parse(localStorage.getItem('fos_strength_log')||'[]');
   log.unshift(entry);
-  try{localStorage.setItem('fos_strength_log',JSON.stringify(sortByDateDesc(log).slice(0,50)));debouncedSync();}catch(e){}
+  try{localStorage.setItem('fos_strength_log',JSON.stringify(sortByDateDesc(log).slice(0,365)));debouncedSync();}catch(e){}
   ['str-dur','str-notes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  const btn=document.querySelector('#tab-strength .btn-hero');
+  const btn=document.getElementById('str-log-btn');
   if(btn){const o=btn.textContent;btn.textContent='✅ LOGGED';setTimeout(()=>btn.textContent=o,1500);}
   renderStrengthLog();
 }
@@ -3173,8 +3280,8 @@ function renderStrengthLog(){
   el.innerHTML=log.slice(0,20).map((s,i)=>`
     <div class="row" style="align-items:flex-start;gap:8px" id="str-row-${s.id||i}">
       <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:500">${s.focus||'Strength session'} · ${s.dur||'—'} min</div>
-        <div style="font-size:11px;color:var(--mut2)">${fmtDate(s.date)}${s.notes?' · '+s.notes.slice(0,60):''}</div>
+        <div style="font-size:13px;font-weight:500">${esc(s.focus||'Strength session')} · ${s.dur||'—'} min</div>
+        <div style="font-size:11px;color:var(--mut2)">${fmtDate(s.date)}${s.notes?' · '+esc(s.notes.slice(0,60)):''}</div>
         ${s.week?`<span class="pill pill-ora" style="margin-top:3px">${s.week}</span>`:''}
       </div>
       <div style="display:flex;gap:4px;flex-shrink:0">
@@ -3197,8 +3304,8 @@ function renderMobilityLog(){
     const fc=s.feel==='Loose'?'pill-grn':s.feel==='Tight'?'pill-ora':'pill-blu';
     return `<div class="row" style="align-items:flex-start;gap:8px" id="mob-row-${s.id||i}">
       <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:500">${s.routine||'Mobility session'} · ${s.dur||'—'} min</div>
-        <div style="font-size:11px;color:var(--mut2)">${fmtDate(s.date)}${s.notes?' · '+s.notes.slice(0,60):''}</div>
+        <div style="font-size:13px;font-weight:500">${esc(s.routine||'Mobility session')} · ${s.dur||'—'} min</div>
+        <div style="font-size:11px;color:var(--mut2)">${fmtDate(s.date)}${s.notes?' · '+esc(s.notes.slice(0,60)):''}</div>
         ${s.feel?`<span class="pill ${fc}" style="margin-top:3px">${s.feel}</span>`:''}
       </div>
       <div style="display:flex;gap:4px;flex-shrink:0">
@@ -3263,7 +3370,7 @@ Sleep, nutrition timing and recovery protocols to support this program.
 Be specific with exercises, sets, reps and weights/RPE. Reference the athlete's sport and limitations.`;
 
   try{
-    const text = await anthropicCall(prompt, 1500, null, systemPromptFor('strength'));
+    const text = await anthropicCall(prompt, 3600, null, systemPromptFor('strength'));
     dots.style.display='none'; content.style.display='block';
     const fighterType = document.getElementById('str-fighter-type')?.value||'Fighter';
     const goal        = document.getElementById('str-goal')?.value||'Strength';
@@ -3356,7 +3463,7 @@ How often to do this routine and when in the training week (pre-training, post-t
 Be precise with timing and reps. Include coaching cues a self-coached athlete can use alone.`;
 
   try{
-    const text = await anthropicCall(prompt, 1200, null, systemPromptFor('mobility'));
+    const text = await anthropicCall(prompt, 2600, null, systemPromptFor('mobility'));
     dots.style.display='none'; content.style.display='block';
     const focusArea = document.getElementById('mob-focus-area')?.value||'Full body';
     const duration  = document.getElementById('mob-duration')?.value||'15 minutes';
@@ -3375,10 +3482,10 @@ Be precise with timing and reps. Include coaching cues a self-coached athlete ca
       <div style="background:var(--surf2);border:1px solid var(--bdr);border-radius:12px;padding:14px;margin-top:8px">
         <div style="font-size:13px;font-weight:600;margin-bottom:10px">Did you complete this routine?</div>
         <div class="f2 fg" style="margin-bottom:8px">
-          <div><label class="lbl">Actual duration (mins)</label><input type="number" id="mob-log-dur" value="${durationMins}" min="1" max="120"></div>
+          <div><label class="lbl">Actual duration (mins)</label><input type="number" id="mob-ai-dur" value="${durationMins}" min="1" max="120"></div>
           <div><label class="lbl">How did it feel?</label><select id="mob-feel"><option value="">Select...</option><option>Loose</option><option>Okay</option><option>Tight</option></select></div>
         </div>
-        <div class="fg"><label class="lbl">Notes (optional)</label><textarea id="mob-log-notes" style="min-height:44px" placeholder="Areas that felt tight, improvements noticed..."></textarea></div>
+        <div class="fg"><label class="lbl">Notes (optional)</label><textarea id="mob-ai-notes" style="min-height:44px" placeholder="Areas that felt tight, improvements noticed..."></textarea></div>
         <button class="btn btn-acc btn-full" onclick="logAIMobility('${focusArea.replace(/'/g,'').slice(0,40)}',${durationMins})" style="margin-top:4px">✅ Log this session</button>
       </div>`;
     content.scrollIntoView({behavior:'smooth', block:'start'});
@@ -3386,6 +3493,125 @@ Be precise with timing and reps. Include coaching cues a self-coached athlete ca
     showAIError(content, dots, e.message);
   }
 }
+// ===== MOBILITY ROUTINES + TIMER =====
+const MOBILITY_ROUTINES = [ // steps: [exercise, seconds, cue]
+  { name:'Hip opener flow', icon:'🦵', steps:[
+    ['90/90 hip switch',60,'Sit with both knees bent at 90°. Rotate your knees from side to side, staying tall.'],
+    ['Half-kneeling hip flexor stretch — left',45,'Squeeze the glute of the back leg and shift forward gently.'],
+    ['Half-kneeling hip flexor stretch — right',45,'Squeeze the glute of the back leg and shift forward gently.'],
+    ['Pigeon — left',45,'Front shin across the mat. Fold forward over it with a long back.'],
+    ['Pigeon — right',45,'Front shin across the mat. Fold forward over it with a long back.'],
+    ['Frog stretch',60,'Knees wide, feet in line with your knees. Rock back slowly.'],
+    ['Deep squat hold',60,'Heels down, elbows inside your knees. Breathe into your belly.'] ] },
+  { name:'Shoulder health', icon:'💪', steps:[
+    ['Arm circles',40,'Start small and get bigger. Change direction halfway.'],
+    ['Thread the needle — left',40,'On all fours, slide one arm under your body and rest on that shoulder.'],
+    ['Thread the needle — right',40,'On all fours, slide one arm under your body and rest on that shoulder.'],
+    ['Wall slides',45,'Back against a wall. Slide your arms up and down, keeping contact.'],
+    ['Doorway chest stretch',45,'Forearms on the door frame. Step through until your chest opens.'],
+    ['Scapular push-up',40,'Arms straight. Let your chest sink, then push the floor away.'] ] },
+  { name:'Spine and upper back', icon:'🌀', steps:[
+    ['Cat-cow',60,'Move one vertebra at a time, in time with your breath.'],
+    ['Open book — left',45,'On your side with knees stacked. Open the top arm and follow it with your eyes.'],
+    ['Open book — right',45,'On your side with knees stacked. Open the top arm and follow it with your eyes.'],
+    ['Child\'s pose with reach',60,'Sit back to your heels and walk both hands to one side, then the other.'],
+    ['Glute bridge',45,'Peel your spine up slowly, pause, and roll back down.'],
+    ['Cobra',40,'Press up gently. Keep your shoulders away from your ears.'] ] },
+  { name:'Neck and grip care', icon:'🤼', steps:[
+    ['Neck half circles',40,'Ear to shoulder, roll your chin across your chest to the other side. Slow.'],
+    ['Chin tuck',40,'Draw your chin straight back, hold two seconds, release.'],
+    ['Hand-resisted neck hold',60,'Push your head lightly into your hand: front, back, left, right. No movement.'],
+    ['Wrist circles on the floor',45,'On all fours with palms down. Circle your weight over your wrists.'],
+    ['Forearm stretch, palms up and down',45,'Straighten one arm and ease the fingers back. Swap halfway.'],
+    ['Finger extensions',40,'Spread your fingers as wide as you can, hold, relax.'] ] },
+  { name:'Pre-training activation', icon:'🔥', steps:[
+    ['Leg swings',45,'Front to back, then side to side. Swap legs halfway.'],
+    ['World\'s greatest stretch',60,'Lunge, elbow to instep, then rotate and reach up. Alternate sides.'],
+    ['Inchworm',45,'Walk your hands out to a plank and back to standing.'],
+    ['Cossack squat',45,'Shift side to side with the straight leg\'s toes up.'],
+    ['Level changes',45,'Wrestling stance. Drop your level with a flat back, then return.'],
+    ['Pogo hops',30,'Small, quick bounces off the balls of your feet.'] ] },
+  { name:'Post-training cool-down', icon:'❄️', steps:[
+    ['Slow walk and breathe',60,'In through your nose for four, out for six.'],
+    ['Standing forward fold',45,'Soft knees. Let your head hang.'],
+    ['Figure-four stretch — left',45,'On your back, ankle over the opposite knee. Pull the leg in.'],
+    ['Figure-four stretch — right',45,'On your back, ankle over the opposite knee. Pull the leg in.'],
+    ['Lying twist',60,'Knees to one side with shoulders down. Swap halfway.'],
+    ['Legs up the wall',90,'Relax your arms and slow your breathing.'] ] },
+];
+const mob = { r:null, step:0, left:0, endsAt:0, timer:null }; // endsAt keeps time right if the phone sleeps
+
+function renderMobilityRoutines(){
+  document.getElementById('mobility-routine-grid').innerHTML=MOBILITY_ROUTINES.map((r,i)=>{
+    const mins=Math.round(r.steps.reduce((t,x)=>t+x[1],0)/60), on=mob.r===r;
+    return `<button onclick="startMobilityRoutine(${i})" style="text-align:left;background:var(--surf2);border:1px solid ${on?'var(--grn)':'var(--bdr)'};border-radius:8px;padding:12px;cursor:pointer;color:var(--txt);font-family:inherit">
+      <div style="font-size:20px;margin-bottom:4px">${r.icon}</div><div style="font-size:13px;font-weight:500">${esc(r.name)}</div>
+      <div style="font-size:11px;color:var(--mut2);margin-top:2px">${r.steps.length} moves · ${mins} min</div></button>`;
+  }).join('');
+}
+function startMobilityRoutine(i){
+  mobPause();
+  mob.r=MOBILITY_ROUTINES[i];
+  document.getElementById('mob-active-card').style.display='block';
+  mobGo(0);
+  renderMobilityRoutines();
+  document.getElementById('mob-active-card').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+// step === steps.length is the finished screen
+function mobGo(step){
+  if(!mob.r) return;
+  mob.step=Math.max(0, Math.min(step, mob.r.steps.length));
+  mob.left=mob.r.steps[mob.step]?.[1]||0;
+  if(mob.timer) mob.endsAt=Date.now()+mob.left*1000;
+  mobRender();
+}
+function mobRender(){
+  const n=mob.r.steps.length, finished=mob.step>=n, [name,secs,cue]=mob.r.steps[mob.step]||['Routine complete',1,'Nice work. Tap Log it to save this session.'];
+  const set=(id,t)=>{ document.getElementById(id).textContent=t; };
+  set('mob-routine-title', mob.r.name); set('mob-progress-badge', finished?'Done':`${mob.step+1} / ${n}`);
+  set('mob-exercise-name', name); set('mob-exercise-cue', cue);
+  set('mob-timer-display', finished?'✓':Math.ceil(mob.left));
+  document.getElementById('mob-timer-ring').style.strokeDashoffset=326.7*(finished?0:1-mob.left/secs);
+  set('mob-play-btn', finished?'Log it':mob.timer?'Pause':mob.left<secs||mob.step?'Resume':'Start');
+}
+function mobPause(){
+  if(!mob.timer) return;
+  clearInterval(mob.timer); mob.timer=null;
+  mob.left=Math.max(0,(mob.endsAt-Date.now())/1000);
+  mobRender();
+}
+function mobToggle(){
+  if(!mob.r) return;
+  if(mob.step>=mob.r.steps.length){ mobLog(); return; }
+  if(mob.timer){ mobPause(); return; }
+  mob.endsAt=Date.now()+mob.left*1000;
+  mob.timer=setInterval(mobTick, 250);
+  mobRender();
+}
+function mobTick(){
+  mob.left=(mob.endsAt-Date.now())/1000;
+  if(mob.left<=0){
+    navigator.vibrate?.(200);
+    if(mob.step+1>=mob.r.steps.length){ clearInterval(mob.timer); mob.timer=null; }
+    mobGo(mob.step+1);
+    return;
+  }
+  mobRender();
+}
+function mobNext(){
+  if(!mob.r) return;
+  if(mob.step+1>=mob.r.steps.length && mob.timer){ clearInterval(mob.timer); mob.timer=null; }
+  mobGo(mob.step+1);
+}
+function mobPrev(){ mobGo(mob.step-1); }
+function mobLog(){
+  addMobilityEntry({ routine:mob.r.name, dur:Math.max(1,Math.round(mob.r.steps.reduce((t,x)=>t+x[1],0)/60)), source:'routine' });
+  mob.r=null; mob.step=0;
+  document.getElementById('mob-active-card').style.display='none';
+  renderMobilityRoutines();
+  document.getElementById('mobility-log-list').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
 // ===== LOG AI PROGRAM SESSION HELPERS =====
 function logAIStrength(goalLabel){
   const day   = document.getElementById('str-log-day-sel')?.value || 'Strength session';
@@ -3395,7 +3621,7 @@ function logAIStrength(goalLabel){
   const entry = {id:Date.now(), date:todayStr(), focus, dur, notes, week:day, source:'ai-program'};
   const log   = JSON.parse(localStorage.getItem('fos_strength_log')||'[]');
   log.unshift(entry);
-  try{ localStorage.setItem('fos_strength_log', JSON.stringify(sortByDateDesc(log).slice(0,50))); debouncedSync(); }catch(e){}
+  try{ localStorage.setItem('fos_strength_log', JSON.stringify(sortByDateDesc(log).slice(0,365))); debouncedSync(); }catch(e){}
   const btn = document.querySelector('#strength-program-content .btn-acc');
   if(btn){ btn.textContent='✅ Session logged!'; btn.disabled=true; }
   renderStrengthLog();
@@ -3403,13 +3629,13 @@ function logAIStrength(goalLabel){
 }
 
 function logAIMobility(routineLabel, defaultDur){
-  const dur   = parseInt(document.getElementById('mob-log-dur')?.value) || defaultDur || 15;
+  const dur   = parseInt(document.getElementById('mob-ai-dur')?.value) || defaultDur || 15;
   const feel  = document.getElementById('mob-feel')?.value || '';
-  const notes = document.getElementById('mob-log-notes')?.value || '';
+  const notes = document.getElementById('mob-ai-notes')?.value || '';
   const entry = {id:Date.now(), date:todayStr(), routine:routineLabel||'Mobility session', dur, feel, notes, source:'ai-routine'};
   const log   = JSON.parse(localStorage.getItem('fos_mobility_log')||'[]');
   log.unshift(entry);
-  try{ localStorage.setItem('fos_mobility_log', JSON.stringify(sortByDateDesc(log).slice(0,50))); debouncedSync(); }catch(e){}
+  try{ localStorage.setItem('fos_mobility_log', JSON.stringify(sortByDateDesc(log).slice(0,365))); debouncedSync(); }catch(e){}
   const btn = document.querySelector('#mobility-content .btn-acc');
   if(btn){ btn.textContent='✅ Session logged!'; btn.disabled=true; }
   renderMobilityLog();
@@ -3417,19 +3643,14 @@ function logAIMobility(routineLabel, defaultDur){
 }
 
 function saveMobilityLog(){
-  const routine = document.getElementById('mob-log-name')?.value || document.getElementById('mob-routine')?.value || '';
-  const durRaw  = document.getElementById('mob-log-dur')?.value;
-  const dur     = durRaw ? parseInt(durRaw) : 15;
-  const notes   = document.getElementById('mob-log-notes')?.value || document.getElementById('mob-notes')?.value || '';
-  const feel    = document.getElementById('mob-feel')?.value || '';
-  const entry   = {id:Date.now(), date:todayStr(), routine:routine||'Mobility session', dur, feel, notes};
-  const log     = JSON.parse(localStorage.getItem('fos_mobility_log')||'[]');
-  log.unshift(entry);
-  try{ localStorage.setItem('fos_mobility_log', JSON.stringify(sortByDateDesc(log).slice(0,50))); debouncedSync(); }catch(e){}
-  // Clear log form fields
-  ['mob-log-name','mob-log-dur','mob-log-notes','mob-notes'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
-  const btn = document.querySelector('#tab-mobility .btn-acc');
-  if(btn){ const o=btn.textContent; btn.textContent='✅ LOGGED'; setTimeout(()=>btn.textContent=o, 1500); }
+  const val = id => document.getElementById(id).value.trim();
+  addMobilityEntry({ routine:val('mob-log-name')||'Mobility session', dur:parseInt(val('mob-log-dur'))||15, notes:val('mob-log-notes') });
+  ['mob-log-name','mob-log-dur','mob-log-notes'].forEach(id=>{ document.getElementById(id).value=''; });
+  const btn = document.getElementById('mob-log-btn');
+  btn.textContent='✅ LOGGED'; setTimeout(()=>btn.textContent='LOG SESSION', 1500);
+}
+function addMobilityEntry(e){
+  saveLogEntries('mobility', sortByDateDesc([{id:Date.now(), date:todayStr(), ...e}, ...getLogEntries('mobility')]).slice(0,365));
   renderMobilityLog();
 }
 
@@ -3454,15 +3675,16 @@ function deleteActivityEntry(type, idOrIdx){
   if(!confirm('Delete this entry? This cannot be undone.')) return;
   let entries = getLogEntries(type);
   // Try id match first, fall back to index
-  const byId = entries.filter(e=>e.id && e.id !== idOrIdx);
-  entries = byId.length < entries.length ? byId : entries.filter((_,i)=>i !== idOrIdx);
+  const byId = entries.findIndex(e=>e.id===idOrIdx);
+  const [removed] = entries.splice(byId>=0 ? byId : idOrIdx, 1);
+  if(type==='weight' && removed) skipWeightImport(removed.date);
   saveLogEntries(type, entries);
   // Re-render the relevant list
   const renders = {
     training: ()=>{ renderTrainingLog(); renderCal(); renderDashboard(); },
     strength: renderStrengthLog,
     mobility: renderMobilityLog,
-    body:     ()=>{ renderDashboard(); },
+    body:     ()=>{ renderBodyLog(); renderDashboard(); },
     weight:   ()=>{ renderWeightChart(); renderDashboard(); },
     food:     ()=>{ renderFoodLog(); renderNutritionStats(); renderNutritionWeekHistory(); renderDashboard(); },
   };
@@ -3488,28 +3710,28 @@ function editActivityEntry(type, idOrIdx){
   if(type==='training'){
     extraFields = `
       <div class="f2 fg">
-        <div><label class="lbl">Session type</label><input type="text" id="ae-type" value="${entry.type||''}"></div>
+        <div><label class="lbl">Session type</label><input type="text" id="ae-type" value="${esc(entry.type)}"></div>
         <div><label class="lbl">Duration (min)</label><input type="number" id="ae-dur" value="${entry.dur||''}"></div>
       </div>
       <div class="f2 fg">
         <div><label class="lbl">RPE (1–10)</label><input type="number" id="ae-rpe" min="1" max="10" value="${entry.rpe||''}"></div>
-        <div><label class="lbl">Coach / partner</label><input type="text" id="ae-coach" value="${entry.coach||''}"></div>
+        <div><label class="lbl">Coach / partner</label><input type="text" id="ae-coach" value="${esc(entry.coach)}"></div>
       </div>
-      <div class="fg"><label class="lbl">Focus / notes</label><textarea id="ae-focus" style="min-height:55px">${entry.focus||''}</textarea></div>`;
+      <div class="fg"><label class="lbl">Focus / notes</label><textarea id="ae-focus" style="min-height:55px">${esc(entry.focus)}</textarea></div>`;
   } else if(type==='strength'){
     extraFields = `
       <div class="f2 fg">
-        <div><label class="lbl">Focus</label><input type="text" id="ae-focus" value="${entry.focus||''}"></div>
+        <div><label class="lbl">Focus</label><input type="text" id="ae-focus" value="${esc(entry.focus)}"></div>
         <div><label class="lbl">Duration (min)</label><input type="number" id="ae-dur" value="${entry.dur||''}"></div>
       </div>
-      <div class="fg"><label class="lbl">Notes</label><textarea id="ae-notes" style="min-height:55px">${entry.notes||''}</textarea></div>`;
+      <div class="fg"><label class="lbl">Notes</label><textarea id="ae-notes" style="min-height:55px">${esc(entry.notes)}</textarea></div>`;
   } else if(type==='mobility'){
     extraFields = `
       <div class="f2 fg">
-        <div><label class="lbl">Routine</label><input type="text" id="ae-routine" value="${entry.routine||''}"></div>
+        <div><label class="lbl">Routine</label><input type="text" id="ae-routine" value="${esc(entry.routine)}"></div>
         <div><label class="lbl">Duration (min)</label><input type="number" id="ae-dur" value="${entry.dur||''}"></div>
       </div>
-      <div class="fg"><label class="lbl">Notes</label><textarea id="ae-notes" style="min-height:55px">${entry.notes||''}</textarea></div>`;
+      <div class="fg"><label class="lbl">Notes</label><textarea id="ae-notes" style="min-height:55px">${esc(entry.notes)}</textarea></div>`;
   } else if(type==='body'){
     extraFields = `
       <div class="f2 fg">
@@ -3523,12 +3745,12 @@ function editActivityEntry(type, idOrIdx){
           </div>
         </div>
       </div>
-      <div class="fg"><label class="lbl">Notes / injuries</label><textarea id="ae-injuries" style="min-height:55px">${entry.injuries||''}</textarea></div>`;
+      <div class="fg"><label class="lbl">Notes / injuries</label><textarea id="ae-injuries" style="min-height:55px">${esc(entry.injuries)}</textarea></div>`;
   } else if(type==='weight'){
     extraFields = `<div class="fg"><label class="lbl">Weight</label><input type="number" id="ae-val" step="0.1" value="${entry.val||''}"></div>`;
   } else if(type==='food'){
     extraFields = `
-      <div class="fg"><label class="lbl">Food name</label><input type="text" id="ae-name" value="${entry.name||''}"></div>
+      <div class="fg"><label class="lbl">Food name</label><input type="text" id="ae-name" value="${esc(entry.name)}"></div>
       <div class="f2 fg">
         <div><label class="lbl">Calories</label><input type="number" id="ae-cal" value="${entry.cal||''}"></div>
         <div><label class="lbl">Protein (g)</label><input type="number" id="ae-pro" value="${entry.pro||''}"></div>
@@ -3586,6 +3808,7 @@ function saveActivityEdit(type, idOrIdx){
     }
     entries[i] = {...entries[i], date, soreness:parseInt(g('ae-soreness'))??entries[i].soreness, sleepHours, sleepHHMM, injuries:g('ae-injuries')};
   } else if(type==='weight'){
+    if(date !== entries[i].date) skipWeightImport(entries[i].date);
     entries[i] = {...entries[i], date, val:parseFloat(g('ae-val'))||entries[i].val};
     // Re-sort by date after edit so order stays correct
     entries.sort((a,b)=>{ try{ return parseDate(a.date)-parseDate(b.date); }catch(e){ return 0; } });
@@ -3602,7 +3825,7 @@ function saveActivityEdit(type, idOrIdx){
     training: ()=>{ renderTrainingLog(); renderCal(); renderDashboard(); },
     strength: renderStrengthLog,
     mobility: renderMobilityLog,
-    body:     ()=>{ renderDashboard(); },
+    body:     ()=>{ renderBodyLog(); renderDashboard(); },
     weight:   ()=>{ renderWeightChart(); renderDashboard(); },
     food:     ()=>{ renderFoodLog(); renderNutritionStats(); renderNutritionWeekHistory(); renderDashboard(); },
   };
@@ -3750,9 +3973,8 @@ async function linkOAuthProvider(provider){
     const token = await getValidToken();
     if(!token){ alert('Session expired — please sign out and sign in again.'); return; }
 
-    // Send token via both Authorization header AND query param for maximum compatibility
     const res = await fetch(
-      `${backendUrl}/api/account/oauth-link?provider=${provider}&token=${encodeURIComponent(token)}`,
+      `${backendUrl}/api/account/oauth-link?provider=${provider}`,
       { method: 'GET', headers: { 'Authorization': `Bearer ${token}` } }
     );
 
@@ -3831,7 +4053,7 @@ CORE RULES (apply to every response):
 2. Every recommendation must reference actual numbers from the athlete data — never give generic advice
 3. Be direct and specific — confident coach voice, not a chatbot
 4. Maintain numerical consistency — if you calculate 2,200 kcal, that number stays the same everywhere
-5. Prioritise data: Google Health API wearable data > manual FightOS logs > profile targets
+5. Prioritise data: AthleteData > Google Health > manual FightOS logs > profile targets. Exception: logged sessions and RPE are the authority on training load, because wearables under-read wrestling and grappling. Never prescribe rest on a readiness score alone — it needs support from HRV, resting HR, sleep, soreness or RPE
 6. Flag data conflicts rather than silently ignoring them (e.g. logged sleep vs wearable sleep differs)
 7. Always factor in the full picture: training load + recovery + nutrition + hydration + comp timeline + cycle phase
 8. When missed training days or injuries are logged, reflect that in load and recovery recommendations
@@ -4043,7 +4265,7 @@ function renderTrainingLog(){
         +'<div style="font-weight:600;font-size:13px;color:var(--acc2)">'+s.type+'</div>'
         +'<div style="font-size:11px;color:var(--mut2)">'+fmtDate(s.date)+(s.bodyParts?' · '+s.bodyParts:'')+'</div>'
         +(s.severity?'<div style="font-size:11px;margin-top:2px"><span style="color:'+sevColor+'">'+sevLabel+'</span>'+(s.returnDate?' · Return: '+fmtDate(s.returnDate):'')+'</div>':'')
-        +(s.notes?'<div style="font-size:11px;color:var(--mut2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+s.notes+'</div>':'')
+        +(s.notes?'<div style="font-size:11px;color:var(--mut2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(s.notes)+'</div>':'')
         +'</div>'
         +'<div style="display:flex;gap:4px;flex-shrink:0;margin-left:8px">'
         +"<button data-id='"+s.id+"' data-type='training' onclick='editActivityEntry(this.dataset.type, this.dataset.id*1)' style='padding:3px 7px;border-radius:5px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-size:11px;cursor:pointer'>✏️</button>"
@@ -4055,8 +4277,8 @@ function renderTrainingLog(){
     return '<div class="row" style="align-items:flex-start" id="tr-row-'+s.id+'">'
       +'<div style="flex:1;min-width:0">'
       +'<div style="font-weight:500;font-size:13px">'+s.type+' · '+s.dur+' min '+cfBadge+'</div>'
-      +'<div style="font-size:11px;color:var(--mut2)">'+fmtDate(s.date)+(s.coach?' · '+s.coach:'')+' '+(s.mood?'· '+s.mood:'')+'</div>'
-      +(s.focus?'<div style="font-size:11px;color:var(--mut2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+s.focus+'</div>':'')
+      +'<div style="font-size:11px;color:var(--mut2)">'+fmtDate(s.date)+(s.coach?' · '+esc(s.coach):'')+' '+(s.mood?'· '+s.mood:'')+'</div>'
+      +(s.focus?'<div style="font-size:11px;color:var(--mut2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.focus)+'</div>':'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:8px">'
       +(s.rpe?'<span class="pill '+pillClass+'">RPE '+s.rpe+'</span>':'')
@@ -4103,8 +4325,8 @@ function editTrainingSession(id){
         </select>
       </div>
     </div>
-    <div class="fg"><label class="lbl">Focus / notes</label><textarea id="edit-tr-focus" style="min-height:55px">${s.focus||''}</textarea></div>
-    <div class="fg"><label class="lbl">Coach / partner</label><input type="text" id="edit-tr-coach" value="${s.coach||''}"></div>
+    <div class="fg"><label class="lbl">Focus / notes</label><textarea id="edit-tr-focus" style="min-height:55px">${esc(s.focus)}</textarea></div>
+    <div class="fg"><label class="lbl">Coach / partner</label><input type="text" id="edit-tr-coach" value="${esc(s.coach)}"></div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-acc" style="flex:1" onclick="saveEditTraining(${id})">SAVE CHANGES</button>
       <button class="btn" style="background:rgba(255,59,48,.1);color:var(--acc2);border:1px solid rgba(255,59,48,.25)" onclick="deleteTrainingSession(${id})">Delete</button>
@@ -4139,7 +4361,7 @@ function saveEditTraining(id){
 // ===== BODY / SORENESS =====
 function initBodyParts(){
   const el = document.getElementById('body-part-tags');
-  el.innerHTML = bodyParts.map(p=>`<span class="body-tag" onclick="cycleBodyPart(this,'${p}')">${p}</span>`).join('');
+  el.innerHTML = bodyParts.map(p=>`<span class="body-tag" data-part="${p}" onclick="cycleBodyPart(this,'${p}')">${p}</span>`).join('');
 }
 function cycleBodyPart(el,name){
   if(!el.classList.contains('tight')&&!el.classList.contains('sore')&&!el.classList.contains('injured')){
@@ -4167,15 +4389,21 @@ function saveBodyCheckIn(){
     sleepHours = Math.round((shHrs + shMin/60) * 10) / 10;
     sleepHHMM  = `${shHrs}h ${shMin}m`;
   }
-  const injuries = document.getElementById('injury-notes')?.value||'';
+  // The body map: "Sore: Left knee · Injured: Neck", added to the notes
+  const marked = ['tight','sore','injured'].map(k=>{
+    const parts=[...document.querySelectorAll('#body-part-tags .body-tag.'+k)].map(t=>t.dataset.part);
+    return parts.length ? `${k[0].toUpperCase()+k.slice(1)}: ${parts.join(', ')}` : '';
+  }).filter(Boolean).join(' · ');
+  const injuries = [marked, document.getElementById('injury-notes')?.value.trim()].filter(Boolean).join(' — ');
   const entry = { id:Date.now(), date:todayStr(), soreness:sor, sleepQuality:sleep, sleepHours, sleepHHMM, injuries };
   const bodyLog = JSON.parse(localStorage.getItem('fos_body_log')||'[]');
   bodyLog.unshift(entry);
   const sortedBody = sortByDateDesc(bodyLog);
-  try{ localStorage.setItem('fos_body_log', JSON.stringify(sortedBody.slice(0,30))); debouncedSync(); }catch(e){}
+  try{ localStorage.setItem('fos_body_log', JSON.stringify(sortedBody.slice(0,365))); debouncedSync(); }catch(e){}
   const injEl=document.getElementById('injury-notes'); if(injEl) injEl.value='';
   const hrsEl=document.getElementById('sleep-h-hrs'); if(hrsEl) hrsEl.value='';
   const minEl=document.getElementById('sleep-h-min'); if(minEl) minEl.value='';
+  initBodyParts(); // clear the body map
   // Flash confirmation
   const btn=document.querySelector('#tab-body .btn-acc');
   if(btn){ const o=btn.textContent; btn.textContent='✅ SAVED'; setTimeout(()=>btn.textContent=o,1500); }
@@ -4282,7 +4510,7 @@ function editWaterEntry(id){
         <input type="number" id="we-amount" value="${entry.ml}" min="1" max="10000" style="width:100%">
       </div>
       <div class="fg"><label class="lbl">Time logged</label>
-        <input type="text" id="we-time" value="${entry.time}" placeholder="HH:MM" style="width:100%">
+        <input type="text" id="we-time" value="${esc(entry.time)}" placeholder="HH:MM" style="width:100%">
       </div>
       <div style="display:flex;gap:8px;margin-top:4px">
         <button class="btn btn-acc" style="flex:2" onclick="saveWaterEdit(${id})">SAVE</button>
@@ -4356,6 +4584,7 @@ function renderWaterLog(){
 
 // ===== WEIGHT =====
 function renderWeightChart(){
+  renderWeightStats();
   const raw=JSON.parse(localStorage.getItem('fos_weight_log')||'[]');
 
   // Always sort by date ascending — insertion order doesn't matter
@@ -4382,7 +4611,8 @@ function renderWeightChart(){
   const vals=last7.map(w=>parseFloat(w.val));
   const profile=loadProfile()||{};
   const unit=profile.weightUnit||'kg';
-  const targetKg=getTargetKg(profile);
+  const goalKg=getTargetKg(profile);
+  const targetKg=goalKg && unit==='lbs' ? Math.round(goalKg/LB_TO_KG*10)/10 : goalKg; // in the chart's unit
 
   // Build SVG line chart
   const W=560, H=120, padL=46, padR=20, padT=14, padB=28;
@@ -4542,10 +4772,10 @@ function renderCal(){
   startDow=startDow===0?6:startDow-1;
   const dim=new Date(calYear,calMonth+1,0).getDate();
   const dimp=new Date(calYear,calMonth,0).getDate();
-  for(let i=0;i<startDow;i++){const d=dimp-startDow+1+i;grid.appendChild(makeDay(calYear,calMonth-1<0?11:calMonth-1,d,true));}
+  for(let i=0;i<startDow;i++){const d=dimp-startDow+1+i;grid.appendChild(makeDay(calYear,calMonth-1,d,true));}
   for(let d=1;d<=dim;d++){grid.appendChild(makeDay(calYear,calMonth,d,false));}
   const tot=startDow+dim;const rem=tot%7===0?0:7-tot%7;
-  for(let d=1;d<=rem;d++){grid.appendChild(makeDay(calYear,calMonth+1>11?0:calMonth+1,d,true));}
+  for(let d=1;d<=rem;d++){grid.appendChild(makeDay(calYear,calMonth+1,d,true));}
   renderUpcoming();
   renderCompCountdown();
   // Reopen selected day panel if still visible
@@ -4553,6 +4783,7 @@ function renderCal(){
 }
 
 function makeDay(y,m,d,other){
+  ({y,m,d} = (t=>({y:t.getFullYear(),m:t.getMonth(),d:t.getDate()}))(new Date(y,m,d)));
   const cell=document.createElement('div');
   cell.className='day-cell'+(other?' other-month':'');
   const now=new Date();
@@ -4649,7 +4880,7 @@ function openDayPanel(ds){
       <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--mut2);margin-bottom:6px">Events</div>
       ${evts.map(e=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 9px;background:${(typeColors[e.type]||'#888')}14;border-radius:7px;margin-bottom:4px">
         <div style="width:7px;height:7px;border-radius:2px;background:${typeColors[e.type]||'#888'};flex-shrink:0"></div>
-        <div style="flex:1"><div style="font-size:13px;font-weight:500">${e.name}</div>${e.loc?`<div style="font-size:11px;color:var(--mut2)">${e.loc}</div>`:''}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${esc(e.name)}</div>${e.loc?`<div style="font-size:11px;color:var(--mut2)">${esc(e.loc)}</div>`:''}</div>
         <button onclick="openEditEvent(${e.id})" style="padding:3px 7px;border-radius:5px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-size:10px;cursor:pointer">Edit</button>
       </div>`).join('')}
     </div>`;
@@ -4663,10 +4894,10 @@ function openDayPanel(ds){
         <div style="flex:1">
           <div style="font-size:13px;font-weight:500">${s.type} · ${s.dur} min</div>
           <div style="display:flex;gap:8px;align-items:center;margin-top:2px">
-            <span style="font-size:11px;color:var(--mut2)">${s.mood} ${s.coach?'· '+s.coach:''}</span>
+            <span style="font-size:11px;color:var(--mut2)">${s.mood} ${s.coach?'· '+esc(s.coach):''}</span>
             <span class="pill ${s.rpe>=8?'pill-red':s.rpe>=6?'pill-acc':'pill-blu'}" style="font-size:9px">RPE ${s.rpe}</span>
           </div>
-          ${s.focus?`<div style="font-size:11px;color:var(--mut2);margin-top:3px">${s.focus}</div>`:''}
+          ${s.focus?`<div style="font-size:11px;color:var(--mut2);margin-top:3px">${esc(s.focus)}</div>`:''}
           ${s.cfWod?`<div style="font-size:11px;color:var(--ora);margin-top:2px">🏋️ ${s.cfWod} · ${s.cfScore||''} ${s.cfRx||''}</div>`:''}
         </div>
         <div style="display:flex;gap:4px">
@@ -4770,9 +5001,9 @@ function openEditEvent(id){
   card.innerHTML=`
     <div class="card-header" style="background:rgba(232,255,0,.06)"><h3>✏️ Edit event</h3><button onclick="document.getElementById('edit-event-card').remove()" style="background:transparent;border:none;color:var(--mut2);cursor:pointer;font-size:16px">✕</button></div>
     <div class="card-body">
-      <div class="fg"><label class="lbl">Event name</label><input type="text" id="edit-ev-name" value="${ev.name}"></div>
+      <div class="fg"><label class="lbl">Event name</label><input type="text" id="edit-ev-name" value="${esc(ev.name)}"></div>
       <div class="f2 fg"><div><label class="lbl">Date</label><input type="date" id="edit-ev-date" value="${ev.date}"></div><div><label class="lbl">Type</label><select id="edit-ev-type"><option value="competition" ${ev.type==='competition'?'selected':''}>Competition</option><option value="camp" ${ev.type==='camp'?'selected':''}>Fight camp</option><option value="weigh-in" ${ev.type==='weigh-in'?'selected':''}>Weigh-in</option><option value="training" ${ev.type==='training'?'selected':''}>Training block</option><option value="recovery" ${ev.type==='recovery'?'selected':''}>Recovery</option></select></div></div>
-      <div class="f2 fg"><div><label class="lbl">End date</label><input type="date" id="edit-ev-end" value="${ev.end||''}"></div><div><label class="lbl">Location</label><input type="text" id="edit-ev-loc" value="${ev.loc||''}"></div></div>
+      <div class="f2 fg"><div><label class="lbl">End date</label><input type="date" id="edit-ev-end" value="${ev.end||''}"></div><div><label class="lbl">Location</label><input type="text" id="edit-ev-loc" value="${esc(ev.loc)}"></div></div>
       <div style="display:flex;gap:8px"><button class="btn btn-acc" style="flex:1" onclick="saveEditEvent(${id})">SAVE CHANGES</button><button class="btn" style="background:rgba(255,59,48,.12);color:var(--acc2);border:1px solid rgba(255,59,48,.25)" onclick="deleteEvent(${id})">Delete</button></div>
     </div>`;
   document.getElementById('upcoming-list').after(card);
@@ -4799,7 +5030,7 @@ function saveCalEvents(){
   debouncedSync();
 }
 function loadCalEvents(){
-  try{const s=localStorage.getItem('fos_cal_events');if(s) calEvents=JSON.parse(s);}catch(e){}
+  try{const s=localStorage.getItem('fos_cal_events');if(s) calEvents=JSON.parse(s); else calEvents=[];}catch(e){}
 }
 
 // ===== WOMEN'S HEALTH =====
@@ -5127,7 +5358,7 @@ function renderWHHistory(){
       <div style="flex:1">
         <div style="font-size:12px;font-weight:500">${fmtDate(l.date)} · ${l.mood} Energy ${l.energy}/10</div>
         <div style="font-size:11px;color:var(--mut2)">${l.phase} · Day ${l.dayInCycle}${l.symptoms?.length?' · '+l.symptoms.join(', '):''}</div>
-        ${l.notes?`<div style="font-size:11px;color:var(--mut2);margin-top:2px;font-style:italic">${l.notes.slice(0,80)}${l.notes.length>80?'…':''}</div>`:''}
+        ${l.notes?`<div style="font-size:11px;color:var(--mut2);margin-top:2px;font-style:italic">${esc(l.notes.slice(0,80))}${l.notes.length>80?'…':''}</div>`:''}
       </div>
     </div>`;
   }).join('');
@@ -5179,6 +5410,7 @@ Period length: ${phaseInfo.periodLen} days
 Ovulation day: ~Day ${phaseInfo.ovDay}` : 'Cycle data not set'}
 Recent average energy: ${avgEnergy}/10
 Common symptoms: ${recentSymptoms||'none logged'}
+${recoveryContext()}
 
 FOCUS: ${focus}
 
@@ -5205,17 +5437,10 @@ What to expect next and how to prepare training and nutrition to transition well
 Be specific, evidence-based and direct. Use ${profile.firstName||'their'} name. Reference actual cycle day and phase characteristics.`;
 
   try{
-    const text = await anthropicCall(prompt, 1200, null, systemPromptFor('womens'));
+    const text = await anthropicCall(prompt, 2600, null, systemPromptFor('womens'));
     dots.style.display='none'; content.style.display='block';
     content.innerHTML = renderCoachOutput(text);
   }catch(e){ showAIError(content, dots, e.message); }
-}
-
-// ===== TRACKERS =====
-function toggleTracker(id){
-  const btn=document.getElementById(id);
-  if(btn.classList.contains('connected')){btn.classList.remove('connected');btn.textContent='Connect';}
-  else{btn.classList.add('connected');btn.textContent='Connected ✓';}
 }
 
 // ===== NUTRITION =====
@@ -5296,19 +5521,19 @@ function renderWeightStats(profile){
   const p       = profile||loadProfile()||{};
   const targetKg = getTargetKg(p);
   const targetDisp = getTargetKgDisplay(p);
-  const currentKg  = parseFloat(weightData[weightData.length-1])||parseFloat(p.weight)||null;
-  const toCut      = (targetKg && currentKg) ? Math.max(0, currentKg - targetKg).toFixed(1) : null;
+  const current  = currentWeight(p);
+  const toCut    = (targetKg && current) ? Math.max(0, currentKg(p) - targetKg).toFixed(1) : null;
   const unit       = p.weightUnit||'kg';
   const grid       = document.getElementById('wt-stats-grid');
   if(grid) grid.innerHTML = `
     <div class="stat"><div class="stat-l">Current</div>
-      <div class="stat-v ${parseFloat(toCut)>0?'red':'grn'}">${currentKg||'—'}<span style="font-size:12px">${unit}</span></div>
-      <div class="stat-s">${toCut!==null?(parseFloat(toCut)>0?'Cut: '+toCut+unit:'✅ On weight'):'Log a weight entry'}</div></div>
+      <div class="stat-v ${parseFloat(toCut)>0?'red':'grn'}">${current||'—'}<span style="font-size:12px">${unit}</span></div>
+      <div class="stat-s">${toCut!==null?(parseFloat(toCut)>0?'Cut: '+toCut+'kg':'✅ On weight'):'Log a weight entry'}</div></div>
     <div class="stat"><div class="stat-l">Goal weight</div>
       <div class="stat-v acc">${targetKg?targetKg+'kg':'Not set'}</div>
       <div class="stat-s">${targetDisp||'Set in Profile'}</div></div>
     <div class="stat"><div class="stat-l">To cut</div>
-      <div class="stat-v" style="color:${parseFloat(toCut)>0?'var(--ora)':'var(--grn)'}">${toCut!==null?(parseFloat(toCut)>0?toCut+unit:'0'):'—'}</div>
+      <div class="stat-v" style="color:${parseFloat(toCut)>0?'var(--ora)':'var(--grn)'}">${toCut!==null?(parseFloat(toCut)>0?toCut+'kg':'0'):'—'}</div>
       <div class="stat-s">${toCut!==null?'remaining':'Set goal in Profile'}</div></div>`;
 }
 
@@ -5341,7 +5566,7 @@ Each meal: food items + amounts, calories, protein/carbs/fat.
 End with daily totals and 2-3 practical tips for this specific fighter.`;
 
   try{
-    const text=await anthropicCall(prompt,1000,null,systemPromptFor('nutrition'));
+    const text=await anthropicCall(prompt,2600, null, systemPromptFor('nutrition'));
     loading.style.display='none';content.style.display='block';
     content.innerHTML=renderMarkdown(text||'Could not generate plan.');
   }catch(e){showAIError(content,loading,e.message);}
@@ -5358,34 +5583,6 @@ async function getCoachAnalysis(){
   content.style.display='none'; content.innerHTML='';
 
   const profile = loadProfile() || {};
-  const gf      = window.gfitLiveData; // live Google Fit data if connected
-
-  // Build live data section
-  const liveDataSection = gf
-    ? `LIVE GOOGLE FIT DATA:
-- Resting HR: ${gf.heart_rate?.resting||'—'} bpm
-- Avg HR: ${gf.heart_rate?.avg||'—'} bpm
-- Sleep last night: ${gf.sleep?.hours||'—'} hours
-- Steps today: ${gf.steps?fmtNum(gf.steps):'—'}
-- Active calories: ${gf.calories?.active||'—'} kcal
-- Scale weight: ${gf.weight?.kg||'—'} kg`
-    : 'Live tracker: not connected — using manual profile data';
-
-  // Build training load section from log
-  const recentSessions = (JSON.parse(localStorage.getItem('fos_logs')||'{}').trainingLog||[]).slice(0,7);
-  const avgRPE = recentSessions.length
-    ? (recentSessions.reduce((s,t)=>s+(t.rpe||5),0)/recentSessions.length).toFixed(1) : '—';
-  const lastBody = (JSON.parse(localStorage.getItem('fos_logs')||'{}').bodyLog||[])[0];
-
-  // Competition countdown
-  const calEvents = JSON.parse(localStorage.getItem('fos_cal_events')||'[]');
-  const now = new Date(); now.setHours(0,0,0,0);
-  const nextComp = calEvents
-    .filter(e=>e.type==='competition' && new Date(e.date)>=now)
-    .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
-  const daysToComp = nextComp
-    ? Math.round((new Date(nextComp.date)-now)/86400000) : null;
-
   const prompt = `You are an elite AI fight coach. Give a direct, data-driven coaching brief.
 
 FULL ATHLETE DATA:
@@ -5404,14 +5601,31 @@ COMPETITION STATUS — is ${(loadProfile()||{}).firstName||'this fighter'} on tr
 Tone: direct, coach-to-athlete. Use their first name. Reference actual numbers. No generic advice.`;
 
   try{
-    const text = await anthropicCall(prompt, 1000, null, systemPromptFor('coach'));
+    const text = await anthropicCall(prompt, 2000, null, systemPromptFor('coach'));
     loading.style.display='none'; content.style.display='block';
     content.innerHTML = renderCoachOutput(text||'Could not generate analysis.');
     saveCoachBrief(text);
   }catch(e){ showAIError(content, loading, e.message); }
 }
 
-function renderCoachOutput(text, context='coach'){
+// A header is a line in CAPS, a markdown heading or a fully bold line. Ordinary
+// sentences that mention "warm-up" or "Day 1" are content, not headers.
+function sectionHeader(line, SECTIONS){
+  const bare = line.replace(/^#+\s*/,'').replace(/\*\*/g,'').replace(/\s*[:—–-]+\s*$/,'').trim();
+  const m    = bare.match(/^(.*?)(?:\s+[—–-]\s+|:\s*|\s*(?=\())(.*)$/);
+  const head = (m ? m[1] : bare).trim(), after = m ? m[2].trim() : '';
+  const letters = head.replace(/&\w+;/g,'').replace(/[^A-Za-z]/g,'');
+  const caps = letters.length>=3 && letters===letters.toUpperCase();
+  const marked = /^#/.test(line) || /^\*\*[^*]+\*\*:?$/.test(line);
+  if((!caps && !marked) || head.length>60) return null;
+  const sec = SECTIONS.find(x=>x.keys.some(k=>head.toUpperCase().includes(k)))
+    || (caps && letters.length>=9 ? {icon:'📌', color:'var(--blu)', style:'list'} : null);
+  if(!sec) return null;
+  const isSentence = after.length>40 && after!==after.toUpperCase();
+  return { sec, title: isSentence ? head : bare, rest: isSentence ? after : '' };
+}
+
+function renderCoachOutput(text){
   // Section definitions — each has a label, icon, accent colour and display style
   const SECTIONS = [
     // Match analysis sections
@@ -5464,25 +5678,20 @@ function renderCoachOutput(text, context='coach'){
   let currentSection = null;
   let introLines = [];
 
+  text = escTags(text);
   for(const rawLine of text.split('\n')){
     const line = rawLine.trim();
     if(!line) continue;
 
-    // Check if this line is a section header
-    let matched = false;
-    for(const sec of SECTIONS){
-      if(sec.keys.some(k=>line.toUpperCase().includes(k))){
-        if(currentSection) parsed.push(currentSection);
-        else if(introLines.length) parsed.push({title:'',icon:'',color:'',style:'intro',lines:introLines});
-        // Extract title — remove markdown noise
-        const title = line.replace(/^#+\s*/,'').replace(/\*\*/g,'').replace(/^[-:]+\s*/,'').replace(/\s*[-:]+\s*$/,'').trim();
-        currentSection = { title, icon:sec.icon, color:sec.color, style:sec.style, lines:[] };
-        introLines = [];
-        matched = true;
-        break;
-      }
+    const header = sectionHeader(line, SECTIONS);
+    if(header){
+      if(currentSection) parsed.push(currentSection);
+      else if(introLines.length) parsed.push({title:'',icon:'',color:'',style:'intro',lines:introLines});
+      currentSection = { ...header.sec, title:header.title, lines:[] };
+      if(header.rest) currentSection.lines.push({ type:'text', text:header.rest });
+      introLines = [];
+      continue;
     }
-    if(matched) continue;
 
     // Check for performance score lines (e.g. "Takedown offense: 3/5")
     const scoreMatch = line.match(/^(.+?)[\s:]+(\d)\s*\/\s*5/i);
@@ -5562,7 +5771,7 @@ function renderCoachOutput(text, context='coach'){
       return '<div style="background:var(--surf);border:1px solid var(--bdr);border-radius:12px;padding:14px;margin-bottom:12px">'
         +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">'
         +'<span style="font-size:18px">'+sec.icon+'</span>'
-        +'<div style="font-family:"Bebas Neue",sans-serif;font-size:15px;letter-spacing:1px;color:'+sec.color+'">'+sec.title+'</div>'
+        +'<div style="font-family:\'Bebas Neue\',sans-serif;font-size:15px;letter-spacing:1px;color:'+sec.color+'">'+sec.title+'</div>'
         +'</div>'+items+'</div>';
     }
 
@@ -5658,25 +5867,18 @@ function renderCoachOutput(text, context='coach'){
 }
 
 // ===== GOOGLE PHOTOS PICKER =====
-// Stores photos selected from Google Photos (as base64) alongside local file uploads
-let gPhotosSelected = []; // array of {base64, mimeType, name}
-
 function initGooglePhotosUI(){
   // Always show the Google Photos button — it works via native file picker on mobile
   // and shows download instructions on desktop
   const btnWrap = document.getElementById('gphotos-btn-wrap');
-  const notice  = document.getElementById('gphotos-connect-notice');
   if(btnWrap) btnWrap.style.display = 'block';
-  if(notice)  notice.style.display  = 'none';
 }
 
-async function openGooglePhotosPicker(){
+function openGooglePhotosPicker(){
   // The official Google Photos JavaScript Picker SDK is not publicly available.
   // The correct approach is to use the native file input which on iOS/Android
   // opens the system photo library (including Google Photos if it's the default).
   // For desktop Chrome, we use the File System Access API or fall back to input.
-
-  const token = await ensureGfitToken().catch(()=>null);
 
   // On mobile — trigger the native file picker which opens Google Photos on Android
   // and the Photos library on iPhone. This is the most reliable cross-device approach.
@@ -5690,7 +5892,7 @@ async function openGooglePhotosPicker(){
     input.multiple = true;
     // On Android, this opens Google Photos directly
     input.capture = false;
-    input.onchange = (e) => { if(e.target.files.length) handleGPhotosFiles(e.target.files, token); };
+    input.onchange = (e) => { if(e.target.files.length) handleGPhotosFiles(e.target.files); };
     input.click();
     return;
   }
@@ -5712,7 +5914,7 @@ async function openGooglePhotosPicker(){
     </div>`;
 }
 
-async function handleGPhotosFiles(files, token){
+function handleGPhotosFiles(files){
   const countEl = document.getElementById('gphotos-count');
   const prev = document.getElementById('gphotos-preview');
   prev.style.display = 'block';
@@ -5732,21 +5934,9 @@ async function handleGPhotosFiles(files, token){
   setTimeout(()=>{ prev.style.display='none'; }, 2000);
 }
 
-function blobToBase64(blob){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload  = () => resolve(r.result.split(',')[1]);
-    r.onerror = reject;
-    r.readAsDataURL(blob);
-  });
-}
-
 function clearGPhotosSelection(){
-  gPhotosSelected = [];
   const prev = document.getElementById('gphotos-preview');
   if(prev){ prev.style.display='none'; document.getElementById('gphotos-thumbs').innerHTML=''; }
-  // Also clear from main upload list
-  uploadedFiles2 = uploadedFiles2.filter(f=>f._fromGPhotos!==true);
   updateThumbGrid();
 }
 
@@ -5766,8 +5956,8 @@ function handleCSVFile(file){
 
   // Validate file type
   const name = file.name.toLowerCase();
-  if(!name.endsWith('.csv') && !name.endsWith('.txt') && !name.endsWith('.xlsx')){
-    alert('Please upload a CSV or TXT file exported from MacroFactor.');
+  if(!name.endsWith('.csv') && !name.endsWith('.txt')){
+    alert(/\.xlsx?$/.test(name) ? 'That\'s an Excel file. Open it and choose Save as → CSV, then upload the CSV.' : 'Please upload a CSV file exported from MacroFactor.');
     return;
   }
 
@@ -5817,7 +6007,7 @@ function parseMacroFactorCSV(csvText){
   const raw = lines[0];
   // Handle both comma and semicolon delimiters
   const delim = raw.includes(';') ? ';' : ',';
-  const headers = raw.split(delim).map(h=>h.replace(/^"|"$/g,'').trim().toLowerCase());
+  const headers = splitCSVLine(raw,delim).map(h=>h.toLowerCase());
 
   function colIdx(...names){ for(const n of names){ const i=headers.findIndex(h=>h.includes(n)); if(i>=0) return i; } return -1; }
 
@@ -5833,10 +6023,15 @@ function parseMacroFactorCSV(csvText){
     return null; // Can't identify required columns
   }
 
+  // 12/05/2026 is 12 May or 5 December. Any day above 12 in the file settles it;
+  // otherwise only US devices get month-first.
+  const slashed = lines.slice(1).map(l=>splitCSVLine(l,delim)[dateCol]?.match(/^(\d{1,2})\/(\d{1,2})\/\d{4}$/)).filter(Boolean);
+  const monthFirst = slashed.some(m=>+m[2]>12) || (!slashed.some(m=>+m[1]>12) && userLocale==='en-US');
+
   const dailyMap = {}; // date string → {cal, pro, carb, fat, rows}
 
   for(const line of lines.slice(1)){
-    const cols = line.split(delim).map(c=>c.replace(/^"|"$/g,'').trim());
+    const cols = splitCSVLine(line,delim);
     if(cols.length < 2) continue;
 
     const rawDate = cols[dateCol];
@@ -5848,11 +6043,13 @@ function parseMacroFactorCSV(csvText){
     const mdy = rawDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
     const dmy = rawDate.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
     if(mdy){
-      // Assume MM/DD/YYYY (MacroFactor default for US)
-      date = `${mdy[3]}-${mdy[1].padStart(2,'0')}-${mdy[2].padStart(2,'0')}`;
+      const [month,day] = monthFirst ? [mdy[1],mdy[2]] : [mdy[2],mdy[1]];
+      date = `${mdy[3]}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`;
     } else if(dmy){
       date = `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}`;
     }
+
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue; // totals rows and unknown formats
 
     const cal  = parseFloat(cols[calCol])  || 0;
     const pro  = parseFloat(cols[proCol])  || 0;
@@ -5883,6 +6080,17 @@ function parseMacroFactorCSV(csvText){
     }))
     .filter(d => d.cal > 0)
     .sort((a,b) => b.date.localeCompare(a.date));
+}
+
+// Splits one CSV line, keeping delimiters that sit inside quotes
+function splitCSVLine(line, delim){
+  const out=['']; let quoted=false;
+  for(const ch of line){
+    if(ch==='"') quoted=!quoted;
+    else if(ch===delim && !quoted) out.push('');
+    else out[out.length-1]+=ch;
+  }
+  return out.map(c=>c.trim());
 }
 
 async function analyzeMacroFactorCSV(){
@@ -5916,7 +6124,7 @@ async function analyzeMacroFactorCSV(){
 
     const today = todayStr();
     const existingLog = JSON.parse(localStorage.getItem('fos_food_log')||'[]');
-    const existingDates = new Set(existingLog.map(e=>e.date));
+    const existingDates = new Set(existingLog.filter(e=>e.source!=='macrofactor').map(e=>e.date)); // days logged by hand
     const newDays   = parsed.filter(d=>!existingDates.has(d.date));
     const dupes     = parsed.filter(d=> existingDates.has(d.date));
 
@@ -5927,7 +6135,7 @@ async function analyzeMacroFactorCSV(){
         </div>
         <div style="font-size:12px;color:var(--mut2);line-height:1.8">
           <strong>${newDays.length}</strong> new day${newDays.length!==1?'s':''} to import
-          ${dupes.length ? ` · <strong>${dupes.length}</strong> day${dupes.length!==1?'s':''} already logged (will be skipped)` : ''}
+          ${dupes.length ? ` · <strong>${dupes.length}</strong> day${dupes.length!==1?'s':''} logged by hand (will be skipped)` : ''}
           · Date range: <strong>${parsed[parsed.length-1].date}</strong> → <strong>${parsed[0].date}</strong>
         </div>
       </div>
@@ -6004,7 +6212,7 @@ How to modify nutrition as competition gets closer
 Reference actual figures from the CSV. Be specific and direct.`;
 
   try{
-    const text = await anthropicCall(prompt, 1200);
+    const text = await anthropicCall(prompt, 2600, null, systemPromptFor('nutrition'));
     // Append AI analysis after the import section
     const existing = document.getElementById('csv-content').innerHTML;
     content.innerHTML = existing + renderCoachOutput(text);
@@ -6016,10 +6224,13 @@ Reference actual figures from the CSV. Be specific and direct.`;
 }
 
 function importMacroFactorToLog(){
-  const parsed = window._mfParsed;
-  if(!parsed || !parsed.length) return;
+  if(!window._mfParsed?.length) return;
 
   const existingLog = JSON.parse(localStorage.getItem('fos_food_log')||'[]');
+  // A day logged by hand is skipped, as the preview says: adding the MacroFactor
+  // total on top would count that day's food twice.
+  const byHand = new Set(existingLog.filter(e=>e.source!=='macrofactor').map(e=>e.date));
+  const parsed = window._mfParsed.filter(d=>!byHand.has(d.date));
 
   let imported = 0, updated = 0, unchanged = 0;
 
@@ -6065,7 +6276,7 @@ function importMacroFactorToLog(){
   // Merge: new entries + filtered existing, sort newest first
   const merged = [...newEntries, ...filteredLog]
     .sort((a,b) => b.date.localeCompare(a.date))
-    .slice(0, 200);
+    .slice(0, 3000);
 
   try{
     localStorage.setItem('fos_food_log', JSON.stringify(merged));
@@ -6116,7 +6327,7 @@ function renderFoodLog(){
   logEl.innerHTML = todayFood.map(f=>`
     <div class="row" style="align-items:center;gap:8px">
       <div style="flex:1;min-width:0">
-        <div class="meal-name">${f.name}${f.source==='macrofactor'?' <span style="font-size:10px;color:var(--mut2)">MF</span>':''}</div>
+        <div class="meal-name">${esc(f.name)}${f.source==='macrofactor'?' <span style="font-size:10px;color:var(--mut2)">MF</span>':''}</div>
         <div class="meal-macros">${f.pro||0}P · ${f.carb||0}C · ${f.fat||0}F</div>
       </div>
       <div class="meal-kcal" style="flex-shrink:0">${f.cal}</div>
@@ -6129,7 +6340,7 @@ function renderFoodLog(){
 
 // ===== MATCH HISTORY =====
 function getMatchHistory(){ try{ return JSON.parse(localStorage.getItem('fos_match_history')||'[]'); }catch(e){ return []; } }
-function saveMatchHistory(h){ try{ localStorage.setItem('fos_match_history',JSON.stringify(h)); }catch(e){} }
+function saveMatchHistory(h){ try{ localStorage.setItem('fos_match_history',JSON.stringify(h)); debouncedSync(); }catch(e){} }
 
 function renderMatchRecord(){
   const h=getMatchHistory();
@@ -6159,8 +6370,8 @@ function renderMatchHistory(){
     <div class="row" style="align-items:flex-start;gap:8px" id="match-row-${m.id||i}">
       <div style="width:34px;height:34px;border-radius:8px;background:${resultBg};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:${resultColor};flex-shrink:0">${resultLetter}</div>
       <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:500">${m.type||'Match'}${m.opponent?' <span style="color:var(--mut2);font-weight:400">vs '+m.opponent+'</span>':''} · ${m.finish||'Decision'}</div>
-        <div style="font-size:11px;color:var(--mut2);margin-top:2px">${fmtDate(m.date)}${m.event?' · '+m.event:''}</div>
+        <div style="font-size:13px;font-weight:500">${m.type||'Match'}${m.opponent?' <span style="color:var(--mut2);font-weight:400">vs '+esc(m.opponent)+'</span>':''} · ${m.finish||'Decision'}</div>
+        <div style="font-size:11px;color:var(--mut2);margin-top:2px">${fmtDate(m.date)}${m.event?' · '+esc(m.event):''}</div>
       </div>
       <div style="display:flex;gap:5px;flex-shrink:0">
         <button onclick="viewMatchAnalysis(${i})" style="padding:4px 9px;border-radius:5px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-size:11px;cursor:pointer" title="View analysis">View</button>
@@ -6181,7 +6392,6 @@ function deleteMatchEntry(idOrIdx, isIdx){
   saveMatchHistory(history);
   renderMatchRecord();
   renderMatchHistory();
-  debouncedSync();
 }
 
 function viewMatchAnalysis(i){
@@ -6193,8 +6403,8 @@ function viewMatchAnalysis(i){
   content.innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 12px;border-bottom:1px solid var(--bdr);margin-bottom:12px">
       <div>
-        <div style="font-size:13px;font-weight:500">${m.type||'Match'}${m.opponent?' vs '+m.opponent:''} · ${m.finish||'Decision'}</div>
-        <div style="font-size:11px;color:var(--mut2)">📋 Saved analysis · ${fmtDate(m.date)}${m.event?' · '+m.event:''}</div>
+        <div style="font-size:13px;font-weight:500">${m.type||'Match'}${m.opponent?' vs '+esc(m.opponent):''} · ${m.finish||'Decision'}</div>
+        <div style="font-size:11px;color:var(--mut2)">📋 Saved analysis · ${fmtDate(m.date)}${m.event?' · '+esc(m.event):''}</div>
       </div>
       <span class="pill ${m.result==='Win'?'pill-grn':m.result==='Loss'?'pill-red':''}">${m.result||'—'}</span>
     </div>
@@ -6230,12 +6440,12 @@ function renderCompCountdown(){
     const wDays=days-(i*7), isCurrent=i===0;
     return `<div style="background:${isCurrent?'rgba(232,255,0,.1)':'var(--surf2)'};border:1px solid ${isCurrent?'rgba(232,255,0,.3)':'var(--bdr)'};border-radius:6px;padding:7px;text-align:center"><div style="font-size:9px;text-transform:uppercase;color:var(--mut2);letter-spacing:1px">Wk ${weeks-i}</div><div style="font-family:'Bebas Neue',sans-serif;font-size:15px;color:${isCurrent?'var(--acc)':'var(--txt)'}">${Math.max(0,wDays-6)}–${Math.max(0,wDays)}d</div></div>`;
   }).reverse().join('');
-  const targetKg=getTargetKg(profile), wclassKg=targetKg, currentKg=parseFloat(profile.weight)||null;
+  const targetKg=getTargetKg(profile), nowKg=currentKg(profile);
   const cutEl=document.getElementById('cd-cut-status');
-  if(targetKg&&currentKg){
-    const toCut=currentKg-targetKg; cutEl.style.display='block';
-    if(toCut>0){ const rate=(toCut/Math.max(1,days/7)).toFixed(1); cutEl.innerHTML=`⚖️ <strong>Cut:</strong> ${currentKg}kg → ${targetKg}kg · Lose <strong>${toCut.toFixed(1)}kg</strong> · Rate: <strong>${rate}kg/week</strong> · ${toCut>days/7*1.5?'⚠️ Aggressive — plan carefully':'✅ Manageable'}`; }
-    else{ cutEl.innerHTML=`✅ <strong>On weight:</strong> ${currentKg}kg is within ${targetKg}kg class`; cutEl.style.background='rgba(0,230,118,.06)'; cutEl.style.borderColor='rgba(0,230,118,.2)'; }
+  if(targetKg&&nowKg){
+    const toCut=nowKg-targetKg; cutEl.style.display='block';
+    if(toCut>0){ const rate=(toCut/Math.max(1,days/7)).toFixed(1); cutEl.innerHTML=`⚖️ <strong>Cut:</strong> ${nowKg}kg → ${targetKg}kg · Lose <strong>${toCut.toFixed(1)}kg</strong> · Rate: <strong>${rate}kg/week</strong> · ${toCut>days/7*1.5?'⚠️ Aggressive — plan carefully':'✅ Manageable'}`; }
+    else{ cutEl.innerHTML=`✅ <strong>On weight:</strong> ${nowKg}kg is within ${targetKg}kg class`; cutEl.style.background='rgba(0,230,118,.06)'; cutEl.style.borderColor='rgba(0,230,118,.2)'; }
   } else cutEl.style.display='none';
 }
 
@@ -6248,9 +6458,6 @@ async function getCompBrief(){
   const comp=events.filter(e=>e.type==='competition'&&parseDate(e.date)>=now).sort((a,b)=>parseDate(a.date)-parseDate(b.date))[0];
   if(!comp){ dots.style.display='none'; content.innerHTML='<div class="warn">No upcoming competition found — add one in the calendar.</div>'; return; }
   const days=Math.round((parseDate(comp.date)-now)/86400000);
-  const targetKg=getTargetKg(profile), wclassKg=targetKg;
-  const toCut=targetKg&&profile.weight?Math.max(0,parseFloat(profile.weight)-targetKg):0;
-  const gf=window.gfitLiveData;
   const prompt=`You are an elite fight coach giving a competition preparation brief ${days} days out.
 
 COMPETITION: ${comp.name}${comp.loc?' at '+comp.loc:''} — ${fmtDate(comp.date)} (${days} days away)
@@ -6268,7 +6475,7 @@ RED FLAGS — what to avoid in the remaining ${days} days based on current train
 
 Be direct and specific. Reference actual numbers from the athlete data. Every day counts.`;
   try{
-    const text=await anthropicCall(prompt,1000,null,systemPromptFor('comp'));
+    const text=await anthropicCall(prompt,2600, null, systemPromptFor('comp'));
     dots.style.display='none'; content.innerHTML=renderCoachOutput(text);
   }catch(e){ showAIError(content,dots,e.message); }
 }
@@ -6277,7 +6484,8 @@ Be direct and specific. Reference actual numbers from the athlete data. Every da
 let uploadedFiles2 = []; // persists across multiple add operations
 
 function handleFiles(files){
-  const newFiles = Array.from(files);
+  const newFiles = Array.from(files).filter(f=>f.type.startsWith('image/'));
+  if(newFiles.length < files.length) alert('Only images can be analysed. For video, add screenshots of the key moments.');
   // Add to existing list (don't replace)
   for(const f of newFiles){
     if(uploadedFiles2.length >= 10) break; // max 10
@@ -6382,15 +6590,6 @@ async function compressImage(file, maxPx=1024, quality=0.7){
   });
 }
 
-async function fileToBase64(file){
-  return new Promise((res,rej)=>{
-    const r=new FileReader();
-    r.onload=()=>res(r.result.split(',')[1]);
-    r.onerror=rej;
-    r.readAsDataURL(file);
-  });
-}
-
 async function analyzeMatch(){
   const out=document.getElementById('analysis-output');
   const loading=document.getElementById('analysis-loading');
@@ -6403,6 +6602,7 @@ async function analyzeMatch(){
   const dur     = document.getElementById('ma-dur').value;
   const desc    = document.getElementById('ma-desc').value;
   const focus   = document.getElementById('ma-focus').value;
+  const depth   = document.getElementById('ma-depth').selectedOptions[0].textContent;
   const profile = loadProfile()||{};
   const userContent = [];
 
@@ -6414,7 +6614,7 @@ async function analyzeMatch(){
 
   // Compress and encode images — max 5 to keep request manageable
   let totalBytes = 0;
-  const MAX_BYTES = 3_500_000; // 3.5MB safety limit (API allows ~4MB total)
+  const MAX_BYTES = 3_000_000; // ~4MB once encoded; the backend accepts 4.5MB
   let skipped = 0;
 
   for(const f of imageFiles.slice(0, 10)){
@@ -6450,6 +6650,8 @@ ${document.getElementById('ma-opponent')?.value?'Opponent: '+document.getElement
 ${document.getElementById('ma-event')?.value?'Event: '+document.getElementById('ma-event').value:''}
 Description: ${desc||'No description provided'}
 Focus areas: ${focus||'General analysis'}
+Analysis depth: ${depth}
+${recoveryContext()}
 Images: ${imageNote}
 
 Provide analysis using these exact section headers. Each section header on its own line in CAPS:
@@ -6479,26 +6681,8 @@ ${totalImages>0?'\nVISUAL OBSERVATIONS\nSpecific technique feedback based on the
 
 Be specific and direct. Use ${profile.firstName||'their'} first name. Reference actual moments from the description.`;
 
-  userContent.push({type:'text', text:prompt});
-
   try{
-    const key=getAPIKey(); if(!key){openKeyModal();throw new Error('no_key');}
-    const resp=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01','x-api-key':key,'anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:1200,messages:[{role:'user',content:userContent}]})
-    });
-    if(!resp.ok){
-      const err=await resp.json().catch(()=>({}));
-      const msg=err.error?.message||resp.statusText;
-      // Specific guidance for size errors
-      if(msg.includes('size')||msg.includes('too large')||resp.status===413){
-        throw new Error('Request too large. Try removing some images and analysing fewer at once (3-4 max recommended).');
-      }
-      throw new Error(msg);
-    }
-    const data=await resp.json();
-    const text=data.content?.map(b=>b.text||'').join('')||'Analysis failed.';
+    const text = await anthropicCall(prompt, 2600, userContent, systemPromptFor('match'));
     loading.style.display='none'; content.style.display='block';
     content.innerHTML=(skipped>0?content.innerHTML:'')+renderCoachOutput(text);
     // Save to match history
@@ -6509,7 +6693,7 @@ Be specific and direct. Use ${profile.firstName||'their'} first name. Reference 
       type,result,finish,
       opponent:document.getElementById('ma-opponent')?.value||'',
       event:document.getElementById('ma-event')?.value||'',
-      analysis:text.slice(0,1500)
+      analysis:text.slice(0,8000)
     });
     saveMatchHistory(history.slice(0,30));
     renderMatchRecord();
@@ -6521,9 +6705,8 @@ Be specific and direct. Use ${profile.firstName||'their'} first name. Reference 
 // ===== TECHNIQUES =====
 function renderTechGrid(){
   const grid=document.getElementById('tech-grid');
-  grid.parentElement.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:13px" id="tech-grid-inner">'+
-    techniques.map((t,i)=>`<div onclick="showTech(${i})" style="background:var(--surf2);border:1px solid var(--bdr);border-radius:8px;padding:12px;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='rgba(232,255,0,.3)'" onmouseout="this.style.borderColor='var(--bdr)'"><div style="font-size:20px;margin-bottom:6px">${t.icon}</div><div style="font-size:13px;font-weight:500">${t.name}</div><div style="font-size:10px;color:var(--mut2);margin-top:2px">${t.type}</div></div>`).join('')+
-  '</div>';
+  grid.innerHTML=
+    techniques.map((t,i)=>`<div onclick="showTech(${i})" style="background:var(--surf2);border:1px solid var(--bdr);border-radius:8px;padding:12px;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='rgba(232,255,0,.3)'" onmouseout="this.style.borderColor='var(--bdr)'"><div style="font-size:20px;margin-bottom:6px">${t.icon}</div><div style="font-size:13px;font-weight:500">${t.name}</div><div style="font-size:10px;color:var(--mut2);margin-top:2px">${t.type}</div></div>`).join('');
 }
 function showTech(i){
   const t=techniques[i];
@@ -6534,44 +6717,21 @@ function showTech(i){
 }
 
 // ===== API KEY MANAGEMENT =====
-// ===== API KEY — admin default with user override =====
-// DEFAULT_API_KEY: set once by admin. Public users get AI without needing their own key.
-// Admins can override via 🔑 button. Users can also set their own key which takes priority.
-const DEFAULT_API_KEY = ''; // ← ADMIN: paste your Anthropic key here between the quotes
-
-function getAPIKey(){
-  // Priority: 1) user's own stored key, 2) admin default key
-  return localStorage.getItem('fos_api_key') || DEFAULT_API_KEY || '';
-}
-
-function isAdminKeyDefault(){
-  // Returns true if user is using the default admin key (not their own)
-  return !localStorage.getItem('fos_api_key') && !!DEFAULT_API_KEY;
-}
-
+// AI runs through the backend by default. A user can add their own key, which
+// stays in this browser. Never put a key in this file: the repo is public.
 function saveAPIKey(){
   const key=document.getElementById('apikey-input').value.trim();
-  if(!key.startsWith('sk-ant-')){ alert('That doesn\'t look like an Anthropic API key.\n\nIt should start with sk-ant-\n\nGet yours at console.anthropic.com'); return; }
-  localStorage.setItem('fos_api_key',key);
+  if(key && !key.startsWith('sk-ant-')){ alert('That doesn\'t look like an Anthropic API key.\n\nIt should start with sk-ant-\n\nGet yours at console.anthropic.com'); return; }
+  if(key) localStorage.setItem('fos_api_key',key);
+  else localStorage.removeItem('fos_api_key'); // blank = go back to the built-in AI
   closeKeyModal();
-  updateKeyStatus();
-  // Show confirmation
-  const btn=document.getElementById('apikey-btn');
-  btn.textContent='✅ Key saved';
-  btn.style.borderColor='rgba(0,230,118,.4)';
-  btn.style.color='var(--grn)';
-  setTimeout(()=>{ btn.textContent='🔑 API Key'; btn.style.borderColor=''; btn.style.color=''; },2500);
 }
 
 function openKeyModal(){
-  const modal=document.getElementById('apikey-modal');
-  modal.style.display='flex';
-  // Only show user's OWN key — never expose the admin default key
-  const userKey=localStorage.getItem('fos_api_key');
-  document.getElementById('apikey-input').value=userKey||'';
-  // Show admin hint if user is running on the default key
-  const hint=document.getElementById('apikey-admin-hint');
-  if(hint) hint.style.display=isAdminKeyDefault()?'block':'none';
+  document.getElementById('apikey-modal').style.display='flex';
+  const userKey=localStorage.getItem('fos_api_key')||'';
+  document.getElementById('apikey-input').value=userKey;
+  document.getElementById('apikey-admin-hint').style.display=userKey?'none':'block';
   document.getElementById('apikey-input').focus();
 }
 
@@ -6586,34 +6746,33 @@ function toggleKeyVis(){
   else { inp.type='password'; eye.textContent='👁'; }
 }
 
-function updateKeyStatus(){
-  const userKey = localStorage.getItem('fos_api_key');
-  const hasProxy = !!DEFAULT_BACKEND_URL || !!localStorage.getItem('gfit_backend_url');
-  const badge=document.getElementById('ai-status-badge');
-  const btn=document.getElementById('apikey-btn');
-  if(!badge||!btn) return;
-  if(userKey || hasProxy){
-    badge.textContent='AI Active';
-    badge.style.background='rgba(0,230,118,.12)';
-    badge.style.borderColor='rgba(0,230,118,.3)';
-    badge.style.color='var(--grn)';
-    btn.style.color='var(--grn)';
-    btn.style.borderColor='rgba(0,230,118,.3)';
-    btn.textContent = userKey ? '🔑 Key set' : '🔑 AI Active';
-  } else {
-    badge.textContent='No API Key';
-    badge.style.background='rgba(255,149,0,.12)';
-    badge.style.borderColor='rgba(255,149,0,.3)';
-    badge.style.color='var(--ora)';
-    btn.style.color='var(--ora)';
-    btn.style.borderColor='rgba(255,149,0,.3)';
-    btn.textContent='🔑 Add Key';
-  }
+// Every AI feature ends here when a call fails, so no spinner is left running.
+function aiErrorHTML(msg){
+  const m = String(msg||'');
+  const hint = /sign in|session has expired/i.test(m) ? 'Open Account & Sync from the menu to sign in.'
+    : /limit reached/i.test(m) ? ''
+    : /failed to fetch|network|load failed/i.test(m) ? 'Check your internet connection, then try again.'
+    : /too large/i.test(m) ? ''
+    : 'Try again in a minute.';
+  return `<div class="warn"><strong>The coach couldn't respond.</strong> ${escTags(m)}${hint?' '+hint:''}</div>`;
+}
+function showAIError(content, loading, msg){
+  if(loading) loading.style.display='none';
+  content.style.display='block';
+  content.innerHTML = aiErrorHTML(msg);
 }
 
 // ===== ANTHROPIC API CALL =====
 // Route 1: User has their own key → direct call (key never leaves browser)
 // Route 2: No user key → proxy via fightos-backend (key stored in Vercel env var, never in code)
+const AI_MODEL = 'claude-sonnet-5-5'; // the backend sets its own copy in api/ai/chat.js
+
+function aiText(data){
+  const text = (data.content||[]).map(b=>b.text||'').join('').trim();
+  if(!text) throw new Error(data.stop_reason==='refusal' ? 'It declined to answer this one.' : 'It sent back an empty reply.');
+  return text;
+}
+
 async function anthropicCall(prompt, maxTokens=1000, imageContent=null, systemPrompt=null){
   const userKey = localStorage.getItem('fos_api_key');
   const backendUrl = gfitBackendUrl();
@@ -6632,21 +6791,21 @@ async function anthropicCall(prompt, maxTokens=1000, imageContent=null, systemPr
         'x-api-key':userKey,
         'anthropic-dangerous-direct-browser-access':'true',
       },
-      body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:maxTokens,messages:[{role:'user',content:userContent}]})
+      body:JSON.stringify({model:AI_MODEL,max_tokens:maxTokens,thinking:{type:'between_tools'},output_config:{effort:'medium'},messages:[{role:'user',content:userContent}]})
     });
     if(!resp.ok){
       const err=await resp.json().catch(()=>({error:{message:resp.statusText}}));
       const msg=(err.error?.message)||resp.statusText||'API error';
       if(msg.toLowerCase().includes('api_key')||msg.toLowerCase().includes('authentication')){
-        localStorage.removeItem('fos_api_key'); updateKeyStatus();
+        localStorage.removeItem('fos_api_key');
       }
       throw new Error(msg);
     }
     const data=await resp.json();
-    return data.content?.map(b=>b.text||'').join('')||'';
+    return aiText(data);
   }
   // Proxy via backend (no user key needed — key is in Vercel environment)
-  if(!backendUrl){ openKeyModal(); throw new Error('no_key'); }
+  if(!backendUrl) throw new Error('No backend URL configured.');
 
   // Backend now requires a signed-in Supabase user (added as a security fix —
   // this endpoint used to accept unauthenticated requests from anyone).
@@ -6676,18 +6835,13 @@ async function anthropicCall(prompt, maxTokens=1000, imageContent=null, systemPr
     throw new Error(msg);
   }
   const data=await resp.json();
-  return data.content?.map(b=>b.text||'').join('')||'';
+  return aiText(data);
 }
 
 // ===== GOOGLE FIT INTEGRATION =====
 // ADMIN: update DEFAULT_BACKEND_URL to your deployed Vercel URL
 // Users will never need to enter this manually
 const DEFAULT_BACKEND_URL = 'https://fightos-backend.vercel.app'; // ← update if your URL changes
-
-const GFIT_CONFIG = {
-  clientId: '220380054235-f0h68ii97ecoemvrmmq2st73ef16vthm.apps.googleusercontent.com',
-  backendUrl: '',
-};
 
 function gfitBackendUrl(){
   // Priority: 1) user-saved URL, 2) admin default
@@ -6696,38 +6850,24 @@ function gfitBackendUrl(){
     DEFAULT_BACKEND_URL || '';
 }
 
-function isDefaultBackendUrl(){
-  return !localStorage.getItem('gfit_backend_url') && !!DEFAULT_BACKEND_URL;
-}
-
 // ===== GOOGLE HEALTH API TOKEN MANAGEMENT =====
-// Supports both new Google Health API tokens (ghealth_*) and legacy Google Fit tokens (gfit_*)
-// New connections use Google Health API; existing connections continue to work until 2026.
-
-// New Google Health API tokens
 function ghealthAccessToken() { return localStorage.getItem('ghealth_access_token')||''; }
 function ghealthRefreshToken(){ return localStorage.getItem('ghealth_refresh_token')||''; }
 function ghealthExpiresAt()   { return parseInt(localStorage.getItem('ghealth_expires_at')||'0'); }
 function ghealthConnected()   { return !!(ghealthAccessToken() && ghealthRefreshToken()); }
 
-// Legacy Google Fit tokens (keep working until end of 2026)
-// Legacy Google Fit tokens — no longer used. Google Health API only.
-
-// Connect using new Google Health API (preferred)
 function connectGoogleFit(){
   const backendUrl = gfitBackendUrl();
   if(!backendUrl){ alert('Backend URL not configured.'); return; }
-  // Use new Google Health API endpoint
   window.location.href = `${backendUrl}/api/health?action=auth`;
 }
 
-// Handle OAuth callback — supports both old gfit_ and new ghealth_ URL params
+// Handle the Google Health OAuth callback
 function handleGfitCallback(){
   const hash = window.location.hash;
   if(!hash) return;
   const params = new URLSearchParams(hash.slice(1));
 
-  // ── New Google Health API callback ──
   if(params.has('ghealth_access_token')){
     const accessToken  = params.get('ghealth_access_token');
     const refreshToken = params.get('ghealth_refresh_token');
@@ -6746,8 +6886,6 @@ function handleGfitCallback(){
     window.history.replaceState(null,'',window.location.pathname);
     return;
   }
-
-  // Legacy Google Fit tokens no longer supported — Google Health API only
 }
 
 // Ensure a valid Google Health API access token
@@ -6784,8 +6922,6 @@ async function syncGoogleFit(){
   try{
     const token      = await ensureGfitToken();
     const backendUrl = gfitBackendUrl();
-    // Always prefer Google Health API endpoint when those tokens are active
-    // Google Fit is legacy fallback only (deprecated end of 2026)
     const dataEndpoint = `${backendUrl}/api/health?action=data`;
 
     const res = await fetch(dataEndpoint, {
@@ -6830,7 +6966,7 @@ async function syncGoogleFit(){
 
 function showGfitReconnectPrompt(){
   // Update the connected badge to show expired state
-  const badge = document.getElementById('gfit-connected-badge');
+  const badge = document.getElementById('gfit-status-badge');
   if(badge){ badge.textContent='Token expired'; badge.style.color='var(--ora)'; badge.style.borderColor='rgba(255,149,0,.3)'; }
 
   const rows = document.getElementById('gfit-data-rows');
@@ -6853,19 +6989,11 @@ async function reconnectGoogleHealth(){
   ['ghealth_access_token','ghealth_refresh_token','ghealth_expires_at','gfit_latest']
     .forEach(k=>localStorage.removeItem(k));
   window.gfitLiveData = null;
-  connectGoogleFit(); // routes to /api/health/google
+  connectGoogleFit();
 }
 
-// ===== FIXED: showGfitDebug() =====
-// Was reading old api/fit/data.js field names (hr_points_found, steps_points_found,
-// weight_points) which don't exist on the current api/health/index.js response —
-// causing every check to print "Error: undefined" even though the sync itself
-// was succeeding and real data was populating the dashboard cards correctly.
-//
-// Updated to match the CURRENT backend's _diagnostics shape:
-//   { steps_points, hr_points, sleep_sessions, resting_hr, current_hr,
-//     wear_os_sources, errors: { steps, calories, heart_rate, resting_hr, sleep, weight, data_sources } }
-
+// ===== CONNECTION CHECK =====
+// Reads _diagnostics from api/health/index.js (?action=data)
 async function showGfitDebug(){
   const panel   = document.getElementById('gfit-debug-panel');
   const content = document.getElementById('gfit-debug-content');
@@ -6926,12 +7054,8 @@ async function showGfitDebug(){
     steps.push({ok:false, label:'Token check', detail: isReconnect ? 'Token expired — tap Reconnect' : e.message});
   }
 
-  const apiLabel = ghealthConnected()
-    ? '🟢 Google Health API (Pixel Watch 2 — preferred)'
-    : '🟢 Google Health API';
-
   const rows = [
-    {ok: true, label: 'Active API', detail: apiLabel},
+    {ok: true, label: 'Active API', detail: '🟢 Google Health API'},
     ...steps
   ].map(s=>`
     <div style="display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--bdr);font-size:12px">
@@ -6961,21 +7085,21 @@ async function showGfitDebug(){
   } else if(hrMissing && sleepMissing && hasSteps){
     diagnosis = `<div style="margin-top:10px;background:rgba(255,149,0,.08);border:1px solid rgba(255,149,0,.25);border-radius:8px;padding:10px;font-size:12px;line-height:1.8">
       <strong style="color:var(--ora)">⚠️ Steps ✅ but HR & Sleep empty</strong><br><br>
-      HR and sleep from your Pixel Watch 2 are not yet appearing.<br><br>
+      HR and sleep from your watch are not yet appearing.<br><br>
       <strong>Steps to fix:</strong><br>
-      1. Open <strong>Google Health app</strong> on your phone and check your Pixel Watch 2 last synced<br>
+      1. Open <strong>Google Health app</strong> on your phone and check your watch last synced<br>
       2. Tap <strong>Disconnect</strong> above, then <strong>Connect Google Health</strong> again to refresh permissions<br>
       3. Ensure <code>googlehealth.*</code> scopes are added in Google Cloud Console → Auth Platform → Data access
     </div>`;
   } else if(hrMissing && sleepMissing && !hasSteps){
     diagnosis = `<div style="margin-top:10px;background:rgba(255,149,0,.08);border:1px solid rgba(255,149,0,.25);border-radius:8px;padding:10px;font-size:12px;line-height:1.8">
       <strong style="color:var(--ora)">⚠️ No data at all</strong><br><br>
-      Google Health is not receiving any data from your Pixel Watch 2. Open the <strong>Google Health app</strong> on your phone and check your watch is paired and syncing. Then tap ↻ Refresh here.
+      Google Health is not receiving any data from your watch. Open the <strong>Google Health app</strong> on your phone and check your watch is paired and syncing. Then tap ↻ Refresh here.
     </div>`;
   } else if(hrMissing && ghealthConnected()){
     diagnosis = `<div style="margin-top:10px;background:rgba(76,159,255,.06);border:1px solid rgba(76,159,255,.2);border-radius:8px;padding:10px;font-size:12px;line-height:1.8">
       <strong style="color:var(--blu)">ℹ️ Google Health API connected — HR not yet available</strong><br><br>
-      Open <strong>Google Health app</strong> on your phone and confirm your Pixel Watch 2 last synced recently. HR data should appear within 10–15 minutes of wearing the watch. Tap ↻ Refresh.
+      Open <strong>Google Health app</strong> on your phone and confirm your watch last synced recently. HR data should appear within 10–15 minutes of wearing the watch. Tap ↻ Refresh.
     </div>`;
   }
 
@@ -7032,8 +7156,8 @@ function renderGfitData(d){
   if(!hasAnyData){
     rows.innerHTML=`<div class="tip" style="margin-top:10px">
       <strong>No data found.</strong> The API queried Google Health from midnight today.<br><br>
-      <strong>Pixel Watch 2:</strong> Data should appear within 5–10 minutes of your watch syncing.
-      Make sure <strong>Google Health</strong> is open and your Pixel Watch 2 is synced. Tap ↻ Refresh after a moment.<br><br>
+      <strong>Your watch:</strong> Data should appear within 5–10 minutes of your watch syncing.
+      Make sure <strong>Google Health</strong> is open and your watch is synced. Tap ↻ Refresh after a moment.<br><br>
       Tap <strong>🔍 Debug</strong> to see exactly what data Google Health returned.
     </div>`;
   } else {
@@ -7069,7 +7193,7 @@ function renderGfitDisconnectedState(){
 }
 
 function disconnectGoogleFit(){
-  if(!confirm('Disconnect Google Health / Fit? Your synced data will be cleared.')) return;
+  if(!confirm('Disconnect Google Health? Your synced data will be cleared.')) return;
   ['ghealth_access_token','ghealth_refresh_token','ghealth_expires_at','gfit_latest']
     .forEach(k => localStorage.removeItem(k));
   window.gfitLiveData = null;
@@ -7114,6 +7238,120 @@ function initGoogleFit(){
   } else {
     renderGfitDisconnectedState();
   }
+}
+
+// ===== ATHLETEDATA (recovery + Renpho) =====
+// Only the linked account gets data; the backend tells everyone else
+// { available:false } and they stay on Google Health. Read-only.
+const AD_CACHE_KEY = 'fos_recovery';
+const AD_MAX_AGE   = 10*60*1000;
+let adData = null, adFetchedAt = 0, adError = '';
+
+function loadCachedRecovery(){
+  try{ const c=JSON.parse(localStorage.getItem(AD_CACHE_KEY)||'null'); if(c){ adData=c.data; adFetchedAt=c.at; } }catch(e){}
+}
+function clearRecovery(){
+  adData=null; adFetchedAt=0; adError='';
+  localStorage.removeItem(AD_CACHE_KEY);
+  renderRecovery();
+}
+
+const recoveryIsToday = () => !!adData?.today && adData.as_of===todayStr();
+// Yesterday's readings still help before the watch has synced; older ones don't.
+function recoveryUsable(){
+  if(!adData?.today) return false;
+  const y=new Date(); y.setDate(y.getDate()-1);
+  return adData.as_of >= localDateStr(y);
+}
+const fmtMins = m => m==null ? '—' : `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`;
+
+// cloudOk: weights are only imported after the cloud log has loaded, so a
+// half-loaded device can never overwrite the full log with just Renpho entries.
+async function syncAthleteData({force=false, cloudOk=false}={}){
+  if(!isSignedIn()) return;
+  if(force || Date.now()-adFetchedAt > AD_MAX_AGE){
+    const userId = ACCT.user?.id;
+    try{
+      const token = await getValidToken();
+      const res = await fetch(`${ACCT.backendUrl||gfitBackendUrl()}/api/health?action=recovery`, { headers:{'Authorization':`Bearer ${token}`} });
+      const d = await res.json().catch(()=>({}));
+      if(ACCT.user?.id !== userId) return; // signed out or switched while loading
+      if(!res.ok){
+        // 400 = backend without this route yet; 401 = session expired
+        adError = res.status===502 ? (d.error||'Sync failed') : '';
+      } else if(!d.available){
+        clearRecovery(); adFetchedAt=Date.now(); return;
+      } else {
+        adData=d; adFetchedAt=Date.now(); adError='';
+        try{ localStorage.setItem(AD_CACHE_KEY, JSON.stringify({data:d, at:adFetchedAt})); }catch(e){}
+      }
+    }catch(e){ adError = adData ? 'Could not reach the server' : ''; }
+  }
+  if(cloudOk && adData) importRenphoWeights(adData.weights||[]);
+  renderRecovery();
+}
+
+// Fills days with no weight entry. Never touches an existing entry, and never
+// brings back a day that was deleted or moved.
+function weightSkips(){ try{ return JSON.parse(localStorage.getItem('fos_weight_skip')||'[]'); }catch(e){ return []; } }
+function skipWeightImport(date){ localStorage.setItem('fos_weight_skip', JSON.stringify([...new Set([...weightSkips(), date])].slice(-60))); }
+function importRenphoWeights(weights){
+  const log = getLogEntries('weight');
+  const taken = new Set([...log.map(w=>w.date), ...weightSkips()]);
+  const profile = loadProfile();
+  const perKg = profile?.weightUnit==='lbs' ? 2.20462 : 1;
+  const added = weights.filter(w=>!taken.has(w.date))
+    .map(w=>({ id:Number(w.date.replace(/-/g,'')), date:w.date, val:Math.round(w.kg*perKg*10)/10, source:'renpho' }));
+  if(!added.length) return;
+  saveLogEntries('weight', sortByDateAsc([...log, ...added]));
+  // Same rule as logging by hand: today's weigh-in becomes the current weight
+  const todays = added.find(w=>w.date===todayStr());
+  if(todays && profile){ profile.weight=todays.val; saveProfile(profile); }
+  renderWeightChart();
+  renderDashboard();
+}
+
+function renderRecovery(){
+  const card = document.getElementById('ad-card');
+  if(card){
+    card.style.display = adData||adError ? 'block' : 'none';
+    const badge = document.getElementById('ad-badge');
+    badge.textContent = adError ? 'Sync problem' : 'Connected ✓';
+    badge.className   = 'pill ' + (adError ? 'pill-ora' : 'pill-grn');
+    document.getElementById('ad-status').textContent = adError
+      ? `${adError}. FightOS is using Google Health and your logs until this clears.`
+      : adData ? `Readings from ${adData.as_of?fmtDateShort(adData.as_of):'—'} · updated ${new Date(adFetchedAt).toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'})}` : '';
+  }
+  const box = document.getElementById('dash-recovery');
+  if(!box) return;
+  const show = recoveryUsable();
+  box.style.display = show ? 'block' : 'none';
+  if(!show) return;
+  const t=adData.today, b=adData.body;
+  const stat=(label,val,unit,sub,col)=>`<div class="stat"><div class="stat-l">${label}</div>
+    <div class="stat-v ${col}">${val??'—'}${val!=null&&unit?`<span style="font-size:11px">${unit}</span>`:''}</div>
+    <div class="stat-s">${sub}</div></div>`;
+  document.getElementById('dash-recovery-date').textContent = recoveryIsToday() ? 'Today' : 'Yesterday';
+  document.getElementById('dash-recovery-grid').innerHTML =
+    stat('HRV', t.hrv, 'ms', t.hrv_normal?`normal ${t.hrv_normal}`:'', 'grn') +
+    stat('Resting HR', t.resting_hr, 'bpm', t.resting_hr_normal?`normal ${t.resting_hr_normal}`:'', 'acc') +
+    stat('Slept', t.sleep_min==null?null:fmtMins(t.sleep_min), '', t.sleep_need_min?`need ${fmtMins(t.sleep_need_min)}`:'', 'blu') +
+    stat('Body fat', b?.body_fat_pct, '%', b?`Renpho · ${fmtDateShort(b.date)}`:'no weigh-in', 'pur');
+}
+
+// Recovery block for every coach prompt. Empty when there is nothing recent.
+function recoveryContext(){
+  if(!recoveryUsable()) return '';
+  const t=adData.today, r=adData.readiness, b=adData.body;
+  const v=(x,u='')=>x==null?'—':x+u;
+  const trend=(label,key,f=v)=>`${label} ${(adData.week||[]).map(d=>f(d[key])).join(', ')}`;
+  return `\nRECOVERY DATA (AthleteData, ${recoveryIsToday()?'today':'YESTERDAY — today not synced yet'}):
+  HRV: ${v(t.hrv,'ms')} (60-day normal ${v(t.hrv_normal,'ms')}) | Resting HR: ${v(t.resting_hr,'bpm')} (normal ${v(t.resting_hr_normal,'bpm')})
+  Sleep: ${fmtMins(t.sleep_min)} (need ${fmtMins(t.sleep_need_min)}) | Catch-up sleep owed: ${fmtMins(t.sleep_debt_min)}${t.sleep_debt_min>=300?' or more':''}
+  Steps: ${t.steps==null?'—':fmtNum(t.steps)} | Active calories: ${v(t.active_kcal,' kcal')}`
+  + (r?`\n  AthleteData readiness: ${v(r.score)}/100 (${r.verdict||'—'}; its own advice on planned training: ${r.call||'—'}). General score that cannot see wrestling load — supporting evidence only.`:'')
+  + (b?`\n  Renpho (${b.date}): ${v(b.weight_kg,'kg')} | body fat ${v(b.body_fat_pct,'%')} | muscle ${v(b.muscle_pct,'%')} | water ${v(b.water_pct,'%')} | lean mass ${v(b.lean_mass_kg,'kg')}`:'')
+  + `\n  Last 7 days, oldest first: ${trend('HRV','hrv')} | ${trend('Resting HR','resting_hr')} | ${trend('Sleep','sleep_min',fmtMins)}`;
 }
 
 // ===== PROFILE EDITOR =====
@@ -7237,7 +7475,7 @@ function renderProfileTab(){
 
   // Reset save status
   const statusEl = document.getElementById('profile-save-status');
-  if(statusEl) statusEl.textContent = 'Changes save automatically';
+  if(statusEl) statusEl.textContent = "Tap Save changes when you're done";
   document.getElementById('profile-saved-msg').style.display='none';
 }
 
@@ -7254,7 +7492,7 @@ function saveProfileEdits(){
 
   // Custom goal weight — takes precedence; if set, clear the wclass chip
   const rawGW         = getVal('pe-goal-weight');
-  const goalWeight    = rawGW ? parseFloat(rawGW) : (p.goalWeight || null);
+  const goalWeight    = rawGW ? parseFloat(rawGW) : null; // clearing the box removes the goal
   const goalWeightUnit = getVal('pe-goal-weight-unit') || p.goalWeightUnit || 'kg';
 
   // Only use wclass chip if user did NOT type a custom weight
@@ -7274,8 +7512,6 @@ function saveProfileEdits(){
   } else if(wclass){
     const m = wclass.match(/≤(\d+)/);
     if(m) targetKg = parseInt(m[1]);
-  } else if(p.targetKg){
-    targetKg = parseFloat(p.targetKg);
   }
   const weak    = getMultiChip('pe-weak-chips').length ? getMultiChip('pe-weak-chips') : (p.weak||p.weaknesses||[]);
   const sessions      = getVal('pe-sessions')          || p.sessionsPerWeek;
@@ -7348,7 +7584,7 @@ function saveProfileEdits(){
   const msg = document.getElementById('profile-saved-msg');
   const statusEl = document.getElementById('profile-save-status');
   if(msg){ msg.style.display='block'; setTimeout(()=>msg.style.display='none', 3000); }
-  if(statusEl){ statusEl.textContent='✅ Saved just now'; statusEl.style.color='var(--grn)'; setTimeout(()=>{ statusEl.textContent='Changes save automatically'; statusEl.style.color=''; },3000); }
+  if(statusEl){ statusEl.textContent='✅ Saved just now'; statusEl.style.color='var(--grn)'; setTimeout(()=>{ statusEl.textContent="Tap Save changes when you're done"; statusEl.style.color=''; },3000); }
 
   // Scroll to top of profile tab
   document.getElementById('tab-profile')?.scrollTo({top:0, behavior:'smooth'});
@@ -7377,7 +7613,7 @@ function recalcTargets(){
     if(a>0) age=a;
   }
   // Build mock with all fields needed for accurate calculation
-  const mock = {weight,height,heightUnit:hUnit,sex,age,goal,sessionsPerWeek:sessions,sessionDuration,jobActivity,sport,goalWeight:p.goalWeight,goalWeightUnit:p.goalWeightUnit,targetKg:p.targetKg,wclass:p.wclass};
+  const mock = {weight,weightUnit:getVal('pe-weight-unit')||p.weightUnit||'kg',height,heightUnit:hUnit,sex,age,goal,sessionsPerWeek:sessions,sessionDuration,jobActivity,sport,goalWeight:p.goalWeight,goalWeightUnit:p.goalWeightUnit,targetKg:p.targetKg,wclass:p.wclass};
   const bmr  = computeBMR(mock);
   const {tdee, label} = computeTDEE(mock);
   const cal  = computeCalTarget(mock);
@@ -7422,7 +7658,7 @@ function onSessionTypeChange(val){
 function saveCoachBrief(text){
   try{
     const briefs=JSON.parse(localStorage.getItem('fos_briefs')||'[]');
-    briefs.unshift({date:todayStr(),text:text.slice(0,600)});
+    briefs.unshift({date:todayStr(),text:text.slice(0,8000)});
     localStorage.setItem('fos_briefs',JSON.stringify(briefs.slice(0,3)));
     renderSavedBriefs();
   }catch(e){}
@@ -7441,7 +7677,7 @@ const ACCT={user:null,accessToken:null,refreshToken:null,expiresAt:0,backendUrl:
 
 function loadAccountSession(){ try{ const s=JSON.parse(localStorage.getItem('fos_account')||'null'); if(s){ ACCT.user=s.user;ACCT.accessToken=s.accessToken;ACCT.refreshToken=s.refreshToken;ACCT.expiresAt=s.expiresAt;ACCT.backendUrl=s.backendUrl||DEFAULT_BACKEND_URL||''; } else { ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }catch(e){ ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }
 function saveAccountSession(){ try{ localStorage.setItem('fos_account',JSON.stringify({user:ACCT.user,accessToken:ACCT.accessToken,refreshToken:ACCT.refreshToken,expiresAt:ACCT.expiresAt,backendUrl:ACCT.backendUrl})); }catch(e){} }
-function clearAccountSession(){ ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} }
+function clearAccountSession(){ clearRecovery(); ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} }
 function isSignedIn(){ return !!(ACCT.user&&ACCT.accessToken); }
 
 async function getValidToken(){
@@ -7555,7 +7791,7 @@ function handleAccountOAuthCallback(){
       const profile=loadProfile();
       if(profile){
         // Existing user — apply profile and go straight to app
-        applyProfile(profile); renderTDEECard(profile); renderNutritionStats(profile); renderWeightStats(profile);
+        applyProfile(profile); renderNutritionStats(profile); renderWeightStats(profile);
         document.getElementById('onboarding').style.display='none';
         document.getElementById('main-app').style.display='flex';
         showTab('dashboard'); renderDashAIBanner(); renderCal(); renderTrainingLog();
@@ -7580,7 +7816,7 @@ function handleAccountOAuthCallback(){
     loadFromCloud().then(()=>{
       const profile=loadProfile();
       if(profile){
-        applyProfile(profile); renderTDEECard(profile); renderNutritionStats(profile); renderWeightStats(profile);
+        applyProfile(profile); renderNutritionStats(profile); renderWeightStats(profile);
         document.getElementById('onboarding').style.display='none';
         document.getElementById('main-app').style.display='flex';
         showTab('dashboard'); renderDashAIBanner(); renderCal(); renderTrainingLog();
@@ -7669,37 +7905,81 @@ const SYNC_KEYS = {
   notes:        { key:'fos_daily_notes',     parse:true  },
 };
 
+// How sync decides: each type remembers what it looked like when it last matched
+// the cloud (fos_sync_base). Unchanged here → take the cloud's copy, including
+// deletions made on another device. Changed here → push it, and if the cloud
+// changed as well, keep the entries from both.
+const COMPUTED_PROFILE_FIELDS = new Set(['bmr','tdee','calTarget','proteinTarget','carbTarget','fatTarget','waterTarget']);
+function canonical(type, v){
+  const sorted = x => Array.isArray(x) ? x.map(sorted)
+    : x && typeof x==='object' ? Object.fromEntries(Object.keys(x).sort().map(k=>[k,sorted(x[k])])) : x;
+  if(Array.isArray(v)) return JSON.stringify(v.map(x=>JSON.stringify(sorted(x))).sort());
+  if(type==='profile' && v) v = Object.fromEntries(Object.entries(v).filter(([k])=>!COMPUTED_PROFILE_FIELDS.has(k)));
+  return JSON.stringify(sorted(v));
+}
+function fingerprint(type, v){
+  const t = canonical(type, v);
+  let a=5381, b=52711;
+  for(let i=0;i<t.length;i++){ const c=t.charCodeAt(i); a=(a*33)^c; b=(b*31)^c; }
+  return t.length+':'+(a>>>0)+':'+(b>>>0);
+}
+const readJSON = (key, fallback) => { try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }catch(e){ return fallback; } };
+const syncBase = () => readJSON('fos_sync_base', {});
+function setSyncBase(type, v){ localStorage.setItem('fos_sync_base', JSON.stringify({...syncBase(), [type]:fingerprint(type, v)})); }
+
+// One entry per id; older entries without one are matched by date or content
+function entryKey(type, e){
+  if(type==='weight_log' || type==='womens_log') return 'd:'+e.date;
+  return e.id!=null ? 'i:'+e.id : 'j:'+canonical('', e);
+}
+function mergeEntries(type, mine, theirs){
+  const byKey = new Map([...theirs, ...mine].map(e=>[entryKey(type,e), e])); // mine wins
+  const all = [...byKey.values()];
+  const sortedAll = all.every(e=>e?.date) ? sortByDateDesc(all) : all;
+  return type==='coach_briefs' ? sortedAll.slice(0,3) : sortedAll;
+}
+
+// If this browser holds another account's data, clear it before syncing so two
+// people's logs can never mix. Data logged before any sign-in is kept.
+function claimDeviceFor(userId){
+  const prev = localStorage.getItem('fos_sync_user');
+  if(userId) localStorage.setItem('fos_sync_user', userId);
+  if(!prev || !userId || prev===userId) return true;
+  [...Object.values(SYNC_KEYS).map(c=>c.key), 'fos_sync_base','fos_water_history','fos_weight_skip','fos_str_draft','fos_str_program', AD_CACHE_KEY, 'gfit_latest','ghealth_access_token','ghealth_refresh_token','ghealth_expires_at']
+    .forEach(k=>localStorage.removeItem(k));
+  location.reload();
+  return false;
+}
+
 async function syncToCloud(){
-  if(!isSignedIn()||ACCT.syncing) return;
+  if(!isSignedIn()) return;
+  if(ACCT.syncing){ ACCT.syncAgain=true; return; }
+  if(!claimDeviceFor(ACCT.user?.id)) return;
   ACCT.syncing=true; updateSyncBadge(true);
   try{
     const token=await getValidToken();
-    const bu=ACCT.backendUrl;
     const h={'Content-Type':'application/json','Authorization':'Bearer '+token};
-    const post=(type,data)=>fetch(`${bu}/api/data/sync`,{method:'POST',headers:h,body:JSON.stringify({type,data})});
-
-    // Build payload — collect all non-null data
-    const syncs=[];
+    const base=syncBase();
+    const jobs=[];
     for(const [type, cfg] of Object.entries(SYNC_KEYS)){
-      try{
-        const raw=localStorage.getItem(cfg.key);
-        if(!raw) continue;
-        const data=cfg.parse?JSON.parse(raw):raw;
-        // Skip empty arrays/objects
-        if(Array.isArray(data)&&!data.length) continue;
-        syncs.push(post(type,data));
-      }catch(e){}
+      const data=readJSON(cfg.key, null);
+      if(data===null || base[type]===fingerprint(type,data)) continue;
+      if(Array.isArray(data) && !data.length && !base[type]) continue; // nothing logged yet
+      jobs.push(fetch(`${ACCT.backendUrl}/api/data/sync`,{method:'POST',headers:h,body:JSON.stringify({type,data})})
+        .then(r=>{ if(!r.ok) throw new Error(`${type}: HTTP ${r.status}`); setSyncBase(type,data); }));
     }
-
-    await Promise.all(syncs);
+    const failed=(await Promise.allSettled(jobs)).find(r=>r.status==='rejected');
+    if(failed) throw failed.reason;
     ACCT.lastSynced=new Date().toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'});
     saveAccountSession(); updateSyncBadge();
   }catch(e){ console.error('Sync failed',e); updateSyncBadge(false,true); }
   ACCT.syncing=false;
+  if(ACCT.syncAgain){ ACCT.syncAgain=false; debouncedSync(); }
 }
 
 async function loadFromCloud(){
   if(!isSignedIn()) return;
+  if(!claimDeviceFor(ACCT.user?.id)) return;
   updateSyncBadge(true);
   try{
     const token=await getValidToken();
@@ -7707,47 +7987,36 @@ async function loadFromCloud(){
     if(!res.ok) throw new Error('HTTP '+res.status);
     const d=await res.json();
 
-    // Write each received data type to localStorage
-    let changed=false;
+    let changed=false, toPush=false;
+    const base=syncBase();
     for(const [type, cfg] of Object.entries(SYNC_KEYS)){
-      if(d[type]===undefined||d[type]===null) continue;
-      try{
-        const newVal = JSON.stringify(d[type]);
-        const oldVal = localStorage.getItem(cfg.key);
+      const cloud=d[type];
+      if(cloud===undefined||cloud===null) continue;
+      const mine=readJSON(cfg.key, null);
+      const edited = mine!==null && base[type]!==fingerprint(type,mine); // also true on first sync
 
-        // Merge strategy: for arrays, keep whichever has more entries
-        // For objects (profile, cycle, water), prefer cloud if newer
-        if(Array.isArray(d[type])){
-          const oldArr = oldVal ? JSON.parse(oldVal) : [];
-          if(d[type].length >= oldArr.length){
-            localStorage.setItem(cfg.key, newVal);
-            changed=true;
-          }
-        } else {
-          // For non-arrays (profile, water_today, cycle), prefer cloud
-          // EXCEPTION: water_today — prefer whichever has more ml (local may be fresher)
-          if(type === 'water_today' && d[type]){
-            const localRaw = localStorage.getItem(cfg.key);
-            const localWater = localRaw ? (() => { try{ return JSON.parse(localRaw); }catch(e){ return null; } })() : null;
-            const cloudWater = d[type];
-            // Only overwrite local if cloud has more water logged today
-            // (avoids cloud overwriting a fresh local entry that hasn't synced yet)
-            const localML = (localWater?.date === todayStr()) ? (localWater?.ml || 0) : 0;
-            const cloudML = (cloudWater?.date === todayStr()) ? (cloudWater?.ml || 0) : 0;
-            if(cloudML > localML){
-              localStorage.setItem(cfg.key, JSON.stringify(d[type]));
-              changed = true;
-            }
-          } else {
-            localStorage.setItem(cfg.key, newVal);
-            changed = true;
-          }
-        }
-      }catch(e){}
+      let next=cloud;
+      if(Array.isArray(cloud)){
+        // An empty reply never wipes a log that has entries
+        if(!cloud.length && mine?.length) continue;
+        next = mergeEntries(type, edited && Array.isArray(mine) ? mine : [], cloud);
+      } else if(type==='water_today'){
+        const ml = w => w?.date===todayStr() ? (w.ml||0) : 0;
+        if(ml(mine) >= ml(cloud)) continue;
+      } else if(edited && base[type]){
+        toPush=true; continue; // edited here since the last sync
+      }
+
+      const same = mine!==null && fingerprint(type,mine)===fingerprint(type,next);
+      if(!same){ localStorage.setItem(cfg.key, JSON.stringify(next)); changed=true; }
+      if(fingerprint(type,next)===fingerprint(type,cloud)) setSyncBase(type,next);
+      else toPush=true;
     }
+    if(toPush) debouncedSync();
 
     if(changed){
       // Re-apply profile and re-render all active views
+      loadCalEvents(); // the calendar edits its in-memory copy, so refresh it first
       const profile=loadProfile();
       if(profile){ applyProfile(profile); }
       waterML=loadWaterToday();
@@ -7766,15 +8035,13 @@ async function loadFromCloud(){
 
     ACCT.lastSynced=new Date().toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'});
     saveAccountSession(); updateSyncBadge();
-  }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); }
+    syncAthleteData({cloudOk:true});
+  }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); syncAthleteData(); }
 }
 
 async function manualSync(){
   await syncToCloud();
   await loadFromCloud();
-  // Show confirmation
-  const badge=document.getElementById('sync-status');
-  if(badge){ badge.textContent='✅ All data synced'; setTimeout(()=>badge.textContent='',3000); }
 }
 
 let _syncTimer=null;
@@ -7813,7 +8080,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 
 function renderMarkdown(text){
-  return text.split('\n').map(line=>{
+  return escTags(text).split('\n').map(line=>{
     if(line.startsWith('###'))return`<h4 style="font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;color:var(--acc);margin:12px 0 4px">${line.replace(/^###\s*/,'')}</h4>`;
     if(line.startsWith('##'))return`<h3 style="font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;color:var(--acc);margin:14px 0 6px">${line.replace(/^##\s*/,'')}</h3>`;
     if(line.startsWith('#'))return`<h2 style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--acc);margin:16px 0 8px">${line.replace(/^#\s*/,'')}</h2>`;
@@ -7839,9 +8106,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     }
   }, 3000);
   try{ initTheme(); }catch(e){}
-  try{ loadAccountSession(); updateAccountBtn(); }catch(e){}
-  try{ syncBottomBar('dashboard'); }catch(e){}
-  try{ updateKeyStatus(); }catch(e){}
+  try{ loadAccountSession(); updateAccountBtn(); if(isSignedIn()) loadCachedRecovery(); }catch(e){}
   try{ loadCalEvents(); }catch(e){}
   waterML = loadWaterToday();
 
@@ -7878,7 +8143,6 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     // Render tabs (deferred so UI paints first)
     setTimeout(()=>{
       try{ resetDailyIfNeeded(); }catch(e){}
-      try{ injectBackHeaders(); }catch(e){}
       try{ renderDashboard(); }catch(e){ console.error('renderDashboard:',e); }
       try{ renderCal(); }catch(e){}
       try{ renderTrainingLog(); }catch(e){}
@@ -7889,9 +8153,8 @@ document.addEventListener('DOMContentLoaded', async ()=>{
       try{ renderWomensTab(); }catch(e){}
       try{ renderWeightChart(); }catch(e){}
       try{ renderWaterDisplay(); renderWaterLog(); }catch(e){}
-      try{ renderTDEECard(profile); renderNutritionStats(profile); }catch(e){}
-      try{ initGoogleFit(); initGooglePhotosUI(); }catch(e){}
-      try{ initBodyParts(); }catch(e){}
+      try{ renderNutritionStats(profile); }catch(e){}
+      try{ renderBodyLog(); }catch(e){}
       try{ handleAccountOAuthCallback(); checkLinkResult(); }catch(e){}
       if(isSignedIn()) loadFromCloud().catch(()=>{});
     }, 0);
@@ -7908,7 +8171,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
         setTimeout(()=>{
           try{ renderDashboard(); renderCal(); renderTrainingLog(); renderFoodLog(); }catch(e){}
           try{ renderMatchRecord(); renderMatchHistory(); renderSavedBriefs(); }catch(e){}
-          try{ initGoogleFit(); initBodyParts(); }catch(e){}
+          ensureAppShell();
         }, 0);
       } else {
         document.getElementById('main-app').style.display='none';
@@ -7925,22 +8188,6 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     try{ handleAccountOAuthCallback(); }catch(e){}
   }
 });
-
-// Opens account modal from onboarding — lets returning users sign in and skip setup
-function closeOB_openSignin(){
-  // Show the app shell so the modal has something to sit over
-  document.getElementById('onboarding').style.display='none';
-  document.getElementById('main-app').style.display='flex';
-  openAccountModal();
-  // If they close without signing in, show onboarding again
-  document.getElementById('account-modal').addEventListener('click', function onClose(e){
-    if(e.target===document.getElementById('account-modal')&&!isSignedIn()){
-      document.getElementById('main-app').style.display='none';
-      showOnboarding();
-      document.getElementById('account-modal').removeEventListener('click',onClose);
-    }
-  },{once:false});
-}
 
 // ===== ONBOARDING ACCOUNT SCREEN =====
 let obEmailMode = 'signin';
@@ -8019,8 +8266,7 @@ async function obSubmitEmail(){
       const profile = loadProfile();
       if(profile){
         applyProfile(profile);
-        renderTDEECard(profile);
-        renderNutritionStats(profile);
+               renderNutritionStats(profile);
         renderWeightStats(profile);
         document.getElementById('onboarding').style.display='none';
         document.getElementById('main-app').style.display='flex';
@@ -8080,6 +8326,15 @@ function getTargetKg(p){
   return m ? parseInt(m[1]) : null;
 }
 
+const LB_TO_KG = 0.453592;
+const toKg = (v,unit) => unit==='lbs' ? Math.round(v*LB_TO_KG*10)/10 : v;
+// Newest logged weight in the athlete's own unit, else the profile weight, else null
+function currentWeight(p){
+  const log = sortByDateAsc(getLogEntries('weight'));
+  return parseFloat(log[log.length-1]?.val) || parseFloat(p?.weight) || null;
+}
+const currentKg = p => { const w=currentWeight(p); return w ? toKg(w, p?.weightUnit) : null; };
+
 // Human-readable target weight string e.g. "59kg" or "Lightweight ≤70kg"
 function getTargetKgDisplay(p){
   if(!p) return null;
@@ -8100,9 +8355,19 @@ function showOnboarding(){
   // Hide all steps
   document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));
 }
+// One-time set-up every route into the app needs (reload, sign-in, onboarding)
+let _shellReady = false;
+function ensureAppShell(){
+  if(_shellReady) return;
+  _shellReady = true;
+  for(const init of [injectBackHeaders, initBodyParts, initGoogleFit, initGooglePhotosUI]){
+    try{ init(); }catch(e){ console.error('Start-up:', e); }
+  }
+}
 function hideOnboarding(){
   document.getElementById('onboarding').style.display='none';
   document.getElementById('main-app').style.display='flex';
+  ensureAppShell();
 }
 
 function obSetStep(n){
@@ -8180,8 +8445,6 @@ function initTheme(){
 }
 function applyTheme(theme,save=true){
   document.documentElement.setAttribute('data-theme',theme);
-  const btn=document.getElementById('theme-btn');
-  if(btn) btn.textContent=theme==='dark'?'☀️':'🌙';
   if(save) localStorage.setItem('fos_theme',theme);
 }
 function toggleTheme(){
@@ -8190,6 +8453,11 @@ function toggleTheme(){
 }
 
 // ===== LOCALE DATE & NUMBER FORMATTING =====
+// Escape text before it goes into HTML. Use esc() in attributes and lists;
+// escTags() where quotes must survive, such as AI output.
+function escTags(t){ return String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(t){ return escTags(t).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
 function fmtDate(dateStr){
   if(!dateStr) return '—';
   try{
@@ -8229,8 +8497,7 @@ function fmtNum(n){
 
 function computeBMR(profile){
   // Use current logged weight if available, else profile weight
-  const wLog = JSON.parse(localStorage.getItem('fos_weight_log')||'[]');
-  const curWt = wLog.length ? parseFloat(wLog[wLog.length-1].val) : parseFloat(profile.weight)||80;
+  const curWt = currentKg(profile)||80;
   const weightKg = curWt;
   const heightCm = profile.heightUnit==='ft'
     ? (parseFloat(profile.height)||5.9)*30.48
@@ -8300,8 +8567,7 @@ function computeTDEE(profile){
   // ── Step 4: Weight cut adjustment ──
   // During a cut, metabolic adaptation reduces TDEE by ~5–10%
   const targetKg = getTargetKg(profile);
-  const wLog = JSON.parse(localStorage.getItem('fos_weight_log')||'[]');
-  const curWt = wLog.length ? parseFloat(wLog[wLog.length-1].val) : parseFloat(profile.weight)||80;
+  const curWt = currentKg(profile)||80;
   const toCut = targetKg ? Math.max(0, curWt - targetKg) : 0;
   const adaptationFactor = isCutting && toCut > 2 ? 0.95 : 1.0; // 5% metabolic adaptation if cutting >2kg
 
@@ -8351,8 +8617,7 @@ function computeCalTarget(profile){
 }
 
 function computeMacros(profile){
-  const wLog = JSON.parse(localStorage.getItem('fos_weight_log')||'[]');
-  const curWt = wLog.length ? parseFloat(wLog[wLog.length-1].val) : parseFloat(profile.weight)||80;
+  const curWt = currentKg(profile)||80;
   const cals = computeCalTarget(profile);
   const {isCutting, toCut} = computeTDEE(profile);
   const goal = (profile.goal||'').toLowerCase();
@@ -8382,58 +8647,6 @@ function computeMacros(profile){
   const carbs    = Math.round(carbCals / 4);
 
   return { protein, carbs, fat, protPerKg: Math.round(protPerKg*10)/10 };
-}
-
-function renderTDEECard(profile){
-  const result = computeTDEE(profile);
-  const {bmr, tdee, neatMult, dailyEAT, sportKey, sessionCost, label, isCutting, toCut} = result;
-  const cals = computeCalTarget(profile);
-  const macros = computeMacros(profile);
-  const diff = cals - tdee;
-  const surplusOrDeficit = diff > 0 ? `+${fmtNum(diff)} surplus` : `${fmtNum(Math.abs(diff))} deficit`;
-  const sdColor = diff > 0 ? 'var(--grn)' : 'var(--ora)';
-
-  const card  = document.getElementById('tdee-card');
-  const body  = document.getElementById('tdee-body');
-  const badge = document.getElementById('tdee-badge');
-  if(!card) return;
-  card.style.display = 'block';
-  badge.textContent = surplusOrDeficit;
-  badge.style.background = diff > 0 ? 'rgba(0,230,118,.12)' : 'rgba(255,149,0,.15)';
-  badge.style.color = sdColor;
-
-  const sessions = parseInt(profile.sessionsPerWeek)||5;
-  const sessionHours = parseFloat(profile.sessionDuration)||1.5;
-  const jobActivity = profile.jobActivity||'moderate';
-  const neatLabel = neatMult >= 1.5 ? 'Heavy physical job'
-    : neatMult >= 1.4 ? 'Active job'
-    : neatMult >= 1.3 ? 'Light active job'
-    : 'Desk/sedentary job';
-
-  body.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px">
-      <div class="stat"><div class="stat-l">BMR</div><div class="stat-v pur">${fmtNum(bmr)}</div><div class="stat-s">kcal at rest</div></div>
-      <div class="stat"><div class="stat-l">TDEE</div><div class="stat-v blu">${fmtNum(tdee)}</div><div class="stat-s">${label}</div></div>
-      <div class="stat"><div class="stat-l">Cal target</div><div class="stat-v acc">${fmtNum(cals)}</div><div class="stat-s">${diff>0?'Surplus':'Deficit'}</div></div>
-      <div class="stat"><div class="stat-l">Balance</div><div class="stat-v" style="color:${sdColor}">${diff>0?'+':''}${fmtNum(diff)}</div><div class="stat-s">kcal/day</div></div>
-    </div>
-
-    <div style="background:var(--surf2);border:1px solid var(--bdr);border-radius:10px;padding:12px;margin-bottom:12px;font-size:12px;line-height:1.9">
-      <div style="font-weight:600;color:var(--txt);margin-bottom:6px">How your TDEE is calculated</div>
-      <div style="display:flex;justify-content:space-between"><span style="color:var(--mut2)">BMR (Mifflin-St Jeor)</span><strong>${fmtNum(bmr)} kcal</strong></div>
-      <div style="display:flex;justify-content:space-between"><span style="color:var(--mut2)">Daily life activity (NEAT × ${neatMult})</span><strong>+${fmtNum(Math.round(bmr*(neatMult-1)))} kcal</strong></div>
-      <div style="display:flex;justify-content:space-between"><span style="color:var(--mut2)">Training (${sessions} × ${sessionHours}h ${sportKey} @ ~${sessionCost} kcal/h)</span><strong>+${fmtNum(dailyEAT)}/day</strong></div>
-      <div style="display:flex;justify-content:space-between"><span style="color:var(--mut2)">Thermic effect of food (TEF +10%)</span><strong>included</strong></div>
-      ${isCutting && toCut > 2 ? '<div style="display:flex;justify-content:space-between"><span style="color:var(--ora)">Metabolic adaptation (cutting)</span><strong style="color:var(--ora)">−5%</strong></div>' : ''}
-      <div style="border-top:1px solid var(--bdr);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;font-weight:700"><span>Total TDEE</span><span style="color:var(--blu)">${fmtNum(tdee)} kcal</span></div>
-    </div>
-
-    <div style="background:var(--surf2);border:1px solid var(--bdr);border-radius:10px;padding:12px;font-size:12px;line-height:1.9">
-      <div style="font-weight:600;color:var(--txt);margin-bottom:6px">Daily macro targets${isCutting?' (cut protocol — high protein to preserve muscle)':''}</div>
-      <div style="display:flex;justify-content:space-between"><span style="color:var(--pur)">Protein (${macros.protPerKg}g/kg bodyweight)</span><strong>${macros.protein}g · ${macros.protein*4} kcal</strong></div>
-      <div style="display:flex;justify-content:space-between"><span style="color:var(--ora)">Fat (hormonal & recovery support)</span><strong>${macros.fat}g · ${macros.fat*9} kcal</strong></div>
-      <div style="display:flex;justify-content:space-between"><span style="color:var(--acc)">Carbohydrates (training fuel)</span><strong>${macros.carbs}g · ${macros.carbs*4} kcal</strong></div>
-    </div>`;
 }
 
 function buildSummaryAndGenerate(){
@@ -8480,7 +8693,7 @@ async function generateAIIntro(){
 
 Sound like a real, direct coach — not a chatbot. Be concise and high-energy. No fluff.`;
   try{
-    const text=await anthropicCall(prompt,200);
+    const text=await anthropicCall(prompt, 400);
     document.getElementById('ob-dots').style.display='none';
     const box=document.getElementById('ob-ai-intro');
     box.style.display='block';
@@ -8519,8 +8732,7 @@ function applyProfile(p){
   // Populate all tabs with profile data
   renderNutritionStats(p);
   renderWeightStats(p);
-  renderTDEECard(p);
-  // Hydration goal from profile
+   // Hydration goal from profile
   const hEl=document.getElementById('w-goal-disp');
   if(hEl) hEl.textContent='of '+(p.waterTarget||3.5)+'L';
 }
@@ -8544,10 +8756,10 @@ function enterApp(){
   }
   applyProfile(obData);
   saveProfile(obData);
+  debouncedSync();
   hideOnboarding();
   renderDashAIBanner();
   renderCal();
-  updateKeyStatus();
   showTab('dashboard');
 }
 
@@ -8614,17 +8826,16 @@ function renderDashboard(){
   }
 
   const goalWtDisp = targetKg ? `${targetKg}kg` : null;
-  const weightLog  = JSON.parse(localStorage.getItem('fos_weight_log')||'[]');
-  const curWt      = weightLog.length ? weightLog[weightLog.length-1].val : parseFloat(profile.weight)||null;
-  const toCut      = (targetKg && curWt) ? Math.max(0, curWt - targetKg).toFixed(1) : null;
+  const curWt      = currentWeight(profile);
+  const toCut      = (targetKg && curWt) ? Math.max(0, currentKg(profile) - targetKg).toFixed(1) : null;
 
   const waterML    = loadWaterToday();
   const goalML     = (profile.waterTarget||3.5)*1000;
   const waterPct   = Math.min(100,Math.round(waterML/goalML*100));
-  const trainingLog = getTrainingLog();
+  const trainingLog = sortByDateDesc(getTrainingLog());
   const now = new Date(); now.setHours(0,0,0,0);
   const weekStart = new Date(now); weekStart.setDate(now.getDate()-((now.getDay()+6)%7));
-  const thisWeek   = trainingLog.filter(s=>{try{const d=parseDate(s.date);return d>=weekStart&&d<=now;}catch(e){return false;}});
+  const thisWeek   = trainingLog.filter(s=>{try{const d=parseDate(s.date);return !s.isMissedDay&&d>=weekStart&&d<=now;}catch(e){return false;}});
 
   // Today's food
   const foodLogAll = JSON.parse(localStorage.getItem('fos_food_log')||'[]');
@@ -8634,9 +8845,9 @@ function renderDashboard(){
 
   // Body log for readiness
   const bodyLogAll = JSON.parse(localStorage.getItem('fos_body_log')||'[]');
-  const lastBody   = bodyLogAll.find(b=>b.date===todayStr()) || bodyLogAll[0];
+  const lastBody   = recentBodyCheck(bodyLogAll);
   const soreness   = lastBody?.soreness ?? null;
-  const recentSess = trainingLog.slice(0,5);
+  const recentSess = trainingLog.filter(s=>!s.isMissedDay).slice(0,5);
   const avgRPE     = recentSess.length?(recentSess.reduce((s,t)=>s+(t.rpe||5),0)/recentSess.length).toFixed(1):null;
 
   // ── Stat grid — TARGETS only (no live today values; those are in mini-cards below) ──
@@ -8716,18 +8927,26 @@ function renderDashboard(){
     }
   }
 
+  renderRecovery();
+
   // ── Smart alert banner ──
   renderDashAIBanner();
 }
 
-// Override renderDashAIBanner to use profile name
+// A check-in only says something about now if it's from today or yesterday
+function recentBodyCheck(log){
+  const y=new Date(); y.setDate(y.getDate()-1);
+  const last=sortByDateDesc(log)[0];
+  return last && last.date>=localDateStr(y) ? last : null;
+}
+
 function renderDashAIBanner(){
   const el = document.getElementById('dash-ai-banner');
   if(!el) return;
   const profile = loadProfile() || {};
-  const trainingLog = getTrainingLog();
+  const trainingLog = sortByDateDesc(getTrainingLog()).filter(s=>!s.isMissedDay);
   const bodyLog = JSON.parse(localStorage.getItem('fos_body_log')||'[]');
-  const lastBody = bodyLog[0];
+  const lastBody = recentBodyCheck(bodyLog);
   const recentSessions = trainingLog.slice(0,5);
   const highRPE = recentSessions.filter(s=>s.rpe>=8).length;
   const soreness = lastBody?.soreness || 0;
@@ -8738,10 +8957,10 @@ function renderDashAIBanner(){
     msg=`⚠️ High load alert${name}: ${highRPE} hard sessions recently plus soreness at ${soreness}/10. Recovery day recommended.`;
     type='warn';
   } else if(highRPE>=4){
-    msg=`⚠️ Load alert${name}: ${highRPE} consecutive hard sessions. Consider a deload or technique-only session.`;
+    msg=`⚠️ Load alert${name}: ${highRPE} of your last ${recentSessions.length} sessions were hard. Consider a deload or technique-only session.`;
     type='warn';
   } else if(soreness>=7){
-    msg=`😴 High soreness${name}: ${soreness}/10 today. Prioritise sleep, hydration and a light session.`;
+    msg=`😴 High soreness${name}: ${soreness}/10 at your last check-in. Prioritise sleep, hydration and a light session.`;
     type='warn';
   } else if(trainingLog.length===0){
     msg=`👋 Welcome${name}! Start by logging your first training session.`;
@@ -8840,7 +9059,7 @@ function renderDashAIBanner(){
             if(tabId==='mobility')     { try{renderMobilityLog();}catch(e){} }
             if(tabId==='analysis')     { try{renderMatchRecord();renderMatchHistory();}catch(e){} }
             if(tabId==='coach')        { try{renderSavedBriefs();}catch(e){} }
-            if(tabId==='trackers')     { try{syncGoogleFit();}catch(e){} }
+            if(tabId==='trackers')     { try{syncGoogleFit();syncAthleteData({force:true});}catch(e){} }
           }
         }catch(e){ console.error('PTR refresh error:', e); }
 
