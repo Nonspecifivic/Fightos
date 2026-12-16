@@ -7297,7 +7297,7 @@ async function hubFetch(action, { method='GET', body, query='' }={}){
   return d;
 }
 const hubDaysAgo = n => { const d=new Date(); d.setDate(d.getDate()-n); return localDateStr(d); };
-function clearHub(){ hubRequest++; hub={ google:null, days:[], loading:false, metric:'hrv', error:'' }; renderHub(); }
+function clearHub(){ hubRequest++; if(!ghealthConnected()) window.gfitLiveData=null; hub={ google:null, days:[], loading:false, metric:'hrv', error:'' }; renderHub(); }
 
 async function loadHub({sync=false}={}){
   if(!isSignedIn()){ renderHub(); return; }
@@ -7312,6 +7312,12 @@ async function loadHub({sync=false}={}){
   }catch(e){ error = e instanceof TypeError ? 'Could not reach the FightOS server. Check your connection' : e.message; }
   if(request !== hubRequest) return;
   hub={ ...hub, google, days, error, loading:false };
+  // Coaches read gfitLiveData. Where the older Google card isn't in use, fill it from here
+  const day=[...days].reverse().find(d=>d.date>=hubDaysAgo(1) && ['resting_hr','sleep_min','steps'].some(k=>d.metrics[k]));
+  if(!ghealthConnected() && day){
+    const v=k=>day.metrics[k]?.value ?? null;
+    window.gfitLiveData={ heart_rate:{ resting:v('resting_hr') }, steps:day.date===todayStr()?v('steps'):null, calories:{}, sleep:{ hours:v('sleep_min')&&Math.round(v('sleep_min')/6)/10 }, weight:{ kg:v('weight_kg') } };
+  }
   renderHub();
 }
 
@@ -7323,7 +7329,7 @@ async function connectHub(){
 }
 async function disconnectHub(){
   if(!confirm('Disconnect Google Health? Readings already in FightOS stay.')) return;
-  try{ await hubFetch('disconnect', { method:'POST' }); await loadHub(); }
+  try{ await hubFetch('disconnect', { method:'POST' }); hubRequest++; hub.loading=false; if(!ghealthConnected()) window.gfitLiveData=null; await loadHub(); }
   catch(e){ hub.error=e.message; renderHub(); }
 }
 
@@ -8291,6 +8297,7 @@ async function loadFromCloud(){
     ACCT.lastSynced=new Date().toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'});
     saveAccountSession(); updateSyncBadge();
     syncAthleteData({cloudOk:true});
+    loadHub();
   }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); syncAthleteData(); }
 }
 
