@@ -701,7 +701,7 @@ html,body{
             <button class="ob-chip" onclick="selChip(this,'tracker')">Garmin</button>
             <button class="ob-chip" onclick="selChip(this,'tracker')">Whoop</button>
             <button class="ob-chip" onclick="selChip(this,'tracker')">Oura Ring</button>
-            <button class="ob-chip" onclick="selChip(this,'tracker')">Fitbit</button>
+            <button class="ob-chip" onclick="selChip(this,'tracker')">Google Health</button>
             <button class="ob-chip" onclick="selChip(this,'tracker')">None</button>
           </div>
         </div>
@@ -2013,7 +2013,7 @@ html,body{
 
 <!-- ==================== TRACKERS ==================== -->
 <div class="tab" id="tab-trackers">
-  <div class="tip">Connect Google Health to automatically import heart rate, sleep, steps and calories from your Pixel Watch 2 directly into your AI coach briefs and dashboard.</div>
+  <div class="tip">Connect Google Health to automatically import heart rate, sleep, steps and calories from your watch directly into your AI coach briefs and dashboard.</div>
 
   <!-- ── ATHLETEDATA CARD (shown only for the linked account) ── -->
   <div class="card" id="ad-card" style="display:none">
@@ -2039,11 +2039,11 @@ html,body{
       <!-- Disconnected state -->
       <div id="gfit-disconnected">
         <p style="font-size:13px;color:var(--mut2);line-height:1.6;margin-bottom:12px">
-          Connects to the <strong>Google Health API</strong> to pull heart rate, sleep, steps, active calories and weight directly from your <strong>Pixel Watch 2</strong> and Google Health app.
+          Connects to the <strong>Google Health API</strong> to pull heart rate, sleep, steps, active calories and weight directly from your <strong>watch</strong> and the Google Health app.
         </p>
         <div style="background:var(--surf2);border:1px solid var(--bdr);border-radius:8px;padding:11px;margin-bottom:12px;font-size:12px;line-height:1.9">
           <strong>Before connecting:</strong><br>
-          1. Make sure <strong>Google Health</strong> is installed on your Android phone and your Pixel Watch 2 is synced<br>
+          1. Make sure <strong>Google Health</strong> is installed on your Android phone and your watch is synced<br>
           <span id="gfit-step-backend">2. Deploy the <strong>fightos-backend</strong> folder to Vercel (see README)<br>
           3. Enter your backend URL below and click Connect</span>
           <span id="gfit-step-simple" style="display:none">2. Tap <strong>Connect Google Health</strong> below</span>
@@ -2082,7 +2082,7 @@ html,body{
             <div style="font-size:12px;font-weight:500;margin-bottom:6px">If all values show 0 or null:</div>
             <div style="font-size:12px;color:var(--mut2);line-height:1.7">
               1. Tap <strong>Force reconnect</strong> to request fresh Google Health permissions<br>
-              2. Open <strong>Google Health app</strong> on your phone and check your Pixel Watch 2 last synced recently<br>
+              2. Open <strong>Google Health app</strong> on your phone and check your watch last synced recently<br>
               3. HR data appears within 10–15 minutes of wearing the watch
             </div>
             <button class="btn btn-acc btn-full" onclick="reconnectGoogleHealth()" style="font-size:12px;margin-top:10px">🔄 Force reconnect with fresh permissions</button>
@@ -7085,21 +7085,21 @@ async function showGfitDebug(){
   } else if(hrMissing && sleepMissing && hasSteps){
     diagnosis = `<div style="margin-top:10px;background:rgba(255,149,0,.08);border:1px solid rgba(255,149,0,.25);border-radius:8px;padding:10px;font-size:12px;line-height:1.8">
       <strong style="color:var(--ora)">⚠️ Steps ✅ but HR & Sleep empty</strong><br><br>
-      HR and sleep from your Pixel Watch 2 are not yet appearing.<br><br>
+      HR and sleep from your watch are not yet appearing.<br><br>
       <strong>Steps to fix:</strong><br>
-      1. Open <strong>Google Health app</strong> on your phone and check your Pixel Watch 2 last synced<br>
+      1. Open <strong>Google Health app</strong> on your phone and check your watch last synced<br>
       2. Tap <strong>Disconnect</strong> above, then <strong>Connect Google Health</strong> again to refresh permissions<br>
       3. Ensure <code>googlehealth.*</code> scopes are added in Google Cloud Console → Auth Platform → Data access
     </div>`;
   } else if(hrMissing && sleepMissing && !hasSteps){
     diagnosis = `<div style="margin-top:10px;background:rgba(255,149,0,.08);border:1px solid rgba(255,149,0,.25);border-radius:8px;padding:10px;font-size:12px;line-height:1.8">
       <strong style="color:var(--ora)">⚠️ No data at all</strong><br><br>
-      Google Health is not receiving any data from your Pixel Watch 2. Open the <strong>Google Health app</strong> on your phone and check your watch is paired and syncing. Then tap ↻ Refresh here.
+      Google Health is not receiving any data from your watch. Open the <strong>Google Health app</strong> on your phone and check your watch is paired and syncing. Then tap ↻ Refresh here.
     </div>`;
   } else if(hrMissing && ghealthConnected()){
     diagnosis = `<div style="margin-top:10px;background:rgba(76,159,255,.06);border:1px solid rgba(76,159,255,.2);border-radius:8px;padding:10px;font-size:12px;line-height:1.8">
       <strong style="color:var(--blu)">ℹ️ Google Health API connected — HR not yet available</strong><br><br>
-      Open <strong>Google Health app</strong> on your phone and confirm your Pixel Watch 2 last synced recently. HR data should appear within 10–15 minutes of wearing the watch. Tap ↻ Refresh.
+      Open <strong>Google Health app</strong> on your phone and confirm your watch last synced recently. HR data should appear within 10–15 minutes of wearing the watch. Tap ↻ Refresh.
     </div>`;
   }
 
@@ -7156,8 +7156,8 @@ function renderGfitData(d){
   if(!hasAnyData){
     rows.innerHTML=`<div class="tip" style="margin-top:10px">
       <strong>No data found.</strong> The API queried Google Health from midnight today.<br><br>
-      <strong>Pixel Watch 2:</strong> Data should appear within 5–10 minutes of your watch syncing.
-      Make sure <strong>Google Health</strong> is open and your Pixel Watch 2 is synced. Tap ↻ Refresh after a moment.<br><br>
+      <strong>Your watch:</strong> Data should appear within 5–10 minutes of your watch syncing.
+      Make sure <strong>Google Health</strong> is open and your watch is synced. Tap ↻ Refresh after a moment.<br><br>
       Tap <strong>🔍 Debug</strong> to see exactly what data Google Health returned.
     </div>`;
   } else {
