@@ -30,21 +30,13 @@ html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"DM Sans
 .app{display:flex;flex-direction:row;height:100vh;width:100%;} /* old rule — overridden by layout CSS below */
 /* TOPBAR */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:54px;flex-shrink:0;background:var(--surf);border-bottom:1px solid var(--bdr);}
-.logo{font-family:"Bebas Neue",sans-serif;font-size:20px;letter-spacing:4px;color:var(--acc);}
-.logo em{color:var(--mut2);font-style:normal;font-size:11px;letter-spacing:1px;margin-left:6px;}
-.top-right{display:flex;align-items:center;gap:8px;}
 .topbar-btn{padding:5px 11px;border-radius:20px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);cursor:pointer;font-family:"DM Sans",sans-serif;font-size:11px;transition:all .15s;white-space:nowrap;}
 .topbar-btn:hover{border-color:var(--acc);color:var(--acc);}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#000;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
-.ai-badge{padding:4px 10px;background:rgba(232,255,0,.08);border:1px solid rgba(232,255,0,.2);border-radius:20px;font-size:11px;color:var(--acc);}
 /* NAV */
 .nav{display:none!important;}
 .nav::-webkit-scrollbar{display:none;}
-.nb{padding:10px 13px;border:none;background:transparent;color:var(--mut2);font-family:"DM Sans",sans-serif;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .15s;border-bottom:2px solid transparent;flex-shrink:0;}
 /* old nav rules removed */
-.nb:hover{color:var(--txt);}
-.nb.active{color:var(--txt);border-bottom-color:var(--acc);}
-.nb .dot{display:none;}
 /* PTR */
 #ptr-indicator{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surf);border-bottom:1px solid var(--bdr);font-size:12px;color:var(--mut2);height:0;overflow:hidden;transition:height .2s ease,color .15s;}
 #ptr-indicator.ptr-visible{height:48px;}
@@ -135,17 +127,7 @@ textarea{resize:vertical;min-height:70px;line-height:1.6;}
 .meal-name{font-size:13px;font-weight:500;}.meal-macros{font-size:10px;color:var(--mut2);margin-top:2px;}
 .meal-kcal{font-family:"Bebas Neue",sans-serif;font-size:18px;color:var(--acc);}
 /* TRACKERS */
-.tracker-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bdr);}
-.tracker-card:last-child{border-bottom:none;}
-.tracker-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
-.tracker-name{font-size:13px;font-weight:600;}.tracker-desc{font-size:11px;color:var(--mut2);margin-top:1px;}
-.connect-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap;}
-.connect-btn.connected{border-color:rgba(0,230,118,.3);color:var(--grn);}
 /* CYCLE */
-.phase-bar{display:flex;border-radius:6px;overflow:hidden;height:7px;margin-bottom:8px;}
-.phase-legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
-.phase-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mut2);}
-.phase-dot{width:7px;height:7px;border-radius:2px;}
 /* MOOD */
 .mood-row{display:flex;gap:7px;margin-bottom:12px;}
 .mood-btn{width:42px;height:42px;border-radius:10px;border:1px solid var(--bdr2);background:var(--surf2);font-size:20px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
@@ -182,7 +164,6 @@ textarea{resize:vertical;min-height:70px;line-height:1.6;}
 .ob-input,.ob-select{width:100%;background:var(--surf2);border:1.5px solid var(--bdr2);border-radius:var(--radius-sm);padding:11px 13px;color:var(--txt);font-family:"DM Sans",sans-serif;font-size:15px;outline:none;transition:border-color .15s;}
 .ob-input:focus,.ob-select:focus{border-color:var(--acc);}
 .ob-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.ob-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
 .ob-chips{display:flex;gap:8px;flex-wrap:wrap;}
 .ob-chip{padding:8px 14px;border-radius:20px;border:1.5px solid var(--bdr2);background:transparent;color:var(--mut2);font-family:"DM Sans",sans-serif;font-size:13px;cursor:pointer;transition:all .15s;}
 .ob-chip:hover{border-color:rgba(232,255,0,.4);color:var(--txt);}
@@ -477,7 +458,7 @@ html,body{
       <div class="ob-sub">Basic info so we can personalise everything from calorie targets to weight cut timelines.</div>
       <div class="ob-fields">
         <div class="ob-2col">
-          <div><label class="ob-label">First name</label><input class="ob-input" id="ob-fname" placeholder="e.g. Alex" oninput="validateStep2()"></div>
+          <div><label class="ob-label">First name</label><input class="ob-input" id="ob-fname" placeholder="e.g. Alex"></div>
           <div><label class="ob-label">Last name</label><input class="ob-input" id="ob-lname" placeholder="e.g. Reyes"></div>
         </div>
         <div class="ob-2col">
@@ -1049,6 +1030,15 @@ html,body{
           <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;color:var(--ora)" id="dash-sessions-val">—</div>
           <div id="dash-sessions-sub" style="font-size:11px;color:var(--mut2);margin-top:3px"></div>
         </div></div>
+      </div>
+
+      <!-- Recovery (AthleteData) -->
+      <div id="dash-recovery" style="display:none;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div class="sec-title">Recovery</div>
+          <span id="dash-recovery-date" style="font-size:11px;color:var(--mut2)"></span>
+        </div>
+        <div class="stat-grid" id="dash-recovery-grid" style="grid-template-columns:1fr 1fr;margin-bottom:0"></div>
       </div>
 
       <!-- Competition countdown -->
@@ -2024,7 +2014,21 @@ html,body{
 <div class="tab" id="tab-trackers">
   <div class="tip">Connect Google Health to automatically import heart rate, sleep, steps and calories from your Pixel Watch 2 directly into your AI coach briefs and dashboard.</div>
 
-  <!-- ── GOOGLE FIT CONNECT CARD ── -->
+  <!-- ── ATHLETEDATA CARD (shown only for the linked account) ── -->
+  <div class="card" id="ad-card" style="display:none">
+    <div class="card-header">
+      <h3>📈 AthleteData</h3>
+      <span id="ad-badge" class="pill pill-grn">Connected ✓</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div style="font-size:13px;color:var(--mut2);line-height:1.6" id="ad-status"></div>
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;flex-shrink:0" onclick="syncAthleteData({force:true})">↻ Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GOOGLE HEALTH CONNECT CARD ── -->
   <div class="card" id="gfit-connect-card">
     <div class="card-header">
       <h3>💚 Google Health Connect</h3>
@@ -2086,32 +2090,6 @@ html,body{
       </div>
     </div>
   </div>
-
-  <!-- Other trackers -->
-  <div class="card" style="margin-top:10px">
-    <div class="card-header"><h3>Other devices</h3></div>
-    <div class="tracker-card">
-      <div class="tracker-icon" style="background:rgba(0,122,255,.15)">⌚</div>
-      <div class="tracker-info"><div class="tracker-name">Apple Watch / Health</div><div class="tracker-desc">HRV, heart rate, sleep, steps, active calories</div></div>
-      <button class="connect-btn" id="apple-btn" onclick="toggleTracker('apple-btn')">Connect</button>
-    </div>
-    <div class="tracker-card">
-      <div class="tracker-icon" style="background:rgba(0,180,180,.12)">📟</div>
-      <div class="tracker-info"><div class="tracker-name">Garmin</div><div class="tracker-desc">Body battery, stress score, VO2 max, sleep stages</div></div>
-      <button class="connect-btn" id="garmin-btn" onclick="toggleTracker('garmin-btn')">Connect</button>
-    </div>
-    <div class="tracker-card">
-      <div class="tracker-icon" style="background:rgba(191,95,255,.1)">💍</div>
-      <div class="tracker-info"><div class="tracker-name">Whoop</div><div class="tracker-desc">Recovery score, strain, HRV, sleep performance</div></div>
-      <button class="connect-btn" id="whoop-btn" onclick="toggleTracker('whoop-btn')">Connect</button>
-    </div>
-    <div class="tracker-card">
-      <div class="tracker-icon" style="background:rgba(255,59,48,.1)">⭕</div>
-      <div class="tracker-info"><div class="tracker-name">Oura Ring</div><div class="tracker-desc">Readiness score, HRV, temperature, deep sleep</div></div>
-      <button class="connect-btn" id="oura-btn" onclick="toggleTracker('oura-btn')">Connect</button>
-    </div>
-  </div>
-
 
 </div>
 
@@ -2491,12 +2469,10 @@ html,body{
 <script>
 // ===== LOCALE (must be first — used throughout) =====
 const userLocale = navigator.language || 'en-GB';
-const userTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // ===== STATE =====
 let waterML = 0;
 let weightData = [];   // populated from logged entries
-let weightDays = [];
 let selectedRPE = null;
 let selectedMood = null;
 let selectedWMood = null;
@@ -2504,7 +2480,6 @@ const _now = new Date();
 let calYear = _now.getFullYear(), calMonth = _now.getMonth();
 let calEvents = [];
 let nextEvtId = Date.now();  // unique IDs
-let uploadedFiles = [];
 const bodyParts = [
   'Neck',
   'Left shoulder','Right shoulder',
@@ -2547,12 +2522,6 @@ function toggleSidebar(){
   const open = document.getElementById('app-sidebar').classList.contains('open');
   if(open) closeSidebar(); else openSidebar();
 }
-
-// Legacy stubs (kept for any remaining references)
-function showMoreMenu(){}
-function closeMoreMenu(){}
-function showTabFromMore(id){ showTab(id); }
-function syncBottomBar(){}
 
 // Tab name map
 const TAB_NAMES = {
@@ -2796,25 +2765,23 @@ function buildAthleteContext(){
     }
   }catch(e){}
 
-  // ── Google Health / Fit live data — prefer Google Health API ──
-  let trackerCtx = '';
-  if(gf){
-    const usingHealthAPI = ghealthConnected();
-    const restingHR = gf.heart_rate?.resting;
-    const currentHR = gf.heart_rate?.current;
-    const gfSleep   = gf.sleep?.hours;
-    const stages    = gf.sleep?.stages;
-    const source    = 'Google Health API (Pixel Watch 2)';
-    trackerCtx = `\nWEARABLE DATA (${source}):
-  HR: ${currentHR?currentHR+'bpm (current) / ':''}${restingHR?restingHR+'bpm resting':'no HR data'}
+  // ── Recovery and wearable data: AthleteData first, Google Health as fallback ──
+  const adToday = recoveryIsToday();
+  const wearSleep = adToday && adData.today.sleep_min ? Math.round(adData.today.sleep_min/6)/10 : gf?.sleep?.hours;
+  let trackerCtx = recoveryContext();
+  if(gf && adToday){
+    if(gf.heart_rate?.current) trackerCtx += `\n  Current HR: ${gf.heart_rate.current}bpm`;
+  } else if(gf){
+    const { resting, current } = gf.heart_rate || {};
+    trackerCtx += `\nWEARABLE DATA (Google Health):
+  HR: ${current?current+'bpm (current) / ':''}${resting?resting+'bpm resting':'no resting HR'}
   Steps today: ${gf.steps?fmtNum(gf.steps):'—'} | Active calories: ${gf.calories?.active?fmtNum(gf.calories.active)+' kcal':'—'}
-  Wearable sleep: ${gfSleep?gfSleep+'h':'—'}${stages?` (Deep:${stages.deep||0}m REM:${stages.rem||0}m Light:${stages.light||0}m Awake:${stages.awake||0}m)`:''}`
-    // Flag if wearable sleep differs significantly from manually logged sleep
-    + (sleepH && gfSleep && Math.abs(sleepH - gfSleep) > 0.75
-      ? `\n  ⚠️ Note: wearable sleep (${gfSleep}h) differs from manually logged sleep (${sleepH}h) by more than 45 min — use wearable data as primary`
-      : '');
-  } else {
-    trackerCtx = '\nWEARABLE DATA: not connected — relying on manual logs only';
+  Wearable sleep: ${gf.sleep?.hours?gf.sleep.hours+'h':'—'}`;
+  }
+  if(!trackerCtx) trackerCtx = '\nWEARABLE DATA: not connected — relying on manual logs only';
+  // Flag if wearable sleep differs significantly from manually logged sleep
+  if(todayBody?.sleepHours && wearSleep && Math.abs(todayBody.sleepHours - wearSleep) > 0.75){
+    trackerCtx += `\n  ⚠️ Note: wearable sleep (${wearSleep}h) differs from manually logged sleep (${todayBody.sleepHours}h) by more than 45 min — use wearable data as primary`;
   }
 
   // ── Missed training days ──
@@ -3454,8 +3421,9 @@ function deleteActivityEntry(type, idOrIdx){
   if(!confirm('Delete this entry? This cannot be undone.')) return;
   let entries = getLogEntries(type);
   // Try id match first, fall back to index
-  const byId = entries.filter(e=>e.id && e.id !== idOrIdx);
-  entries = byId.length < entries.length ? byId : entries.filter((_,i)=>i !== idOrIdx);
+  const byId = entries.findIndex(e=>e.id===idOrIdx);
+  const [removed] = entries.splice(byId>=0 ? byId : idOrIdx, 1);
+  if(type==='weight' && removed) skipWeightImport(removed.date);
   saveLogEntries(type, entries);
   // Re-render the relevant list
   const renders = {
@@ -3586,6 +3554,7 @@ function saveActivityEdit(type, idOrIdx){
     }
     entries[i] = {...entries[i], date, soreness:parseInt(g('ae-soreness'))??entries[i].soreness, sleepHours, sleepHHMM, injuries:g('ae-injuries')};
   } else if(type==='weight'){
+    if(date !== entries[i].date) skipWeightImport(entries[i].date);
     entries[i] = {...entries[i], date, val:parseFloat(g('ae-val'))||entries[i].val};
     // Re-sort by date after edit so order stays correct
     entries.sort((a,b)=>{ try{ return parseDate(a.date)-parseDate(b.date); }catch(e){ return 0; } });
@@ -3831,7 +3800,7 @@ CORE RULES (apply to every response):
 2. Every recommendation must reference actual numbers from the athlete data — never give generic advice
 3. Be direct and specific — confident coach voice, not a chatbot
 4. Maintain numerical consistency — if you calculate 2,200 kcal, that number stays the same everywhere
-5. Prioritise data: Google Health API wearable data > manual FightOS logs > profile targets
+5. Prioritise data: AthleteData > Google Health > manual FightOS logs > profile targets. Exception: logged sessions and RPE are the authority on training load, because wearables under-read wrestling and grappling. Never prescribe rest on a readiness score alone — it needs support from HRV, resting HR, sleep, soreness or RPE
 6. Flag data conflicts rather than silently ignoring them (e.g. logged sleep vs wearable sleep differs)
 7. Always factor in the full picture: training load + recovery + nutrition + hydration + comp timeline + cycle phase
 8. When missed training days or injuries are logged, reflect that in load and recovery recommendations
@@ -5179,6 +5148,7 @@ Period length: ${phaseInfo.periodLen} days
 Ovulation day: ~Day ${phaseInfo.ovDay}` : 'Cycle data not set'}
 Recent average energy: ${avgEnergy}/10
 Common symptoms: ${recentSymptoms||'none logged'}
+${recoveryContext()}
 
 FOCUS: ${focus}
 
@@ -5209,13 +5179,6 @@ Be specific, evidence-based and direct. Use ${profile.firstName||'their'} name. 
     dots.style.display='none'; content.style.display='block';
     content.innerHTML = renderCoachOutput(text);
   }catch(e){ showAIError(content, dots, e.message); }
-}
-
-// ===== TRACKERS =====
-function toggleTracker(id){
-  const btn=document.getElementById(id);
-  if(btn.classList.contains('connected')){btn.classList.remove('connected');btn.textContent='Connect';}
-  else{btn.classList.add('connected');btn.textContent='Connected ✓';}
 }
 
 // ===== NUTRITION =====
@@ -5358,34 +5321,6 @@ async function getCoachAnalysis(){
   content.style.display='none'; content.innerHTML='';
 
   const profile = loadProfile() || {};
-  const gf      = window.gfitLiveData; // live Google Fit data if connected
-
-  // Build live data section
-  const liveDataSection = gf
-    ? `LIVE GOOGLE FIT DATA:
-- Resting HR: ${gf.heart_rate?.resting||'—'} bpm
-- Avg HR: ${gf.heart_rate?.avg||'—'} bpm
-- Sleep last night: ${gf.sleep?.hours||'—'} hours
-- Steps today: ${gf.steps?fmtNum(gf.steps):'—'}
-- Active calories: ${gf.calories?.active||'—'} kcal
-- Scale weight: ${gf.weight?.kg||'—'} kg`
-    : 'Live tracker: not connected — using manual profile data';
-
-  // Build training load section from log
-  const recentSessions = (JSON.parse(localStorage.getItem('fos_logs')||'{}').trainingLog||[]).slice(0,7);
-  const avgRPE = recentSessions.length
-    ? (recentSessions.reduce((s,t)=>s+(t.rpe||5),0)/recentSessions.length).toFixed(1) : '—';
-  const lastBody = (JSON.parse(localStorage.getItem('fos_logs')||'{}').bodyLog||[])[0];
-
-  // Competition countdown
-  const calEvents = JSON.parse(localStorage.getItem('fos_cal_events')||'[]');
-  const now = new Date(); now.setHours(0,0,0,0);
-  const nextComp = calEvents
-    .filter(e=>e.type==='competition' && new Date(e.date)>=now)
-    .sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
-  const daysToComp = nextComp
-    ? Math.round((new Date(nextComp.date)-now)/86400000) : null;
-
   const prompt = `You are an elite AI fight coach. Give a direct, data-driven coaching brief.
 
 FULL ATHLETE DATA:
@@ -5658,25 +5593,18 @@ function renderCoachOutput(text, context='coach'){
 }
 
 // ===== GOOGLE PHOTOS PICKER =====
-// Stores photos selected from Google Photos (as base64) alongside local file uploads
-let gPhotosSelected = []; // array of {base64, mimeType, name}
-
 function initGooglePhotosUI(){
   // Always show the Google Photos button — it works via native file picker on mobile
   // and shows download instructions on desktop
   const btnWrap = document.getElementById('gphotos-btn-wrap');
-  const notice  = document.getElementById('gphotos-connect-notice');
   if(btnWrap) btnWrap.style.display = 'block';
-  if(notice)  notice.style.display  = 'none';
 }
 
-async function openGooglePhotosPicker(){
+function openGooglePhotosPicker(){
   // The official Google Photos JavaScript Picker SDK is not publicly available.
   // The correct approach is to use the native file input which on iOS/Android
   // opens the system photo library (including Google Photos if it's the default).
   // For desktop Chrome, we use the File System Access API or fall back to input.
-
-  const token = await ensureGfitToken().catch(()=>null);
 
   // On mobile — trigger the native file picker which opens Google Photos on Android
   // and the Photos library on iPhone. This is the most reliable cross-device approach.
@@ -5690,7 +5618,7 @@ async function openGooglePhotosPicker(){
     input.multiple = true;
     // On Android, this opens Google Photos directly
     input.capture = false;
-    input.onchange = (e) => { if(e.target.files.length) handleGPhotosFiles(e.target.files, token); };
+    input.onchange = (e) => { if(e.target.files.length) handleGPhotosFiles(e.target.files); };
     input.click();
     return;
   }
@@ -5712,7 +5640,7 @@ async function openGooglePhotosPicker(){
     </div>`;
 }
 
-async function handleGPhotosFiles(files, token){
+function handleGPhotosFiles(files){
   const countEl = document.getElementById('gphotos-count');
   const prev = document.getElementById('gphotos-preview');
   prev.style.display = 'block';
@@ -5732,21 +5660,9 @@ async function handleGPhotosFiles(files, token){
   setTimeout(()=>{ prev.style.display='none'; }, 2000);
 }
 
-function blobToBase64(blob){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload  = () => resolve(r.result.split(',')[1]);
-    r.onerror = reject;
-    r.readAsDataURL(blob);
-  });
-}
-
 function clearGPhotosSelection(){
-  gPhotosSelected = [];
   const prev = document.getElementById('gphotos-preview');
   if(prev){ prev.style.display='none'; document.getElementById('gphotos-thumbs').innerHTML=''; }
-  // Also clear from main upload list
-  uploadedFiles2 = uploadedFiles2.filter(f=>f._fromGPhotos!==true);
   updateThumbGrid();
 }
 
@@ -6250,7 +6166,6 @@ async function getCompBrief(){
   const days=Math.round((parseDate(comp.date)-now)/86400000);
   const targetKg=getTargetKg(profile), wclassKg=targetKg;
   const toCut=targetKg&&profile.weight?Math.max(0,parseFloat(profile.weight)-targetKg):0;
-  const gf=window.gfitLiveData;
   const prompt=`You are an elite fight coach giving a competition preparation brief ${days} days out.
 
 COMPETITION: ${comp.name}${comp.loc?' at '+comp.loc:''} — ${fmtDate(comp.date)} (${days} days away)
@@ -6382,15 +6297,6 @@ async function compressImage(file, maxPx=1024, quality=0.7){
   });
 }
 
-async function fileToBase64(file){
-  return new Promise((res,rej)=>{
-    const r=new FileReader();
-    r.onload=()=>res(r.result.split(',')[1]);
-    r.onerror=rej;
-    r.readAsDataURL(file);
-  });
-}
-
 async function analyzeMatch(){
   const out=document.getElementById('analysis-output');
   const loading=document.getElementById('analysis-loading');
@@ -6450,6 +6356,7 @@ ${document.getElementById('ma-opponent')?.value?'Opponent: '+document.getElement
 ${document.getElementById('ma-event')?.value?'Event: '+document.getElementById('ma-event').value:''}
 Description: ${desc||'No description provided'}
 Focus areas: ${focus||'General analysis'}
+${recoveryContext()}
 Images: ${imageNote}
 
 Provide analysis using these exact section headers. Each section header on its own line in CAPS:
@@ -6684,11 +6591,6 @@ async function anthropicCall(prompt, maxTokens=1000, imageContent=null, systemPr
 // Users will never need to enter this manually
 const DEFAULT_BACKEND_URL = 'https://fightos-backend.vercel.app'; // ← update if your URL changes
 
-const GFIT_CONFIG = {
-  clientId: '220380054235-f0h68ii97ecoemvrmmq2st73ef16vthm.apps.googleusercontent.com',
-  backendUrl: '',
-};
-
 function gfitBackendUrl(){
   // Priority: 1) user-saved URL, 2) admin default
   return localStorage.getItem('gfit_backend_url') ||
@@ -6696,38 +6598,24 @@ function gfitBackendUrl(){
     DEFAULT_BACKEND_URL || '';
 }
 
-function isDefaultBackendUrl(){
-  return !localStorage.getItem('gfit_backend_url') && !!DEFAULT_BACKEND_URL;
-}
-
 // ===== GOOGLE HEALTH API TOKEN MANAGEMENT =====
-// Supports both new Google Health API tokens (ghealth_*) and legacy Google Fit tokens (gfit_*)
-// New connections use Google Health API; existing connections continue to work until 2026.
-
-// New Google Health API tokens
 function ghealthAccessToken() { return localStorage.getItem('ghealth_access_token')||''; }
 function ghealthRefreshToken(){ return localStorage.getItem('ghealth_refresh_token')||''; }
 function ghealthExpiresAt()   { return parseInt(localStorage.getItem('ghealth_expires_at')||'0'); }
 function ghealthConnected()   { return !!(ghealthAccessToken() && ghealthRefreshToken()); }
 
-// Legacy Google Fit tokens (keep working until end of 2026)
-// Legacy Google Fit tokens — no longer used. Google Health API only.
-
-// Connect using new Google Health API (preferred)
 function connectGoogleFit(){
   const backendUrl = gfitBackendUrl();
   if(!backendUrl){ alert('Backend URL not configured.'); return; }
-  // Use new Google Health API endpoint
   window.location.href = `${backendUrl}/api/health?action=auth`;
 }
 
-// Handle OAuth callback — supports both old gfit_ and new ghealth_ URL params
+// Handle the Google Health OAuth callback
 function handleGfitCallback(){
   const hash = window.location.hash;
   if(!hash) return;
   const params = new URLSearchParams(hash.slice(1));
 
-  // ── New Google Health API callback ──
   if(params.has('ghealth_access_token')){
     const accessToken  = params.get('ghealth_access_token');
     const refreshToken = params.get('ghealth_refresh_token');
@@ -6746,8 +6634,6 @@ function handleGfitCallback(){
     window.history.replaceState(null,'',window.location.pathname);
     return;
   }
-
-  // Legacy Google Fit tokens no longer supported — Google Health API only
 }
 
 // Ensure a valid Google Health API access token
@@ -6784,8 +6670,6 @@ async function syncGoogleFit(){
   try{
     const token      = await ensureGfitToken();
     const backendUrl = gfitBackendUrl();
-    // Always prefer Google Health API endpoint when those tokens are active
-    // Google Fit is legacy fallback only (deprecated end of 2026)
     const dataEndpoint = `${backendUrl}/api/health?action=data`;
 
     const res = await fetch(dataEndpoint, {
@@ -6853,19 +6737,11 @@ async function reconnectGoogleHealth(){
   ['ghealth_access_token','ghealth_refresh_token','ghealth_expires_at','gfit_latest']
     .forEach(k=>localStorage.removeItem(k));
   window.gfitLiveData = null;
-  connectGoogleFit(); // routes to /api/health/google
+  connectGoogleFit();
 }
 
-// ===== FIXED: showGfitDebug() =====
-// Was reading old api/fit/data.js field names (hr_points_found, steps_points_found,
-// weight_points) which don't exist on the current api/health/index.js response —
-// causing every check to print "Error: undefined" even though the sync itself
-// was succeeding and real data was populating the dashboard cards correctly.
-//
-// Updated to match the CURRENT backend's _diagnostics shape:
-//   { steps_points, hr_points, sleep_sessions, resting_hr, current_hr,
-//     wear_os_sources, errors: { steps, calories, heart_rate, resting_hr, sleep, weight, data_sources } }
-
+// ===== CONNECTION CHECK =====
+// Reads _diagnostics from api/health/index.js (?action=data)
 async function showGfitDebug(){
   const panel   = document.getElementById('gfit-debug-panel');
   const content = document.getElementById('gfit-debug-content');
@@ -6926,12 +6802,8 @@ async function showGfitDebug(){
     steps.push({ok:false, label:'Token check', detail: isReconnect ? 'Token expired — tap Reconnect' : e.message});
   }
 
-  const apiLabel = ghealthConnected()
-    ? '🟢 Google Health API (Pixel Watch 2 — preferred)'
-    : '🟢 Google Health API';
-
   const rows = [
-    {ok: true, label: 'Active API', detail: apiLabel},
+    {ok: true, label: 'Active API', detail: '🟢 Google Health API'},
     ...steps
   ].map(s=>`
     <div style="display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--bdr);font-size:12px">
@@ -7069,7 +6941,7 @@ function renderGfitDisconnectedState(){
 }
 
 function disconnectGoogleFit(){
-  if(!confirm('Disconnect Google Health / Fit? Your synced data will be cleared.')) return;
+  if(!confirm('Disconnect Google Health? Your synced data will be cleared.')) return;
   ['ghealth_access_token','ghealth_refresh_token','ghealth_expires_at','gfit_latest']
     .forEach(k => localStorage.removeItem(k));
   window.gfitLiveData = null;
@@ -7114,6 +6986,120 @@ function initGoogleFit(){
   } else {
     renderGfitDisconnectedState();
   }
+}
+
+// ===== ATHLETEDATA (recovery + Renpho) =====
+// Only the linked account gets data; the backend tells everyone else
+// { available:false } and they stay on Google Health. Read-only.
+const AD_CACHE_KEY = 'fos_recovery';
+const AD_MAX_AGE   = 10*60*1000;
+let adData = null, adFetchedAt = 0, adError = '';
+
+function loadCachedRecovery(){
+  try{ const c=JSON.parse(localStorage.getItem(AD_CACHE_KEY)||'null'); if(c){ adData=c.data; adFetchedAt=c.at; } }catch(e){}
+}
+function clearRecovery(){
+  adData=null; adFetchedAt=0; adError='';
+  localStorage.removeItem(AD_CACHE_KEY);
+  renderRecovery();
+}
+
+const recoveryIsToday = () => !!adData?.today && adData.as_of===todayStr();
+// Yesterday's readings still help before the watch has synced; older ones don't.
+function recoveryUsable(){
+  if(!adData?.today) return false;
+  const y=new Date(); y.setDate(y.getDate()-1);
+  return adData.as_of >= localDateStr(y);
+}
+const fmtMins = m => m==null ? '—' : `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`;
+
+// cloudOk: weights are only imported after the cloud log has loaded, so a
+// half-loaded device can never overwrite the full log with just Renpho entries.
+async function syncAthleteData({force=false, cloudOk=false}={}){
+  if(!isSignedIn()) return;
+  if(force || Date.now()-adFetchedAt > AD_MAX_AGE){
+    const userId = ACCT.user?.id;
+    try{
+      const token = await getValidToken();
+      const res = await fetch(`${ACCT.backendUrl||gfitBackendUrl()}/api/health?action=recovery`, { headers:{'Authorization':`Bearer ${token}`} });
+      const d = await res.json().catch(()=>({}));
+      if(ACCT.user?.id !== userId) return; // signed out or switched while loading
+      if(!res.ok){
+        // 400 = backend without this route yet; 401 = session expired
+        adError = res.status===502 ? (d.error||'Sync failed') : '';
+      } else if(!d.available){
+        clearRecovery(); adFetchedAt=Date.now(); return;
+      } else {
+        adData=d; adFetchedAt=Date.now(); adError='';
+        try{ localStorage.setItem(AD_CACHE_KEY, JSON.stringify({data:d, at:adFetchedAt})); }catch(e){}
+      }
+    }catch(e){ adError = adData ? 'Could not reach the server' : ''; }
+  }
+  if(cloudOk && adData) importRenphoWeights(adData.weights||[]);
+  renderRecovery();
+}
+
+// Fills days with no weight entry. Never touches an existing entry, and never
+// brings back a day that was deleted or moved.
+function weightSkips(){ try{ return JSON.parse(localStorage.getItem('fos_weight_skip')||'[]'); }catch(e){ return []; } }
+function skipWeightImport(date){ localStorage.setItem('fos_weight_skip', JSON.stringify([...new Set([...weightSkips(), date])].slice(-60))); }
+function importRenphoWeights(weights){
+  const log = getLogEntries('weight');
+  const taken = new Set([...log.map(w=>w.date), ...weightSkips()]);
+  const profile = loadProfile();
+  const perKg = profile?.weightUnit==='lbs' ? 2.20462 : 1;
+  const added = weights.filter(w=>!taken.has(w.date))
+    .map(w=>({ id:Number(w.date.replace(/-/g,'')), date:w.date, val:Math.round(w.kg*perKg*10)/10, source:'renpho' }));
+  if(!added.length) return;
+  saveLogEntries('weight', sortByDateAsc([...log, ...added]));
+  // Same rule as logging by hand: today's weigh-in becomes the current weight
+  const todays = added.find(w=>w.date===todayStr());
+  if(todays && profile){ profile.weight=todays.val; saveProfile(profile); }
+  renderWeightChart();
+  renderDashboard();
+}
+
+function renderRecovery(){
+  const card = document.getElementById('ad-card');
+  if(card){
+    card.style.display = adData||adError ? 'block' : 'none';
+    const badge = document.getElementById('ad-badge');
+    badge.textContent = adError ? 'Sync problem' : 'Connected ✓';
+    badge.className   = 'pill ' + (adError ? 'pill-ora' : 'pill-grn');
+    document.getElementById('ad-status').textContent = adError
+      ? `${adError}. FightOS is using Google Health and your logs until this clears.`
+      : adData ? `Readings from ${adData.as_of?fmtDateShort(adData.as_of):'—'} · updated ${new Date(adFetchedAt).toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'})}` : '';
+  }
+  const box = document.getElementById('dash-recovery');
+  if(!box) return;
+  const show = recoveryUsable();
+  box.style.display = show ? 'block' : 'none';
+  if(!show) return;
+  const t=adData.today, b=adData.body;
+  const stat=(label,val,unit,sub,col)=>`<div class="stat"><div class="stat-l">${label}</div>
+    <div class="stat-v ${col}">${val??'—'}${val!=null&&unit?`<span style="font-size:11px">${unit}</span>`:''}</div>
+    <div class="stat-s">${sub}</div></div>`;
+  document.getElementById('dash-recovery-date').textContent = recoveryIsToday() ? 'Today' : 'Yesterday';
+  document.getElementById('dash-recovery-grid').innerHTML =
+    stat('HRV', t.hrv, 'ms', t.hrv_normal?`normal ${t.hrv_normal}`:'', 'grn') +
+    stat('Resting HR', t.resting_hr, 'bpm', t.resting_hr_normal?`normal ${t.resting_hr_normal}`:'', 'acc') +
+    stat('Slept', t.sleep_min==null?null:fmtMins(t.sleep_min), '', t.sleep_need_min?`need ${fmtMins(t.sleep_need_min)}`:'', 'blu') +
+    stat('Body fat', b?.body_fat_pct, '%', b?`Renpho · ${fmtDateShort(b.date)}`:'no weigh-in', 'pur');
+}
+
+// Recovery block for every coach prompt. Empty when there is nothing recent.
+function recoveryContext(){
+  if(!recoveryUsable()) return '';
+  const t=adData.today, r=adData.readiness, b=adData.body;
+  const v=(x,u='')=>x==null?'—':x+u;
+  const trend=(label,key,f=v)=>`${label} ${(adData.week||[]).map(d=>f(d[key])).join(', ')}`;
+  return `\nRECOVERY DATA (AthleteData, ${recoveryIsToday()?'today':'YESTERDAY — today not synced yet'}):
+  HRV: ${v(t.hrv,'ms')} (60-day normal ${v(t.hrv_normal,'ms')}) | Resting HR: ${v(t.resting_hr,'bpm')} (normal ${v(t.resting_hr_normal,'bpm')})
+  Sleep: ${fmtMins(t.sleep_min)} (need ${fmtMins(t.sleep_need_min)}) | Catch-up sleep owed: ${fmtMins(t.sleep_debt_min)}${t.sleep_debt_min>=300?' or more':''}
+  Steps: ${t.steps==null?'—':fmtNum(t.steps)} | Active calories: ${v(t.active_kcal,' kcal')}`
+  + (r?`\n  AthleteData readiness: ${v(r.score)}/100 (${r.verdict||'—'}; its own advice on planned training: ${r.call||'—'}). General score that cannot see wrestling load — supporting evidence only.`:'')
+  + (b?`\n  Renpho (${b.date}): ${v(b.weight_kg,'kg')} | body fat ${v(b.body_fat_pct,'%')} | muscle ${v(b.muscle_pct,'%')} | water ${v(b.water_pct,'%')} | lean mass ${v(b.lean_mass_kg,'kg')}`:'')
+  + `\n  Last 7 days, oldest first: ${trend('HRV','hrv')} | ${trend('Resting HR','resting_hr')} | ${trend('Sleep','sleep_min',fmtMins)}`;
 }
 
 // ===== PROFILE EDITOR =====
@@ -7441,7 +7427,7 @@ const ACCT={user:null,accessToken:null,refreshToken:null,expiresAt:0,backendUrl:
 
 function loadAccountSession(){ try{ const s=JSON.parse(localStorage.getItem('fos_account')||'null'); if(s){ ACCT.user=s.user;ACCT.accessToken=s.accessToken;ACCT.refreshToken=s.refreshToken;ACCT.expiresAt=s.expiresAt;ACCT.backendUrl=s.backendUrl||DEFAULT_BACKEND_URL||''; } else { ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }catch(e){ ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }
 function saveAccountSession(){ try{ localStorage.setItem('fos_account',JSON.stringify({user:ACCT.user,accessToken:ACCT.accessToken,refreshToken:ACCT.refreshToken,expiresAt:ACCT.expiresAt,backendUrl:ACCT.backendUrl})); }catch(e){} }
-function clearAccountSession(){ ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} }
+function clearAccountSession(){ clearRecovery(); ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} }
 function isSignedIn(){ return !!(ACCT.user&&ACCT.accessToken); }
 
 async function getValidToken(){
@@ -7766,7 +7752,8 @@ async function loadFromCloud(){
 
     ACCT.lastSynced=new Date().toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'});
     saveAccountSession(); updateSyncBadge();
-  }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); }
+    syncAthleteData({cloudOk:true});
+  }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); syncAthleteData(); }
 }
 
 async function manualSync(){
@@ -7839,8 +7826,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     }
   }, 3000);
   try{ initTheme(); }catch(e){}
-  try{ loadAccountSession(); updateAccountBtn(); }catch(e){}
-  try{ syncBottomBar('dashboard'); }catch(e){}
+  try{ loadAccountSession(); updateAccountBtn(); if(isSignedIn()) loadCachedRecovery(); }catch(e){}
   try{ updateKeyStatus(); }catch(e){}
   try{ loadCalEvents(); }catch(e){}
   waterML = loadWaterToday();
@@ -7925,22 +7911,6 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     try{ handleAccountOAuthCallback(); }catch(e){}
   }
 });
-
-// Opens account modal from onboarding — lets returning users sign in and skip setup
-function closeOB_openSignin(){
-  // Show the app shell so the modal has something to sit over
-  document.getElementById('onboarding').style.display='none';
-  document.getElementById('main-app').style.display='flex';
-  openAccountModal();
-  // If they close without signing in, show onboarding again
-  document.getElementById('account-modal').addEventListener('click', function onClose(e){
-    if(e.target===document.getElementById('account-modal')&&!isSignedIn()){
-      document.getElementById('main-app').style.display='none';
-      showOnboarding();
-      document.getElementById('account-modal').removeEventListener('click',onClose);
-    }
-  },{once:false});
-}
 
 // ===== ONBOARDING ACCOUNT SCREEN =====
 let obEmailMode = 'signin';
@@ -8716,6 +8686,8 @@ function renderDashboard(){
     }
   }
 
+  renderRecovery();
+
   // ── Smart alert banner ──
   renderDashAIBanner();
 }
@@ -8840,7 +8812,7 @@ function renderDashAIBanner(){
             if(tabId==='mobility')     { try{renderMobilityLog();}catch(e){} }
             if(tabId==='analysis')     { try{renderMatchRecord();renderMatchHistory();}catch(e){} }
             if(tabId==='coach')        { try{renderSavedBriefs();}catch(e){} }
-            if(tabId==='trackers')     { try{syncGoogleFit();}catch(e){} }
+            if(tabId==='trackers')     { try{syncGoogleFit();syncAthleteData({force:true});}catch(e){} }
           }
         }catch(e){ console.error('PTR refresh error:', e); }
 
