@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FightOS — AI Fighter Coach</title>
+<title>Pankra — AI Fighter Coach</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230A0A0A'/%3E%3Cg transform='translate(256 256) rotate(45) scale(0.96) translate(-256 -256)' fill='none' stroke-width='46' stroke-miterlimit='6'%3E%3Cpath stroke='%23E8FF00' d='M128 372L128 128L320 128L320 296'/%3E%3Cpath stroke='%23FFFFFF' d='M384 140L384 384L192 384L192 216'/%3E%3C/g%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -280,6 +281,7 @@ html,body{
 }
 .sidebar-logo-text{font-family:"Bebas Neue",sans-serif;font-size:22px;letter-spacing:3px;}
 .sidebar-logo-text span{color:var(--acc);}
+.sidebar-logo-mark{width:26px;height:26px;vertical-align:-5px;margin-right:8px;}
 .sidebar-close{
   width:28px;height:28px;border-radius:8px;border:1px solid var(--bdr2);
   background:transparent;color:var(--mut2);cursor:pointer;font-size:16px;
@@ -376,7 +378,7 @@ html,body{
     <div id="ob-account-screen" style="display:flex;flex-direction:column;min-height:100%;padding-bottom:20px">
       <div style="text-align:center;padding:32px 0 24px">
         <div style="font-size:40px;margin-bottom:10px">🥊</div>
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:4px;color:var(--acc)">FIGHTOS</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:4px;color:var(--acc)">PANKRA</div>
         <div style="font-size:13px;color:var(--mut2);margin-top:4px;letter-spacing:1px">AI FIGHT COACH</div>
       </div>
 
@@ -643,7 +645,7 @@ html,body{
     <div class="ob-step" id="ob-step-6">
       <div class="ob-icon">🎯</div>
       <div class="ob-title">Your <span>goals</span></div>
-      <div class="ob-sub">Select everything you want FightOS to help you with. Your AI coach will prioritise these.</div>
+      <div class="ob-sub">Select everything you want Pankra to help you with. Your AI coach will prioritise these.</div>
       <div class="ob-fields">
         <div>
           <label class="ob-label">Primary goal</label>
@@ -751,7 +753,7 @@ html,body{
         <div id="ob-ai-intro" style="display:none;text-align:left"></div>
       </div>
       <div id="ob-enter-btn-wrap" style="display:none;margin-top:16px">
-        <button class="ob-next" onclick="enterApp()" style="width:100%">ENTER FIGHTOS →</button>
+        <button class="ob-next" onclick="enterApp()" style="width:100%">ENTER PANKRA →</button>
       </div>
     </div>
 
@@ -818,7 +820,7 @@ html,body{
     <!-- ── SIGNED OUT PANEL ── -->
     <div id="acct-auth-panel">
       <div style="text-align:center;margin-bottom:20px">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;margin-bottom:4px">FightOS Account</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;margin-bottom:4px">Pankra Account</div>
         <p style="font-size:13px;color:var(--mut2);line-height:1.5">Sign in to sync your training data across all your devices</p>
       </div>
 
@@ -884,7 +886,7 @@ html,body{
         <div id="acct-provider-icon" style="width:44px;height:44px;border-radius:12px;background:var(--surf2);border:1px solid var(--bdr2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">👤</div>
         <div style="flex:1;min-width:0">
           <div style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="acct-email-display"></div>
-          <div style="font-size:11px;color:var(--mut2)" id="acct-provider-display">FightOS account</div>
+          <div style="font-size:11px;color:var(--mut2)" id="acct-provider-display">Pankra account</div>
         </div>
         <span style="font-size:10px;padding:3px 8px;border-radius:20px;background:rgba(0,230,118,.1);color:var(--grn);border:1px solid rgba(0,230,118,.2);flex-shrink:0">● Active</span>
       </div>
@@ -925,7 +927,7 @@ html,body{
     <div id="acct-social-pending" style="display:none;text-align:center;padding:20px 0">
       <div style="font-size:32px;margin-bottom:12px" id="acct-social-icon">🔄</div>
       <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:8px" id="acct-social-msg">Redirecting…</div>
-      <div style="font-size:13px;color:var(--mut2);line-height:1.6">You'll be redirected to sign in, then brought back to FightOS automatically.</div>
+      <div style="font-size:13px;color:var(--mut2);line-height:1.6">You'll be redirected to sign in, then brought back to Pankra automatically.</div>
       <button onclick="showAuthPanel()" style="margin-top:16px;padding:8px 16px;border-radius:8px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer">← Back</button>
     </div>
 
@@ -939,8 +941,8 @@ html,body{
 
 <!-- SIDEBAR — visible on desktop always, slides in on mobile -->
 <aside class="app-sidebar" id="app-sidebar">
-  <div class="sidebar-logo" onclick="window.location.reload()" style="cursor:pointer" title="Reload FightOS">
-    <div class="sidebar-logo-text">FIGHT<span>OS</span></div>
+  <div class="sidebar-logo" onclick="window.location.reload()" style="cursor:pointer" title="Reload Pankra">
+    <div class="sidebar-logo-text"><svg class="sidebar-logo-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g transform="translate(256 256) rotate(45) scale(0.96) translate(-256 -256)" fill="none" stroke-width="46" stroke-miterlimit="6"><path stroke="var(--acc)" d="M128 372L128 128L320 128L320 296"/><path stroke="currentColor" d="M384 140L384 384L192 384L192 216"/></g></svg>PANK<span>RA</span></div>
     <button class="sidebar-close" onclick="event.stopPropagation();closeSidebar()" aria-label="Close menu">✕</button>
   </div>
 
@@ -982,7 +984,7 @@ html,body{
       <span></span><span></span><span></span>
     </button>
     <span class="topbar-title" id="topbar-title" onclick="window.location.reload()"
-      style="cursor:pointer" title="Tap to refresh FightOS">Dashboard</span>
+      style="cursor:pointer" title="Tap to refresh Pankra">Dashboard</span>
   </div>
   <div class="topbar-right">
     <button id="account-btn" class="topbar-btn" onclick="openAccountModal()">👤 <span id="account-label">Account</span></button>
@@ -2552,7 +2554,7 @@ const TAB_NAMES = {
 
 // ===== IN-APP NAVIGATION HISTORY =====
 // Intercepts back swipe / hardware back button so it navigates
-// between FightOS tabs instead of leaving the page.
+// between Pankra tabs instead of leaving the page.
 let _handlingPopState = false;
 
 function showTab(id){
@@ -2825,7 +2827,7 @@ function buildAthleteContext(){
   if(activeTech.length) techCtx = `\nTechniques currently drilling: ${activeTech.map(t=>t.name).join(', ')}`;
 
   // ── Build the full context string ──
-  return `═══ FIGHTOS ATHLETE PROFILE ═══
+  return `═══ PANKRA ATHLETE PROFILE ═══
 Fighter: ${profile.firstName||'—'}${profile.lastName?' '+profile.lastName:''} | Sport: ${profile.sport||'MMA'} | Level: ${profile.exp||'—'} | Age: ${profile.age||'—'} | ${profile.sex||'—'}
 Weight: ${latestWt?latestWt.val:profile.weight||'—'}${profile.weightUnit||'kg'} → Goal: ${targetDisp}${toCut>0?' ('+toCut+'kg to cut)':(toCut==='0.0'?' ✅ on weight':'')}${wTrend!==null?' | 7-day trend: '+(wTrend>0?'+':'')+wTrend+'kg':''}
 Goals: ${profile.goal||'—'} | Injuries/limitations: ${injNotes}
@@ -4076,14 +4078,14 @@ function refreshBodyDateInputs(){
 // ===== SHARED AI SYSTEM IDENTITY =====
 // Prepended to every AI prompt so all analyses share the same persona,
 // rules and data interpretation — ensuring consistency across all AI features.
-const FIGHTOS_SYSTEM_IDENTITY = `You are FightOS AI Coach — an elite, data-driven combat sports performance system combining fight coaching, S&C, sports nutrition and sports science into one consistent voice.
+const FIGHTOS_SYSTEM_IDENTITY = `You are Pankra AI Coach — an elite, data-driven combat sports performance system combining fight coaching, S&C, sports nutrition and sports science into one consistent voice.
 
 CORE RULES (apply to every response):
 1. Always use the athlete's first name when addressing them directly
 2. Every recommendation must reference actual numbers from the athlete data — never give generic advice
 3. Be direct and specific — confident coach voice, not a chatbot
 4. Maintain numerical consistency — if you calculate 2,200 kcal, that number stays the same everywhere
-5. Prioritise data: AthleteData > Google Health > manual FightOS logs > profile targets. Exception: logged sessions and RPE are the authority on training load, because wearables under-read wrestling and grappling. Never prescribe rest on a readiness score alone — it needs support from HRV, resting HR, sleep, soreness or RPE
+5. Prioritise data: AthleteData > Google Health > manual Pankra logs > profile targets. Exception: logged sessions and RPE are the authority on training load, because wearables under-read wrestling and grappling. Never prescribe rest on a readiness score alone — it needs support from HRV, resting HR, sleep, soreness or RPE
 6. Flag data conflicts only when they would change your advice. Small gaps between a typed-in figure and a measured one are normal (for sleep, anything under 45 minutes): use the measured one without comment
 7. Always factor in the full picture: training load + recovery + nutrition + hydration + comp timeline + cycle phase
 8. When missed training days or injuries are logged, reflect that in load and recovery recommendations
@@ -7299,7 +7301,7 @@ async function hubFetch(action, { method='GET', body, query='' }={}){
     method, headers:{ 'Authorization':`Bearer ${token}`, ...(body&&{'Content-Type':'application/json'}) }, ...(body&&{body:JSON.stringify(body)}),
   });
   const d = await res.json().catch(()=>({}));
-  if(!res.ok) throw new Error(/^Unknown action/.test(d.error||'') ? 'The FightOS server needs its health hub update first' : res.status===401 ? 'Your FightOS sign-in has expired. Sign in again to see your connections' : d.error || `The server replied with an error (${res.status})`);
+  if(!res.ok) throw new Error(/^Unknown action/.test(d.error||'') ? 'The Pankra server needs its health hub update first' : res.status===401 ? 'Your Pankra sign-in has expired. Sign in again to see your connections' : d.error || `The server replied with an error (${res.status})`);
   return d;
 }
 const hubDaysAgo = n => { const d=new Date(); d.setDate(d.getDate()-n); return localDateStr(d); };
@@ -7315,7 +7317,7 @@ async function loadHub({sync=false}={}){
     // The timeline syncs first, so ask for connection status after it
     days = (await hubFetch('timeline', { query:`&from=${hubDaysAgo(29)}&to=${todayStr()}${sync?'&sync=now':''}` })).days;
     google = (await hubFetch('connections')).sources[0];
-  }catch(e){ error = e instanceof TypeError ? 'Could not reach the FightOS server. Check your connection' : e.message; }
+  }catch(e){ error = e instanceof TypeError ? 'Could not reach the Pankra server. Check your connection' : e.message; }
   if(request !== hubRequest) return;
   hub={ ...hub, google, days, error, loading:false };
   // Coaches read gfitLiveData. Where the older Google card isn't in use, fill it from here
@@ -7334,7 +7336,7 @@ async function connectHub(){
   }catch(e){ hub.error=e.message; renderHub(); }
 }
 async function disconnectHub(){
-  if(!confirm('Disconnect Google Health? Readings already in FightOS stay.')) return;
+  if(!confirm('Disconnect Google Health? Readings already in Pankra stay.')) return;
   try{ await hubFetch('disconnect', { method:'POST' }); hubRequest++; hub.loading=false; if(!ghealthConnected()) window.gfitLiveData=null; await loadHub(); }
   catch(e){ hub.error=e.message; renderHub(); }
 }
@@ -7347,7 +7349,7 @@ async function handleHubReturn(){
   window.history.replaceState(history.state,'',window.location.pathname);
   hubRequest++; hub.loading=true; // so opening the page doesn't load before the sign-in is saved
   showTab('trackers');
-  const stop = error || (!isSignedIn() && 'Sign in to FightOS, then connect Google Health again');
+  const stop = error || (!isSignedIn() && 'Sign in to Pankra, then connect Google Health again');
   if(stop){ hub.loading=false; if(isSignedIn()) await loadHub(); hub.error=stop; renderHub(); return; }
   try{ await hubFetch('finish', { method:'POST', body:{ grant } }); hub.loading=false; await loadHub(); }
   catch(e){ hub.loading=false; hub.error=e.message; renderHub(); }
@@ -7383,12 +7385,12 @@ function renderHub(){
   const btn=(label,fn,main)=>`<button class="btn ${main?'btn-acc':'btn-ghost'}" style="font-size:12px;padding:8px 14px" onclick="${fn}">${label}</button>`;
   const rows=[];
   if(!signedIn){
-    rows.push(hubRow({icon:'💚',name:'Google Health',pill:'Sign in first',tone:'pill-ora',lines:['Sign in to FightOS to connect your watch and scale.'],actions:btn('Sign in','openAccountModal()',true)}));
+    rows.push(hubRow({icon:'💚',name:'Google Health',pill:'Sign in first',tone:'pill-ora',lines:['Sign in to Pankra to connect your watch and scale.'],actions:btn('Sign in','openAccountModal()',true)}));
   } else if(!g){
     rows.push(hubRow({icon:'💚',name:'Google Health',pill:hub.loading?'Checking…':'Unknown',tone:'pill-blu',lines:['Watch, scale and any food app linked to Google Health.']}));
   } else if(!connected){
     rows.push(hubRow({icon:'💚',name:'Google Health',pill:'Not connected',tone:'pill-ora',
-      lines:['Brings in sleep, HRV, resting HR, steps, weight, body fat and food. FightOS can read these but never change them.', g.last_date&&`Saved readings up to ${fmtDateShort(g.last_date)}`],actions:btn('Connect Google Health','connectHub()',true)}));
+      lines:['Brings in sleep, HRV, resting HR, steps, weight, body fat and food. Pankra can read these but never change them.', g.last_date&&`Saved readings up to ${fmtDateShort(g.last_date)}`],actions:btn('Connect Google Health','connectHub()',true)}));
   } else {
     const failed=Object.entries(g.last_error||{});
     const gaps=Object.entries(g.gaps||{}).filter(([,d])=>d.length).map(([m,d])=>`${m==='steps'?'steps':(HUB_METRICS[m]?.name||m)} ${d.length}`);
@@ -7404,7 +7406,7 @@ function renderHub(){
       lines:[food?`Newest food day ${fmtDateShort(food.date)}, through Google Health`:'Turn on nutrition in MacroFactor and in Health Connect, then let Google Health read it.']}));
   }
   const last=sortByDateDesc(getTrainingLog().filter(t=>!t.isMissedDay))[0];
-  rows.push(hubRow({icon:'🥋',name:'FightOS logs',pill:signedIn?'Connected ✓':'This device only',tone:signedIn?'pill-grn':'pill-ora',lines:[last?`Newest session ${fmtDateShort(last.date)}`:'No sessions logged yet']}));
+  rows.push(hubRow({icon:'🥋',name:'Pankra logs',pill:signedIn?'Connected ✓':'This device only',tone:signedIn?'pill-grn':'pill-ora',lines:[last?`Newest session ${fmtDateShort(last.date)}`:'No sessions logged yet']}));
   rows.push(hubRow({icon:'🥚',name:'Pip',pill:'Coming next',tone:'pill-blu',lines:['Training minutes, water and habits from your activity pet.']}));
   rows.push(hubRow({icon:'🌸',name:'Clue',pill:'Coming later',tone:'pill-blu',lines:['Period dates and flow, imported from your Clue file.']}));
   box.innerHTML=rows.join('');
@@ -7586,7 +7588,7 @@ function renderRecovery(){
     badge.textContent = adError ? 'Sync problem' : 'Connected ✓';
     badge.className   = 'pill ' + (adError ? 'pill-ora' : 'pill-grn');
     document.getElementById('ad-status').textContent = adError
-      ? `${adError}. FightOS is using Google Health and your logs until this clears, and new sessions won't import.`
+      ? `${adError}. Pankra is using Google Health and your logs until this clears, and new sessions won't import.`
       : adData ? `Readings from ${adData.as_of?fmtDateShort(adData.as_of):'—'} · updated ${new Date(adFetchedAt).toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'})}` : '';
   }
   const box = document.getElementById('dash-recovery');
@@ -8368,7 +8370,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
       const obHidden = !ob.style.display || ob.style.display === 'none';
       const appHidden = !app.style.display || app.style.display === 'none';
       if(obHidden && appHidden){
-        console.warn('FightOS failsafe: showing onboarding after timeout');
+        console.warn('Pankra failsafe: showing onboarding after timeout');
         ob.style.display = 'flex';
       }
     }
@@ -8954,7 +8956,7 @@ function buildSummaryAndGenerate(){
 
 async function generateAIIntro(){
   const name=obData.firstName||'Fighter';
-  const prompt=`You are FightOS, an elite AI fight coach. A new fighter has just completed their onboarding. Write them a short, personalised, motivating welcome message (3-4 sentences max) that:
+  const prompt=`You are Pankra, an elite AI fight coach. A new fighter has just completed their onboarding. Write them a short, personalised, motivating welcome message (3-4 sentences max) that:
 1. Addresses them by first name
 2. Acknowledges their sport (${obData.sport||'combat sports'}), experience level (${obData.exp||'unknown'}), and primary goal (${obData.goal||'improving'})
 3. Mentions one specific thing you'll focus on based on their weaknesses: ${JSON.stringify(obData.weak||[])}
@@ -8966,12 +8968,12 @@ Sound like a real, direct coach — not a chatbot. Be concise and high-energy. N
     document.getElementById('ob-dots').style.display='none';
     const box=document.getElementById('ob-ai-intro');
     box.style.display='block';
-    box.innerHTML=`<div style="font-size:15px;line-height:1.7;color:var(--txt)">${text||`Welcome to FightOS, ${name}. Let's get to work.`}</div><div style="margin-top:12px;font-size:11px;color:var(--mut2);text-transform:uppercase;letter-spacing:1px">— Your AI Coach</div>`;
+    box.innerHTML=`<div style="font-size:15px;line-height:1.7;color:var(--txt)">${text||`Welcome to Pankra, ${name}. Let's get to work.`}</div><div style="margin-top:12px;font-size:11px;color:var(--mut2);text-transform:uppercase;letter-spacing:1px">— Your AI Coach</div>`;
     document.getElementById('ob-enter-btn-wrap').style.display='block';
   }catch(e){
     document.getElementById('ob-dots').style.display='none';
     document.getElementById('ob-ai-intro').style.display='block';
-    document.getElementById('ob-ai-intro').innerHTML=`<div style="font-size:15px;line-height:1.7">Welcome to FightOS, ${name}. Your profile is set. Let's get to work.</div>`;
+    document.getElementById('ob-ai-intro').innerHTML=`<div style="font-size:15px;line-height:1.7">Welcome to Pankra, ${name}. Your profile is set. Let's get to work.</div>`;
     document.getElementById('ob-enter-btn-wrap').style.display='block';
   }
 }
