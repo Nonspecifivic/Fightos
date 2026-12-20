@@ -2809,6 +2809,7 @@ function buildAthleteContext(){
   Steps today: ${gf.steps?fmtNum(gf.steps):'—'} | Active calories: ${gf.calories?.active?fmtNum(gf.calories.active)+' kcal':'—'}
   Wearable sleep: ${gf.sleep?.hours?gf.sleep.hours+'h':'—'}`;
   }
+  if(gf?.skin_temp_delta!=null) trackerCtx += `\n  Last night's skin temperature: ${gf.skin_temp_delta>0?'+':''}${gf.skin_temp_delta} °C against her usual (Google Health). A rise of about 0.3 °C or more for several nights is typical after ovulation; read it with the cycle notes, never as illness on its own.`;
   if(!trackerCtx) trackerCtx = '\nWEARABLE DATA: not connected — relying on manual logs only';
   // Flag if wearable sleep differs significantly from manually logged sleep
   if(todayBody?.sleepHours && wearSleep && Math.abs(todayBody.sleepHours - wearSleep) > 0.75){
@@ -7289,8 +7290,10 @@ const HUB_METRICS = {
   weight_kg:   { name:'Weight',     unit:'kg',   dp:1 },
   body_fat_pct:{ name:'Body fat',   unit:'%',    dp:1 },
   kcal:        { name:'Food',       unit:'kcal', dp:0 },
+  // Already relative: Google compares each night with your usual (30-day median)
+  skin_temp_delta:{ name:'Skin temp', unit:'°C', fmt:v=>`${v>0?'+':v<0?'−':'±'}${Math.abs(v).toLocaleString(userLocale,{minimumFractionDigits:1,maximumFractionDigits:2})} °C`, relative:true },
 };
-const HUB_READINGS = { 'daily-heart-rate-variability':'HRV', 'daily-resting-heart-rate':'resting HR', sleep:'sleep', steps:'steps', weight:'weight', 'body-fat':'body fat', 'nutrition-log':'food' };
+const HUB_READINGS = { 'daily-heart-rate-variability':'HRV', 'daily-resting-heart-rate':'resting HR', sleep:'sleep', steps:'steps', weight:'weight', 'body-fat':'body fat', 'nutrition-log':'food', 'daily-sleep-temperature-derivations':'skin temperature' };
 const HUB_NORMAL_MIN = 14;
 let hub = { google:null, days:[], loading:false, metric:'hrv', error:'' };
 let hubRequest = 0; // a newer request, or signing out, makes older replies void
@@ -7324,7 +7327,7 @@ async function loadHub({sync=false}={}){
   const day=[...days].reverse().find(d=>d.date>=hubDaysAgo(1) && ['resting_hr','sleep_min','steps'].some(k=>d.metrics[k]));
   if(!ghealthConnected() && day){
     const v=k=>day.metrics[k]?.value ?? null;
-    window.gfitLiveData={ heart_rate:{ resting:v('resting_hr') }, steps:day.date===todayStr()?v('steps'):null, calories:{}, sleep:{ hours:v('sleep_min')&&Math.round(v('sleep_min')/6)/10 }, weight:{ kg:v('weight_kg') } };
+    window.gfitLiveData={ heart_rate:{ resting:v('resting_hr') }, steps:day.date===todayStr()?v('steps'):null, calories:{}, sleep:{ hours:v('sleep_min')&&Math.round(v('sleep_min')/6)/10 }, weight:{ kg:v('weight_kg') }, skin_temp_delta:v('skin_temp_delta') };
   }
   renderHub();
 }
@@ -7426,9 +7429,9 @@ function renderHubChart(){
   document.getElementById('hub-chart-title').textContent=`${c.name}, last 30 days`;
 
   const pts=hub.days.map((d,i)=>({i,date:d.date,...(d.metrics[m]||{value:null})}));
-  const have=pts.filter(p=>p.value!=null), latest=have[have.length-1], normal=latest.normal;
+  const have=pts.filter(p=>p.value!=null), latest=have[have.length-1], normal=c.relative?0:latest.normal;
   document.getElementById('hub-now').textContent=hubFmt(m,latest.value);
-  document.getElementById('hub-now-sub').textContent=`${latest.date===todayStr()?'today':fmtDateShort(latest.date)}${m==='kcal'?'':normal!=null?` · your normal is ${hubFmt(m,normal)}`:` · still learning your normal (${latest.normal_days||0} of ${HUB_NORMAL_MIN} days)`}`;
+  document.getElementById('hub-now-sub').textContent=`${latest.date===todayStr()?'today':fmtDateShort(latest.date)}${m==='kcal'?'':c.relative?' · change from your usual night':normal!=null?` · your normal is ${hubFmt(m,normal)}`:` · still learning your normal (${latest.normal_days||0} of ${HUB_NORMAL_MIN} days)`}`;
 
   const host=document.getElementById('hub-chart');
   const W=Math.max(280,host.clientWidth||320), H=170, L=m==='sleep_min'?52:40, R=10, T=12, B=22;
@@ -7448,7 +7451,7 @@ function renderHubChart(){
     ${runs.map(r=>r.length>1?`<polyline points="${r.map(p=>`${X(p.i)},${Y(p.value)}`).join(' ')}" fill="none" stroke="var(--blu)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`:`<circle cx="${X(r[0].i)}" cy="${Y(r[0].value)}" r="3" fill="var(--blu)"/>`).join('')}
     <circle cx="${X(latest.i)}" cy="${Y(latest.value)}" r="4.5" fill="var(--blu)" stroke="var(--surf)" stroke-width="2"/>
     <g id="hub-cross" style="display:none;pointer-events:none"><line y1="${T}" y2="${H-B}" stroke="var(--mut2)"/><circle r="4.5" fill="var(--blu)" stroke="var(--surf)" stroke-width="2"/></g>
-  </svg>${normal!=null?'<div style="font-size:11px;color:var(--mut2);margin-top:2px">Dashed line: your average over the 60 days before</div>':''}
+  </svg>${normal!=null?`<div style="font-size:11px;color:var(--mut2);margin-top:2px">${c.relative?'Dashed line: your usual nightly temperature, as Google works it out':'Dashed line: your average over the 60 days before'}</div>`:''}
   <div id="hub-tip" style="display:none;position:absolute;top:0;pointer-events:none;background:var(--surf3);color:var(--txt);border:1px solid var(--bdr2);border-radius:8px;padding:5px 9px;font-size:12px;white-space:nowrap"></div>`;
 
   const svg=host.querySelector('svg'), cross=host.querySelector('#hub-cross'), tip=host.querySelector('#hub-tip');
