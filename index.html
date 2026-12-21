@@ -838,6 +838,23 @@ html,body{
 <!-- ==================== END API KEY MODAL ==================== -->
 
 <!-- ==================== ACCOUNT MODAL ==================== -->
+<div id="connector-consent" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2100;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--surf);border:1px solid var(--bdr2);border-radius:16px;max-width:380px;width:100%;padding:24px">
+    <div style="font-size:12px;letter-spacing:.12em;color:var(--mut2)">PANKRA CONNECTOR</div>
+    <h2 id="cc-title" style="margin:8px 0 12px;font-size:20px">Allow access?</h2>
+    <p id="cc-body" style="font-size:14px;line-height:1.5;color:var(--txt);margin:0 0 10px"></p>
+    <ul id="cc-list" style="font-size:13px;line-height:1.6;color:var(--mut2);margin:0 0 14px;padding-left:18px">
+      <li>Your daily Google Health readings (sleep, HRV, resting heart rate, steps, weight, skin temperature, food totals)</li>
+      <li>Your workouts and Pankra training log, including effort ratings and notes</li>
+    </ul>
+    <p style="font-size:12px;color:var(--mut2);margin:0 0 16px">Read-only: it can't change anything, use your coach or see your account. You can remove it any time in Claude's connector settings.</p>
+    <div id="cc-err" style="display:none;color:var(--acc2);font-size:13px;margin-bottom:12px"></div>
+    <div style="display:flex;gap:10px">
+      <button id="cc-deny" onclick="connectorDecide('deny')" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--bdr2);background:transparent;color:var(--txt);font-weight:600">Deny</button>
+      <button id="cc-approve" onclick="connectorDecide('approve')" style="flex:1;padding:12px;border-radius:10px;border:none;background:var(--acc);color:#000;font-weight:700">Allow</button>
+    </div>
+  </div>
+</div>
 <div id="account-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:2000;align-items:center;justify-content:center;padding:20px;overflow-y:auto">
   <div style="background:var(--surf);border:1px solid var(--bdr2);border-radius:16px;padding:24px;width:100%;max-width:420px;margin:auto">
 
@@ -2537,6 +2554,11 @@ html,body{
 </div><!-- /app -->
 
 <script>
+// Claude's connector sign-in lands here with ?authorization_id=… (via consent.html).
+// Keep it for this tab only and take it out of the address bar.
+(function(){ try{ const q=new URLSearchParams(location.search); const id=q.get('authorization_id');
+  if(id && /^[A-Za-z0-9_-]{1,100}$/.test(id)){ sessionStorage.setItem('pankra_authz',id); q.delete('authorization_id');
+    history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); } }catch(e){} })();
 // ===== LOCALE (must be first — used throughout) =====
 const userLocale = navigator.language || 'en-GB';
 
@@ -7474,6 +7496,54 @@ async function coachQuickBrief(){
   if(content.textContent && document.getElementById('coach-output').style.display!=='none') content.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
+// ── Connector consent: Claude asking to read this athlete's data ──
+let connectorPending=null;
+async function connectorCall(body){
+  const token=await getValidToken();
+  const res=await fetch(`${ACCT.backendUrl||gfitBackendUrl()}/api/account/auth`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify(body)});
+  const d=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(d.error||`Server error ${res.status}`);
+  return d;
+}
+function safeRedirect(url){
+  try{ const u=new URL(url); if(u.protocol==='https:'||(u.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(u.hostname))){ location.assign(u.href); return true; } }catch(e){}
+  return false;
+}
+async function handleConnectorConsent(){
+  let id; try{ id=sessionStorage.getItem('pankra_authz'); }catch(e){}
+  if(!id || connectorPending===id) return;
+  const box=document.getElementById('connector-consent'), err=document.getElementById('cc-err');
+  if(!isSignedIn()){ openAccountModal(); const e=document.getElementById('acct-error'); if(e){ e.textContent='Sign in to Pankra to connect Claude.'; e.style.color='var(--blu)'; e.style.display='block'; } return; }
+  connectorPending=id; err.style.display='none';
+  document.getElementById('cc-body').textContent='Checking the request…';
+  ['cc-approve','cc-deny'].forEach(b=>document.getElementById(b).disabled=true);
+  box.style.display='flex';
+  try{
+    const d=await connectorCall({action:'oauth_details',authorization_id:id});
+    if(d.redirect_url){ sessionStorage.removeItem('pankra_authz'); if(safeRedirect(d.redirect_url)) return; }
+    const name=(d.client&&(d.client.name||d.client.client_name))||'An app';
+    document.getElementById('cc-title').textContent=`Allow ${name} to read your Pankra data?`;
+    document.getElementById('cc-body').textContent=`Signed in as ${(d.user&&d.user.email)||ACCT.user?.email||'you'}. ${name} will be able to read:`;
+    ['cc-approve','cc-deny'].forEach(b=>document.getElementById(b).disabled=false);
+  }catch(e){
+    sessionStorage.removeItem('pankra_authz');
+    document.getElementById('cc-body').textContent='';
+    err.textContent=e.message+' Close this and start connecting again from Claude.'; err.style.display='block';
+    document.getElementById('cc-deny').disabled=false; document.getElementById('cc-deny').textContent='Close';
+    document.getElementById('cc-deny').onclick=()=>{ box.style.display='none'; connectorPending=null; };
+  }
+}
+async function connectorDecide(decision){
+  const id=connectorPending, err=document.getElementById('cc-err');
+  ['cc-approve','cc-deny'].forEach(b=>document.getElementById(b).disabled=true);
+  try{
+    const d=await connectorCall({action:'oauth_consent',authorization_id:id,decision});
+    sessionStorage.removeItem('pankra_authz');
+    if(d.redirect_url && safeRedirect(d.redirect_url)) return;
+    document.getElementById('connector-consent').style.display='none'; connectorPending=null;
+  }catch(e){ err.textContent=e.message; err.style.display='block'; ['cc-approve','cc-deny'].forEach(b=>document.getElementById(b).disabled=false); }
+}
+
 function handleCoachLink(){
   if(window.location.hash!=='#coach') return;
   window.history.replaceState(history.state,'',window.location.pathname);
@@ -8270,7 +8340,7 @@ function renderSavedBriefs(){
 const ACCT={user:null,accessToken:null,refreshToken:null,expiresAt:0,backendUrl:'',authTab:'signin',syncing:false,lastSynced:null};
 
 function loadAccountSession(){ try{ const s=JSON.parse(localStorage.getItem('fos_account')||'null'); if(s){ ACCT.user=s.user;ACCT.accessToken=s.accessToken;ACCT.refreshToken=s.refreshToken;ACCT.expiresAt=s.expiresAt;ACCT.backendUrl=s.backendUrl||DEFAULT_BACKEND_URL||''; } else { ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }catch(e){ ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }
-function saveAccountSession(){ try{ localStorage.setItem('fos_account',JSON.stringify({user:ACCT.user,accessToken:ACCT.accessToken,refreshToken:ACCT.refreshToken,expiresAt:ACCT.expiresAt,backendUrl:ACCT.backendUrl})); }catch(e){} }
+function saveAccountSession(){ try{ localStorage.setItem('fos_account',JSON.stringify({user:ACCT.user,accessToken:ACCT.accessToken,refreshToken:ACCT.refreshToken,expiresAt:ACCT.expiresAt,backendUrl:ACCT.backendUrl})); }catch(e){}  if(ACCT.user&&ACCT.accessToken){ try{ if(sessionStorage.getItem('pankra_authz')) setTimeout(handleConnectorConsent,0); }catch(e){} } }
 function clearAccountSession(){ clearRecovery(); ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} clearHub(); clearCoach(); }
 function isSignedIn(){ return !!(ACCT.user&&ACCT.accessToken); }
 
@@ -8445,6 +8515,7 @@ async function submitAuth(){
     if(data.confirm_email){ errEl.textContent='📧 '+(data.message||'Check your email to confirm your account, then sign in.'); errEl.style.color='var(--grn)'; errEl.style.display='block'; switchAuthTab('signin'); btn.disabled=false; btn.textContent='SIGN IN'; return; }
     ACCT.user=data.user; ACCT.accessToken=data.access_token; ACCT.refreshToken=data.refresh_token; ACCT.expiresAt=Date.now()+(data.expires_in||3600)*1000; ACCT.backendUrl=backendUrl;
     saveAccountSession(); updateAccountBtn(); showSignedInPanel();
+    try{ if(sessionStorage.getItem('pankra_authz')) closeAccountModal(); }catch(e){}
     if(ACCT.authTab==='signin') await loadFromCloud();
     else await syncToCloud();
   }catch(e){ errEl.textContent='Connection error — check your backend URL.'; errEl.style.display='block'; }
@@ -8752,7 +8823,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
       try{ renderWaterDisplay(); renderWaterLog(); }catch(e){}
       try{ renderNutritionStats(profile); }catch(e){}
       try{ renderBodyLog(); }catch(e){}
-      try{ handleAccountOAuthCallback(); checkLinkResult(); handleHubReturn(); handleCoachLink(); }catch(e){}
+      try{ handleAccountOAuthCallback(); checkLinkResult(); handleHubReturn(); handleCoachLink(); handleConnectorConsent(); }catch(e){}
       if(isSignedIn()) loadFromCloud().catch(()=>{});
     }, 0);
 
@@ -8769,7 +8840,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
           try{ renderDashboard(); renderCal(); renderTrainingLog(); renderFoodLog(); }catch(e){}
           try{ renderMatchRecord(); renderMatchHistory(); renderSavedBriefs(); }catch(e){}
           ensureAppShell();
-          handleHubReturn(); handleCoachLink();
+          handleHubReturn(); handleCoachLink(); handleConnectorConsent();
         }, 0);
       } else {
         document.getElementById('main-app').style.display='none';
@@ -8782,7 +8853,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 
   } else {
     // New user — show onboarding
-    showOnboarding();
+    showOnboarding(); handleConnectorConsent();
     try{ handleAccountOAuthCallback(); }catch(e){}
   }
 });
