@@ -7625,6 +7625,9 @@ async function hubFetch(action, { method='GET', body, query='' }={}){
 const hubDaysAgo = n => { const d=new Date(); d.setDate(d.getDate()-n); return localDateStr(d); };
 function clearHub(){ hubRequest++; if(!ghealthConnected()) window.gfitLiveData=null; hub={ google:null, days:[], loading:false, metric:'hrv', error:'' }; renderHub(); }
 
+// Sessions are only imported once the cloud log has loaded, so a half-loaded
+// device never adds copies of sessions the full log already has
+let cloudLogLoaded=false, hubSessions=null;
 async function loadHub({sync=false}={}){
   if(!isSignedIn()){ renderHub(); return; }
   if(hub.loading) return;
@@ -7633,11 +7636,14 @@ async function loadHub({sync=false}={}){
   let google=hub.google, days=hub.days, error='';
   try{
     // The timeline syncs first, so ask for connection status after it
-    days = (await hubFetch('timeline', { query:`&from=${hubDaysAgo(29)}&to=${todayStr()}${sync?'&sync=now':''}` })).days;
+    const t = await hubFetch('timeline', { query:`&from=${hubDaysAgo(29)}&to=${todayStr()}${sync?'&sync=now':''}` });
+    days = t.days; hubSessions = t.sessions || null;
     google = (await hubFetch('connections')).sources[0];
   }catch(e){ error = e instanceof TypeError ? 'Could not reach the Pankra server. Check your connection' : e.message; }
   if(request !== hubRequest) return;
   hub={ ...hub, google, days, error, loading:false };
+  // Workouts from Google Health, the same sessions AthleteData used to bring in
+  if(cloudLogLoaded && hubSessions) importSessions(hubSessions);
   // Coaches read gfitLiveData. Where the older Google card isn't in use, fill it from here
   const day=[...days].reverse().find(d=>d.date>=hubDaysAgo(1) && ['resting_hr','sleep_min','steps'].some(k=>d.metrics[k]));
   if(!ghealthConnected() && day){
@@ -8624,6 +8630,7 @@ async function loadFromCloud(){
 
     ACCT.lastSynced=new Date().toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'});
     saveAccountSession(); updateSyncBadge();
+    cloudLogLoaded=true;
     syncAthleteData({cloudOk:true});
     loadHub();
   }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); syncAthleteData(); }
