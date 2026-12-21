@@ -1939,13 +1939,23 @@ html,body{
     </div>
   </div>
 
+  <!-- ── Cycle history from Clue ── -->
+  <div class="card" style="margin-bottom:10px">
+    <div class="card-header"><h3>🗂️ Cycle history</h3><span class="pill pill-pnk" id="wh-hist-badge"></span></div>
+    <div class="card-body">
+      <div id="wh-hist" style="font-size:13px;line-height:1.6;color:var(--mut2);margin-bottom:10px">Import your Clue download to work out your cycle from your own history.</div>
+      <label class="btn btn-ghost btn-full" style="display:flex;justify-content:center;cursor:pointer">Import from Clue (measurements.json)<input type="file" id="clue-file" accept=".json,application/json" style="display:none" onchange="importClue(this)"></label>
+      <div id="wh-hist-msg" role="status" aria-live="polite" style="font-size:12px;color:var(--mut2);margin-top:8px">In Clue: Settings → Download my data. Unzip it and choose measurements.json. Only periods, spotting and symptoms are kept.</div>
+    </div>
+  </div>
+
   <!-- ── Cycle settings ── -->
   <div class="card" style="margin-bottom:10px">
     <div class="card-header"><h3>⚙️ Cycle settings</h3></div>
     <div class="card-body">
       <div class="f3 fg">
         <div><label class="lbl">Last period start</label><input type="date" id="last-period" onchange="updateCycle()"></div>
-        <div><label class="lbl">Cycle length (days)</label><input type="number" id="cycle-len" value="28" min="20" max="45" onchange="updateCycle()"></div>
+        <div><label class="lbl">Cycle length (days)</label><input type="number" id="cycle-len" value="28" min="20" max="60" onchange="updateCycle()"></div>
         <div><label class="lbl">Period length (days)</label><input type="number" id="period-len" value="5" min="1" max="10" onchange="updateCycle()"></div>
       </div>
       <button class="btn btn-acc btn-full" onclick="updateCycle()">Update cycle</button>
@@ -5289,7 +5299,51 @@ function updateCycle(){
   renderWomensTab();
 }
 
-function renderWomensTab(){
+// ── Cycle history (imported from Clue, worked out on the server) ──
+let cycleHist=null, cycleHistLoaded=false;
+const CLUE_LABELS={ 'pms':'PMS' };
+function renderCycleHist(){
+  const el=document.getElementById('wh-hist'), badge=document.getElementById('wh-hist-badge'); if(!el) return;
+  const s=cycleHist;
+  if(!s||!s.periods){ badge.textContent=''; return; }
+  const range = s.shortest_recent ? `${s.shortest_recent}–${s.longest_recent} days` : '';
+  el.textContent='';
+  const line=(t)=>{ const d=document.createElement('div'); d.textContent=t; el.appendChild(d); };
+  line(`Day ${s.day_in_cycle} since your period started on ${fmtDate(s.last_period_start)}.`);
+  if(s.typical_cycle_days) line(`Your last cycles: ${s.recent_cycle_days.join(', ')} days. Typical ${s.typical_cycle_days} days (range ${range}), periods about ${s.typical_period_days} days.`);
+  if(s.late_by_days) line(`${s.late_by_days} day${s.late_by_days>1?'s':''} past your typical cycle length — your cycles vary, so this can be normal for you.`);
+  else if(s.next_period_estimate) line(`Next period estimated around ${fmtDate(s.next_period_estimate)}.`);
+  badge.textContent=`${s.periods} periods`;
+}
+function applyCycleHist(s){
+  cycleHist=s; renderCycleHist();
+  if(!s||!s.periods) return;
+  const cur=getCycleData()||{};
+  // A period logged here after the last import stays: only a newer start from history replaces it
+  const lastDate=!cur.lastDate||s.last_period_start>=cur.lastDate?s.last_period_start:cur.lastDate;
+  const next={...cur, lastDate, ...(s.typical_cycle_days&&{cycleLen:Math.min(60,Math.max(20,s.typical_cycle_days))}), ...(s.typical_period_days&&{periodLen:Math.min(10,Math.max(1,s.typical_period_days))}), fromHistory:true};
+  if(cur.lastDate!==next.lastDate||cur.cycleLen!==next.cycleLen||cur.periodLen!==next.periodLen){ saveCycleData(next); }
+}
+async function loadCycleHist(){
+  if(cycleHistLoaded||!isSignedIn()) return; cycleHistLoaded=true;
+  try{ const d=await hubFetch('cycle'); applyCycleHist(d.summary); if(document.getElementById('tab-womens')?.classList.contains('active')) renderWomensTabCore(); }catch(e){ cycleHistLoaded=false; }
+}
+async function importClue(input){
+  const msg=document.getElementById('wh-hist-msg'), file=input.files&&input.files[0]; input.value='';
+  if(!file) return;
+  if(!isSignedIn()){ msg.textContent='Sign in to Pankra first, so your history is saved to your account.'; return; }
+  if(file.size>5e6){ msg.textContent='That file is too big to be Clue\'s measurements.json.'; return; }
+  msg.textContent='Reading '+file.name+'…';
+  try{
+    let items; try{ items=JSON.parse(await file.text()); }catch(e){ throw new Error('That file isn\'t valid JSON. Choose measurements.json from the unzipped Clue download.'); }
+    const d=await hubFetch('clue_import',{method:'POST',body:{measurements:items}});
+    msg.textContent=`Imported ${d.imported_days} days from ${fmtDate(d.from)} to ${fmtDate(d.to)}. Sleep, heart rate and weight were skipped because they come from Google Health.`;
+    cycleHistLoaded=true; applyCycleHist(d.summary); renderWomensTabCore();
+  }catch(e){ msg.textContent=e.message; }
+}
+
+function renderWomensTab(){ loadCycleHist(); renderWomensTabCore(); renderCycleHist(); }
+function renderWomensTabCore(){
   const data = getCycleData();
   const today = todayStr();
   document.getElementById('wh-log-date').textContent = fmtDate(today);
@@ -8341,7 +8395,7 @@ const ACCT={user:null,accessToken:null,refreshToken:null,expiresAt:0,backendUrl:
 
 function loadAccountSession(){ try{ const s=JSON.parse(localStorage.getItem('fos_account')||'null'); if(s){ ACCT.user=s.user;ACCT.accessToken=s.accessToken;ACCT.refreshToken=s.refreshToken;ACCT.expiresAt=s.expiresAt;ACCT.backendUrl=s.backendUrl||DEFAULT_BACKEND_URL||''; } else { ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }catch(e){ ACCT.backendUrl=DEFAULT_BACKEND_URL||''; } }
 function saveAccountSession(){ try{ localStorage.setItem('fos_account',JSON.stringify({user:ACCT.user,accessToken:ACCT.accessToken,refreshToken:ACCT.refreshToken,expiresAt:ACCT.expiresAt,backendUrl:ACCT.backendUrl})); }catch(e){}  if(ACCT.user&&ACCT.accessToken){ try{ if(sessionStorage.getItem('pankra_authz')) setTimeout(handleConnectorConsent,0); }catch(e){} } }
-function clearAccountSession(){ clearRecovery(); ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} clearHub(); clearCoach(); }
+function clearAccountSession(){ clearRecovery(); ACCT.user=null;ACCT.accessToken=null;ACCT.refreshToken=null;ACCT.expiresAt=0; try{ localStorage.removeItem('fos_account'); }catch(e){} clearHub(); clearCoach(); cycleHist=null; cycleHistLoaded=false; }
 function isSignedIn(){ return !!(ACCT.user&&ACCT.accessToken); }
 
 async function getValidToken(){
