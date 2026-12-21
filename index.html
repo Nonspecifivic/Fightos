@@ -437,7 +437,7 @@ html,body{
           <button id="ob-signup-tab" onclick="obSwitchEmailTab('signup')" style="flex:1;padding:7px;border-radius:5px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:var(--mut2)">Create account</button>
         </div>
         <div style="margin-bottom:10px"><label class="ob-label">Email</label><input type="email" id="ob-email" class="ob-input" placeholder="you@example.com"></div>
-        <div style="margin-bottom:12px"><label class="ob-label">Password</label><input type="password" id="ob-password" class="ob-input" placeholder="8+ characters" onkeydown="if(event.key==='Enter')obSubmitEmail()"></div>
+        <div style="margin-bottom:12px"><label class="ob-label">Password</label><input type="password" id="ob-password" class="ob-input" placeholder="10+ characters" onkeydown="if(event.key==='Enter')obSubmitEmail()"></div>
         <div id="ob-email-error" style="display:none;background:rgba(255,59,48,.08);border:1px solid rgba(255,59,48,.2);border-radius:7px;padding:8px 11px;font-size:12px;color:#FF6B5B;margin-bottom:10px"></div>
         <button onclick="obSubmitEmail()" id="ob-email-btn" style="width:100%;padding:12px;border-radius:8px;border:none;background:var(--acc);color:#000;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;cursor:pointer">SIGN IN</button>
       </div>
@@ -889,7 +889,7 @@ html,body{
       </div>
       <div style="margin-bottom:14px">
         <label style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--mut2);display:block;margin-bottom:5px">Password</label>
-        <input type="password" id="acct-password" placeholder="8+ characters" style="width:100%;background:var(--surf2);border:1.5px solid var(--bdr2);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:13px;outline:none" onkeydown="if(event.key==='Enter')submitAuth()">
+        <input type="password" id="acct-password" placeholder="10+ characters" style="width:100%;background:var(--surf2);border:1.5px solid var(--bdr2);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:'DM Sans',sans-serif;font-size:13px;outline:none" onkeydown="if(event.key==='Enter')submitAuth()">
       </div>
 
       <div id="acct-error" style="display:none;background:rgba(255,59,48,.08);border:1px solid rgba(255,59,48,.2);border-radius:7px;padding:9px 12px;font-size:12px;color:var(--acc2);margin-bottom:10px"></div>
@@ -2079,7 +2079,7 @@ html,body{
   </div>
 
   <!-- ── GOOGLE HEALTH CONNECT CARD ── -->
-  <div class="card" id="gfit-connect-card">
+  <div class="card" id="gfit-connect-card" style="display:none">
     <div class="card-header">
       <h3>💚 Google Health Connect</h3>
       <span id="gfit-status-badge" class="pill pill-ora">Not connected</span>
@@ -4346,7 +4346,7 @@ function renderTrainingLog(){
       const sevLabel={mild:'Mild',moderate:'Moderate',severe:'Severe',unknown:'Assessing'}[s.severity]||s.severity||'';
       return '<div class="row" style="align-items:flex-start;border-left:3px solid var(--acc2);padding-left:10px;background:rgba(255,59,48,.03)" id="tr-row-'+s.id+'">'
         +'<div style="flex:1;min-width:0">'
-        +'<div style="font-weight:600;font-size:13px;color:var(--acc2)">'+s.type+'</div>'
+        +'<div style="font-weight:600;font-size:13px;color:var(--acc2)">'+esc(s.type)+'</div>'
         +'<div style="font-size:11px;color:var(--mut2)">'+fmtDate(s.date)+(s.bodyParts?' · '+s.bodyParts:'')+'</div>'
         +(s.severity?'<div style="font-size:11px;margin-top:2px"><span style="color:'+sevColor+'">'+sevLabel+'</span>'+(s.returnDate?' · Return: '+fmtDate(s.returnDate):'')+'</div>':'')
         +(s.notes?'<div style="font-size:11px;color:var(--mut2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(s.notes)+'</div>':'')
@@ -4361,7 +4361,7 @@ function renderTrainingLog(){
     return '<div class="row" style="align-items:flex-start" id="tr-row-'+s.id+'">'
       +'<div style="flex:1;min-width:0">'
       +'<div style="font-weight:500;font-size:13px">'+esc(s.type)+' · '+s.dur+' min '+cfBadge+'</div>'
-      +'<div style="font-size:11px;color:var(--mut2)">'+fmtDate(s.date)+(s.startTime?' '+s.startTime:'')+(s.coach?' · '+esc(s.coach):'')+(s.mood?' · '+s.mood:'')+(s.avgHr?' · avg HR '+s.avgHr:'')+(s.source==='google_health'?' · Google Health':'')+'</div>'
+      +'<div style="font-size:11px;color:var(--mut2)">'+fmtDate(s.date)+(s.startTime?' '+s.startTime:'')+(s.coach?' · '+esc(s.coach):'')+(s.mood?' · '+esc(s.mood):'')+(s.avgHr?' · avg HR '+s.avgHr:'')+(s.source==='google_health'?' · Google Health':'')+'</div>'
       +(s.focus?'<div style="font-size:11px;color:var(--mut2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(s.focus)+'</div>':'')
       +'</div>'
       +'<div style="display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:8px">'
@@ -6940,16 +6940,15 @@ function gfitBackendUrl(){
 }
 
 // ===== GOOGLE HEALTH API TOKEN MANAGEMENT =====
+// The older Google connection kept sign-ins in this browser. The health hub
+// replaced it, so any sign-in left here is deleted.
+try{ ['ghealth_access_token','ghealth_refresh_token','ghealth_expires_at','gfit_latest'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
 function ghealthAccessToken() { return localStorage.getItem('ghealth_access_token')||''; }
 function ghealthRefreshToken(){ return localStorage.getItem('ghealth_refresh_token')||''; }
 function ghealthExpiresAt()   { return parseInt(localStorage.getItem('ghealth_expires_at')||'0'); }
 function ghealthConnected()   { return !!(ghealthAccessToken() && ghealthRefreshToken()); }
 
-function connectGoogleFit(){
-  const backendUrl = gfitBackendUrl();
-  if(!backendUrl){ alert('Backend URL not configured.'); return; }
-  window.location.href = `${backendUrl}/api/health?action=auth`;
-}
+function connectGoogleFit(){ showTab('trackers'); connectHub(); }
 
 // Handle the Google Health OAuth callback
 function handleGfitCallback(){
@@ -7699,7 +7698,7 @@ function renderHub(){
   syncBtn.disabled = hub.loading;
 
   // The older Google card only matters on a device still using it
-  document.getElementById('gfit-connect-card').style.display = signedIn && g && !ghealthConnected() ? 'none' : '';
+  document.getElementById('gfit-connect-card').style.display = 'none';
 
   const btn=(label,fn,main)=>`<button class="btn ${main?'btn-acc':'btn-ghost'}" style="font-size:12px;padding:8px 14px" onclick="${fn}">${label}</button>`;
   const rows=[];
@@ -8428,7 +8427,7 @@ async function submitAuth(){
   const password=document.getElementById('acct-password').value;
   const errEl=document.getElementById('acct-error');
   const btn=document.getElementById('acct-submit-btn');
-  errEl.style.display='none';
+  errEl.style.display='none'; errEl.style.color='';
   if(!email||!password){ errEl.textContent='Please enter your email and password.'; errEl.style.display='block'; return; }
   const backendUrl=ACCT.backendUrl||gfitBackendUrl();
   if(!backendUrl){ errEl.textContent='Enter your Vercel backend URL in the Trackers tab first.'; errEl.style.display='block'; return; }
@@ -8437,6 +8436,7 @@ async function submitAuth(){
     const res=await fetch(`${backendUrl}/api/account/auth`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:ACCT.authTab,email,password})});
     const data=await res.json();
     if(!res.ok||data.error){ errEl.textContent=data.error||'Authentication failed.'; errEl.style.display='block'; btn.disabled=false; btn.textContent=ACCT.authTab==='signin'?'SIGN IN':'CREATE ACCOUNT'; return; }
+    if(data.confirm_email){ errEl.textContent='📧 '+(data.message||'Check your email to confirm your account, then sign in.'); errEl.style.color='var(--grn)'; errEl.style.display='block'; switchAuthTab('signin'); btn.disabled=false; btn.textContent='SIGN IN'; return; }
     ACCT.user=data.user; ACCT.accessToken=data.access_token; ACCT.refreshToken=data.refresh_token; ACCT.expiresAt=Date.now()+(data.expires_in||3600)*1000; ACCT.backendUrl=backendUrl;
     saveAccountSession(); updateAccountBtn(); showSignedInPanel();
     if(ACCT.authTab==='signin') await loadFromCloud();
@@ -8820,7 +8820,7 @@ async function obSubmitEmail(){
   const password = document.getElementById('ob-password').value;
   const errEl = document.getElementById('ob-email-error');
   const btn = document.getElementById('ob-email-btn');
-  errEl.style.display='none';
+  errEl.style.display='none'; errEl.style.color='';
 
   if(!email||!password){ errEl.textContent='Please enter your email and password.'; errEl.style.display='block'; return; }
 
@@ -8840,6 +8840,7 @@ async function obSubmitEmail(){
     });
     const data = await res.json();
     if(!res.ok||data.error){ errEl.textContent=data.error||'Authentication failed.'; errEl.style.display='block'; btn.disabled=false; btn.textContent=obEmailMode==='signin'?'SIGN IN':'CREATE ACCOUNT'; return; }
+    if(data.confirm_email){ errEl.textContent='📧 '+(data.message||'Check your email to confirm your account, then sign in.'); errEl.style.color='var(--grn)'; errEl.style.display='block'; obSwitchEmailTab('signin'); btn.disabled=false; btn.textContent='SIGN IN'; return; }
 
     // Store session
     ACCT.user = data.user;
@@ -9288,12 +9289,12 @@ Sound like a real, direct coach — not a chatbot. Be concise and high-energy. N
     document.getElementById('ob-dots').style.display='none';
     const box=document.getElementById('ob-ai-intro');
     box.style.display='block';
-    box.innerHTML=`<div style="font-size:15px;line-height:1.7;color:var(--txt)">${text||`Welcome to Pankra, ${name}. Let's get to work.`}</div><div style="margin-top:12px;font-size:11px;color:var(--mut2);text-transform:uppercase;letter-spacing:1px">— Your AI Coach</div>`;
+    box.innerHTML=`<div style="font-size:15px;line-height:1.7;color:var(--txt)">${text?coachFormat(text):`Welcome to Pankra, ${esc(name)}. Let's get to work.`}</div><div style="margin-top:12px;font-size:11px;color:var(--mut2);text-transform:uppercase;letter-spacing:1px">— Your AI Coach</div>`;
     document.getElementById('ob-enter-btn-wrap').style.display='block';
   }catch(e){
     document.getElementById('ob-dots').style.display='none';
     document.getElementById('ob-ai-intro').style.display='block';
-    document.getElementById('ob-ai-intro').innerHTML=`<div style="font-size:15px;line-height:1.7">Welcome to Pankra, ${name}. Your profile is set. Let's get to work.</div>`;
+    document.getElementById('ob-ai-intro').innerHTML=`<div style="font-size:15px;line-height:1.7">Welcome to Pankra, ${esc(name)}. Your profile is set. Let's get to work.</div>`;
     document.getElementById('ob-enter-btn-wrap').style.display='block';
   }
 }
