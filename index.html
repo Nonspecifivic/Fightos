@@ -25,8 +25,8 @@
   --grn:#28A745;--blu:#1A6FE0;--ora:#C96A00;--pur:#7A35CF;--pink:#C0185A;
   color-scheme:light;
 }}
-[data-theme="dark"]{--acc:#E8FF00;--acc2:#FF3B30;--bg:#0A0A0A;--surf:#141414;--surf2:#1C1C1C;--surf3:#242424;--bdr:rgba(255,255,255,0.06);--bdr2:rgba(255,255,255,0.11);--txt:#F0F0F0;--mut:#444;--mut2:#777;--grn:#00E676;--blu:#4C9FFF;--ora:#FF9F0A;--pur:#BF5FFF;--pink:#FF6B9D;color-scheme:dark;}
-[data-theme="light"]{--acc:#4A7000;--acc2:#CC1A10;--bg:#F2F2F7;--surf:#FFFFFF;--surf2:#F2F2F7;--surf3:#E8E8ED;--bdr:rgba(0,0,0,0.07);--bdr2:rgba(0,0,0,0.13);--txt:#1C1C1E;--mut:#C7C7CC;--mut2:#6C6C70;--grn:#28A745;--blu:#1A6FE0;--ora:#C96A00;--pur:#7A35CF;--pink:#C0185A;color-scheme:light;}
+[data-theme="dark"]{--acc:#E8FF00;--acc2:#FF3B30;--bg:#0A0A0A;--surf:#141414;--surf2:#1C1C1C;--surf3:#242424;--bdr:rgba(255,255,255,0.06);--bdr2:rgba(255,255,255,0.11);--txt:#F0F0F0;--mut:#444;--mut2:#777;--grn:#00E676;--blu:#4C9FFF;--ora:#FF9F0A;--pur:#BF5FFF;--pink:#FF6B9D;--ld-fit:#4C9FFF;--ld-fat:#F2558C;--ld-bar:#3A3A3A;color-scheme:dark;}
+[data-theme="light"]{--acc:#4A7000;--acc2:#CC1A10;--bg:#F2F2F7;--surf:#FFFFFF;--surf2:#F2F2F7;--surf3:#E8E8ED;--bdr:rgba(0,0,0,0.07);--bdr2:rgba(0,0,0,0.13);--txt:#1C1C1E;--mut:#C7C7CC;--mut2:#6C6C70;--grn:#28A745;--blu:#1A6FE0;--ora:#C96A00;--pur:#7A35CF;--pink:#C0185A;--ld-fit:#1A6FE0;--ld-fat:#C0185A;--ld-bar:#D1D1D6;color-scheme:light;}
 html,body{height:100%;background:var(--bg);color:var(--txt);font-family:"DM Sans",sans-serif;font-size:14px;overflow:hidden;-webkit-font-smoothing:antialiased;}
 .app{display:flex;flex-direction:row;height:100vh;width:100%;} /* old rule — overridden by layout CSS below */
 /* TOPBAR */
@@ -1396,6 +1396,20 @@ html,body{
 
 <!-- ==================== TRAINING LOG ==================== -->
 <div class="tab" id="tab-training">
+  <div class="card" id="load-card" style="margin-bottom:10px;display:none">
+    <div class="card-header"><h3>📈 Training load</h3><span class="pill pill-blu" id="load-state"></span></div>
+    <div class="card-body">
+      <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px" id="load-tiles"></div>
+      <div style="display:flex;gap:14px;font-size:11px;color:var(--mut2);margin-bottom:4px" aria-hidden="true">
+        <span><i style="display:inline-block;width:14px;height:2px;background:var(--ld-fit);vertical-align:middle"></i> Fitness (42-day)</span>
+        <span><i style="display:inline-block;width:14px;height:2px;background:var(--ld-fat);vertical-align:middle"></i> Fatigue (7-day)</span>
+        <span><i style="display:inline-block;width:8px;height:10px;background:var(--ld-bar);border-radius:2px;vertical-align:middle"></i> Daily load</span>
+      </div>
+      <div id="load-chart" style="position:relative"></div>
+      <div id="load-note" style="font-size:11px;color:var(--mut2);margin-top:6px"></div>
+      <details style="margin-top:6px"><summary style="font-size:12px;color:var(--mut2);cursor:pointer">Show as a table</summary><table id="load-table" style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px"></table></details>
+    </div>
+  </div>
   <div class="card">
     <div class="card-header"><h3>Log training session</h3></div>
     <div class="card-body">
@@ -4342,7 +4356,86 @@ function toggleTrainingLogView(){
   renderTrainingLog();
 }
 
-function renderTrainingLog(){
+const addDaysStr=(d,n)=>{ const x=new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); };
+// <training-load>
+// Same calculation as the server's api/_lib/load.js (a test keeps them equal).
+function trainingLoadDays(log, from, to){
+  const DATE=/^\d{4}-\d{2}-\d{2}$/, sportOf=t=>String(t||'').split('—')[0].trim().toLowerCase(), r1=x=>Math.round(x*10)/10;
+  const s=(log||[]).filter(x=>x&&DATE.test(x.date||'')&&!x.isMissedDay&&Number(x.dur)>0)
+    .map(x=>({date:x.date,type:x.type||'',minutes:Math.min(Number(x.dur),600),rpe:Number(x.rpe)>=1&&Number(x.rpe)<=10?Number(x.rpe):null}));
+  const rated=s.filter(x=>x.rpe!=null), bySport={};
+  for(const x of rated) (bySport[sportOf(x.type)] ||= []).push(x.rpe);
+  const overall=rated.length?rated.reduce((a,x)=>a+x.rpe,0)/rated.length:6;
+  const daily={}, estimated={};
+  for(const x of s){
+    const own=bySport[sportOf(x.type)];
+    const rpe=x.rpe ?? (own?own.reduce((a,b)=>a+b,0)/own.length:overall);
+    daily[x.date]=(daily[x.date]||0)+x.minutes*rpe;
+    if(x.rpe==null) estimated[x.date]=(estimated[x.date]||0)+1;
+  }
+  const first=Object.keys(daily).sort()[0];
+  if(!first) return [];
+  const earliest=first<from?first:from;
+  const start=earliest<addDaysStr(to,-400)?addDaysStr(to,-400):earliest;
+  let fit=0, fat=0; const out=[];
+  for(let d=start; d<=to; d=addDaysStr(d,1)){
+    const load=daily[d]||0;
+    fit+=(load-fit)/42; fat+=(load-fat)/7;
+    if(d>=from) out.push({date:d,load:Math.round(load),fitness:r1(fit),fatigue:r1(fat),form:r1(fit-fat),estimated:estimated[d]||0});
+  }
+  return out;
+}
+// </training-load>
+
+function renderLoadCard(){
+  const card=document.getElementById('load-card'); if(!card) return;
+  const today=todayStr(), days=trainingLoadDays(getTrainingLog(), addDaysStr(today,-41), today);
+  if(!days.some(d=>d.load)){ card.style.display='none'; return; }
+  card.style.display='block';
+  const t=days.at(-1), sum=n=>days.slice(-n).reduce((a,d)=>a+d.load,0), week=sum(7), avg4=sum(28)/4;
+  const ratio=avg4?week/avg4:null, pct=t.fitness?Math.round(t.form/t.fitness*100):null;
+  const state=pct==null?'':pct<-30?'Very heavy block':pct<-10?'Building':pct<=10?'Steady':'Fresh';
+  document.getElementById('load-state').textContent=state;
+  const tile=(label,val,sub)=>`<div class="stat"><div class="stat-l">${esc(label)}</div><div class="stat-v" style="font-size:20px">${esc(val)}</div><div class="stat-s">${esc(sub)}</div></div>`;
+  document.getElementById('load-tiles').innerHTML=
+    tile('Form',(t.form>0?'+':'')+Math.round(t.form),pct==null?'':`${pct>0?'+':''}${pct}% of fitness`)+
+    tile('This week',week.toLocaleString(userLocale),'load, last 7 days')+
+    tile('vs 4-week avg',ratio==null?'—':`${Math.round(ratio*100)}%`,ratio==null?'':ratio>1.5?'big jump up':ratio<0.8?'well below usual':'within usual range');
+  const est=days.slice(-28).reduce((a,d)=>a+d.estimated,0);
+  document.getElementById('load-note').textContent=`Load is minutes × effort (RPE) for each session.${est?` ${est} session${est>1?'s':''} in the last 4 weeks had no effort rating, so your average for that sport was used.`:''} Form below zero means fatigue is above fitness, which is normal in a training block. Check how sore you are before easing off.`;
+
+  const host=document.getElementById('load-chart');
+  // Redraw at the real width once the tab is laid out or resized
+  if(!host._ro && window.ResizeObserver){ host._ro=new ResizeObserver(()=>{ if(Math.abs((host.clientWidth||0)-(host._w||0))>20) renderLoadCard(); }); host._ro.observe(host); }
+  host._w=host.clientWidth;
+  const W=Math.max(280,host.clientWidth||320), H=180, L=40, R=10, T=10, B=22;
+  const hi=Math.max(...days.map(d=>Math.max(d.load,d.fitness,d.fatigue)))*1.08||1;
+  const n=days.length, step=(W-L-R)/n, X=i=>L+step*(i+.5), Y=v=>T+(H-T-B)*(1-v/hi);
+  const bw=Math.max(2,step-2);
+  const ticks=[0,hi/2/1.08,hi/1.08].map(v=>Math.round(v/50)*50);
+  const line=k=>days.map((d,i)=>`${X(i).toFixed(1)},${Y(d[k]).toFixed(1)}`).join(' ');
+  const di=[0,Math.round((n-1)/2),n-1];
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Training load over the last 6 weeks. Fitness ${Math.round(t.fitness)}, fatigue ${Math.round(t.fatigue)}" style="display:block">
+    ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bdr)"/><text x="${L-6}" y="${Y(v)+3.5}" text-anchor="end" font-size="10" fill="var(--mut2)">${v}</text>`).join('')}
+    ${days.map((d,i)=>d.load?`<path d="M${X(i)-bw/2} ${Y(0)} V${Y(d.load)+Math.min(4,(Y(0)-Y(d.load))/2)} q0 -4 4 -4 h${bw-8>0?bw-8:0} q4 0 4 4 V${Y(0)}z" fill="var(--ld-bar)"/>`:'').join('')}
+    <polyline points="${line('fitness')}" fill="none" stroke="var(--ld-fit)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="${line('fatigue')}" fill="none" stroke="var(--ld-fat)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${di.map((i,k)=>`<text x="${X(i)}" y="${H-5}" text-anchor="${['start','middle','end'][k]}" font-size="10" fill="var(--mut2)">${esc(fmtDateShort(days[i].date))}</text>`).join('')}
+    <g id="load-cross" style="display:none;pointer-events:none"><line y1="${T}" y2="${H-B}" stroke="var(--mut2)"/></g>
+  </svg><div id="load-tip" style="display:none;position:absolute;top:0;pointer-events:none;background:var(--surf3);color:var(--txt);border:1px solid var(--bdr2);border-radius:8px;padding:5px 9px;font-size:12px;white-space:nowrap"></div>`;
+  const svg=host.querySelector('svg'), cross=host.querySelector('#load-cross'), tip=host.querySelector('#load-tip');
+  svg.onpointermove=svg.onpointerdown=e=>{
+    const r=svg.getBoundingClientRect(), i=Math.max(0,Math.min(n-1,Math.floor(((e.clientX-r.left)*W/r.width-L)/step))), d=days[i];
+    cross.style.display='block'; cross.firstChild.setAttribute('x1',X(i)); cross.firstChild.setAttribute('x2',X(i));
+    tip.textContent=`${fmtDateShort(d.date)} · load ${d.load} · fitness ${Math.round(d.fitness)} · fatigue ${Math.round(d.fatigue)}`;
+    tip.style.display='block'; tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,X(i)*r.width/W-tip.offsetWidth/2))+'px';
+  };
+  svg.onpointerleave=()=>{ cross.style.display='none'; tip.style.display='none'; };
+  document.getElementById('load-table').innerHTML='<tr><th style="text-align:left">Day</th><th style="text-align:right">Load</th><th style="text-align:right">Fitness</th><th style="text-align:right">Fatigue</th><th style="text-align:right">Form</th></tr>'+
+    [...days].reverse().map(d=>`<tr style="border-top:1px solid var(--bdr)"><td style="padding:4px 0">${esc(fmtDateShort(d.date))}</td><td style="text-align:right">${d.load}</td><td style="text-align:right">${Math.round(d.fitness)}</td><td style="text-align:right">${Math.round(d.fatigue)}</td><td style="text-align:right">${Math.round(d.form)}</td></tr>`).join('');
+}
+
+function renderTrainingLog(){ try{ renderLoadCard(); }catch(e){}
   const log = sortByDateDesc(getTrainingLog());
   const list = document.getElementById('training-log-list');
   if(!list) return;
