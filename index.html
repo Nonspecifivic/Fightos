@@ -4467,7 +4467,7 @@ function renderWeek(){
   msg.textContent=week.loading?'Reading your calendar…':week.error;
   if(week.calendar==='needs_permission'){
     sum.textContent='';
-    body.innerHTML=`<div style="font-size:13px;line-height:1.6;color:var(--mut2);margin-bottom:8px">Pankra can show your booked CrossFit and judo sessions here and tick them off when Google Health logs them. It needs read-only access to your Google Calendar. Only training events are read, and nothing from your calendar is stored.</div><button class="btn btn-acc btn-full" onclick="connectHub()">Allow calendar access</button>`;
+    body.innerHTML=`<div style="font-size:13px;line-height:1.6;color:var(--mut2);margin-bottom:8px">Pankra can show your booked CrossFit and judo sessions here and tick them off when Google Health logs them. It needs read-only access to your Google Calendar. Only training events are read, and nothing from your calendar is stored.</div><button class="btn btn-acc btn-full" onclick="connectHub(\'calendar\')">Allow calendar access</button>`;
     return;
   }
   const w=week.data; if(!w){ body.innerHTML=''; sum.textContent=''; return; }
@@ -7929,9 +7929,9 @@ async function loadHub({sync=false}={}){
   renderHub();
 }
 
-async function connectHub(){
+async function connectHub(purpose){
   try{
-    const { url } = await hubFetch('connect', { method:'POST', body:{ tz:Intl.DateTimeFormat().resolvedOptions().timeZone } });
+    const { url } = await hubFetch('connect', { method:'POST', body:{ tz:Intl.DateTimeFormat().resolvedOptions().timeZone, ...(purpose==='calendar'&&{purpose}) } });
     window.location.href = url;
   }catch(e){ hub.error=e.message; renderHub(); }
 }
@@ -7951,7 +7951,12 @@ async function handleHubReturn(){
   showTab('trackers');
   const stop = error || (!isSignedIn() && 'Sign in to Pankra, then connect Google Health again');
   if(stop){ hub.loading=false; if(isSignedIn()) await loadHub(); hub.error=stop; renderHub(); return; }
-  try{ await hubFetch('finish', { method:'POST', body:{ grant } }); hub.loading=false; await loadHub(); }
+  try{
+    const d=await hubFetch('finish', { method:'POST', body:{ grant } }); hub.loading=false;
+    // The calendar has its own Google sign-in; after it, go back to the planned week
+    if(d.calendar){ showTab('training'); week.calendar=null; loadWeek(); loadHub(); return; }
+    await loadHub();
+  }
   catch(e){ hub.loading=false; hub.error=e.message; renderHub(); }
 }
 
