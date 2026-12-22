@@ -1945,7 +1945,7 @@ html,body{
     <div class="card-body">
       <div id="wh-hist" style="font-size:13px;line-height:1.6;color:var(--mut2);margin-bottom:10px">Import your Clue download to work out your cycle from your own history.</div>
       <label class="btn btn-ghost btn-full" style="display:flex;justify-content:center;cursor:pointer">Import from Clue (measurements.json)<input type="file" id="clue-file" accept=".json,application/json" style="display:none" onchange="importClue(this)"></label>
-      <div id="wh-hist-msg" role="status" aria-live="polite" style="font-size:12px;color:var(--mut2);margin-top:8px">In Clue: Settings → Download my data. Unzip it and choose measurements.json. Only periods, spotting and symptoms are kept.</div>
+      <div id="wh-hist-msg" role="status" aria-live="polite" style="font-size:12px;color:var(--mut2);margin-top:8px">In Clue: Settings → Download my data. Unzip it and choose measurements.json. Only periods, spotting and symptoms are kept. Days you log below are kept too, and a fresh Clue import never removes them.</div>
     </div>
   </div>
 
@@ -5494,6 +5494,13 @@ function saveWomensLog(){
   const existing = logs.findIndex(l=>l.date===todayStr());
   if(existing>=0) logs[existing]=entry; else logs.unshift(entry);
   try{ localStorage.setItem('fos_womens_log', JSON.stringify(logs.slice(0,90))); debouncedSync(); }catch(e){}
+  // Flow and symptoms also go to the cycle history, so a period logged here moves the cycle on
+  if(isSignedIn()){
+    const msg=document.getElementById('wh-hist-msg');
+    hubFetch('cycle_log',{method:'POST',body:{date:entry.date,flow:entry.flow,symptoms:entry.symptoms}})
+      .then(d=>{ applyCycleHist(d.summary); renderWomensTab(); if(msg) msg.textContent='Today\'s log is in your cycle history.'; })
+      .catch(e=>{ if(msg) msg.textContent='Saved on this device. Cycle history not updated: '+e.message; });
+  }
 
   // Reset form
   document.querySelectorAll('#symptom-tags .tog').forEach(t=>t.classList.remove('on'));
