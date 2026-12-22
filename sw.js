@@ -1,7 +1,10 @@
 // Pankra service worker: shows the coach's notifications and opens the chat.
 // It caches nothing, so the app always loads fresh from the server.
+// The fetch handler below passes everything straight through; Chrome requires one before it offers "Install app".
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', () => {});
 
 self.addEventListener('push', e => {
   let d = {};
