@@ -1413,6 +1413,19 @@ html,body{
     </div>
     <div class="card-body"><div id="week-body" role="list"></div><div id="week-msg" role="status" aria-live="polite" style="font-size:12px;color:var(--mut2);margin-top:6px"></div></div>
   </div>
+  <div class="card" id="run-card" style="margin-bottom:10px">
+    <div class="card-header"><h3>🏃 Coach run suggestion</h3></div>
+    <div class="card-body">
+      <div style="font-size:13px;line-height:1.6;color:var(--mut2);margin-bottom:10px">Your coach looks at your week, training load and recovery, then suggests a run on a day that suits. It keeps your rest day free and adds the run to your training calendar and Google Calendar.</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <label for="run-rest" style="font-size:12px;color:var(--mut2)">Rest day</label>
+        <select id="run-rest" onchange="setRestDay(this.value)" style="max-width:150px"></select>
+        <button class="btn btn-primary" id="run-go" onclick="suggestRun()">Suggest a run</button>
+      </div>
+      <div id="run-body"></div>
+      <div id="run-msg" role="status" aria-live="polite" style="font-size:12px;color:var(--mut2);margin-top:6px"></div>
+    </div>
+  </div>
   <div class="card" id="load-card" style="margin-bottom:10px;display:none">
     <div class="card-header"><h3>📈 Training load</h3><span class="pill pill-blu" id="load-state"></span></div>
     <div class="card-body">
@@ -4492,7 +4505,134 @@ function renderWeek(){
   if(!week.loading&&!week.error) msg.textContent=t.planned?`${t.done} done, ${t.missed} missed, ${t.still_to_come} to come${t.unplanned?`, ${t.unplanned} not planned`:''}. Bookings come from Google Calendar; a session counts as done when you log that sport within 3 hours of it.`:'No training booked in your calendar this week.';
 }
 
-function renderTrainingLog(){ try{ renderLoadCard(); }catch(e){} try{ if(!week.loading&&!week.data&&week.calendar==null) loadWeek(); else renderWeek(); }catch(e){}
+// ── Coach run suggestion: one or two runs in the coming fortnight, rest day kept free ──
+const REST_KEY='pankra_rest_day', RUN_KEY='pankra_run_suggestion';
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let runSug={items:[],summary:'',busy:false,msg:'',status:null};
+function getRestDay(){ try{ const v=localStorage.getItem(REST_KEY); return v==null?0:Math.max(0,Math.min(6,Number(v)||0)); }catch(e){ return 0; } }
+function setRestDay(v){ try{ localStorage.setItem(REST_KEY,String(v)); }catch(e){} runSug={items:[],summary:'',busy:false,msg:'',status:null}; saveRunSug(); renderRunSug(); }
+function saveRunSug(){ try{ sessionStorage.setItem(RUN_KEY,JSON.stringify({items:runSug.items,summary:runSug.summary})); }catch(e){} }
+function loadRunSug(){ try{ const s=JSON.parse(sessionStorage.getItem(RUN_KEY)||'null'); if(s&&Array.isArray(s.items)){ runSug.items=s.items; runSug.summary=s.summary||''; } }catch(e){} }
+
+// What is already planned over the next two weeks, from Google Calendar and her own training calendar
+async function upcomingPlanText(today){
+  const lines=[];
+  if(isSignedIn()){
+    for(const off of [0,1]){
+      try{
+        const d=await hubFetch('week',{query:`&offset=${off}`});
+        if(d.calendar!=='ok'||!d.week) break;
+        d.week.days.forEach(day=>{ if(day.date>=today) day.sessions.forEach(s=>lines.push(`${day.date} ${new Date(day.date+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short'})}: ${s.title||s.sport} ${s.start||''} (${s.minutes} min)${s.status==='done'?' - already done':''}`)); });
+      }catch(e){ break; }
+    }
+  }
+  const end=localDateStr(new Date(Date.now()+14*864e5));
+  calEvents.filter(e=>e.date>=today&&e.date<=end).forEach(e=>lines.push(`${e.date}: ${e.name} (${e.type})`));
+  return lines.length?lines.join('\n'):'Nothing planned yet.';
+}
+
+function parseRunJson(text){
+  const a=text.indexOf('{'), b=text.lastIndexOf('}');
+  if(a<0||b<=a) throw new Error('The coach did not reply with a plan. Try again.');
+  return JSON.parse(text.slice(a,b+1));
+}
+
+// The coach proposes; this code decides what is allowed. Anything on the rest
+// day, in the past or malformed is dropped, whatever the coach said.
+function validRuns(runs,today,rest){
+  const limit=localDateStr(new Date(Date.now()+13*864e5)), nowHm=new Date().toTimeString().slice(0,5), seen=new Set(), out=[];
+  for(const r of Array.isArray(runs)?runs:[]){
+    const date=String(r.date||''), start=String(r.start||''), minutes=Math.round(Number(r.minutes));
+    if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<today||date>limit||seen.has(date)) continue;
+    if(parseDate(date).getDay()===rest) continue;
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)||(date===today&&start<=nowHm)) continue;
+    if(!(minutes>=15&&minutes<=120)) continue;
+    seen.add(date);
+    out.push({date,start,minutes,title:String(r.title||'Easy run').slice(0,60),intensity:['easy','moderate','hard'].includes(r.intensity)?r.intensity:'easy',notes:String(r.notes||'').slice(0,300)});
+  }
+  return out.sort((x,y)=>x.date.localeCompare(y.date)).slice(0,2);
+}
+
+async function suggestRun(){
+  if(runSug.busy) return;
+  runSug.busy=true; runSug.msg='Your coach is looking at your week…'; runSug.status=null; renderRunSug();
+  try{
+    const today=todayStr(), rest=getRestDay();
+    const plan=await upcomingPlanText(today);
+    const prompt=`${buildAthleteContext()}
+
+TASK: Suggest running sessions for this athlete over the next 14 days.
+Today is ${today} (${DAY_NAMES[new Date().getDay()]}). Her weekly rest day is ${DAY_NAMES[rest]}: never schedule anything on a ${DAY_NAMES[rest]}.
+Already planned (Google Calendar and her training calendar):
+${plan}
+
+Rules:
+- Suggest 1 or 2 runs. Choose 2 only if her recent load, soreness, sleep and injuries allow it; if she is injured, sick or very fatigued suggest 1 easy run or none.
+- Put each run on a day that is not the rest day, with a gap before or after hard sessions (wrestling, CrossFit, judo) and at a time that does not clash with anything above.
+- Pick a sensible start time (24h HH:MM) and 20 to 75 minutes. Her sport is wrestling, so runs support conditioning rather than replace mat work.
+- Explain the reason in one sentence in "notes", including the intensity (easy conversational, tempo, intervals).
+
+Reply with JSON only, no other text:
+{"runs":[{"date":"YYYY-MM-DD","start":"HH:MM","minutes":40,"title":"Easy aerobic run","intensity":"easy|moderate|hard","notes":"why this day and effort"}],"summary":"one sentence on how it fits her week"}`;
+    const text=await anthropicCall(prompt,900,null,systemPromptFor('coach'));
+    const d=parseRunJson(text);
+    runSug.items=validRuns(d.runs,today,rest); runSug.summary=String(d.summary||'').slice(0,300);
+    runSug.msg=runSug.items.length?'':`The coach did not find a suitable day this time. That can mean you need the recovery. You can try again later.`;
+    saveRunSug();
+  }catch(e){ runSug.items=[]; runSug.msg=e.message||'Could not get a suggestion.'; }
+  runSug.busy=false; renderRunSug();
+}
+
+async function addRunsToCalendars(){
+  if(!runSug.items.length||runSug.busy) return;
+  runSug.busy=true; runSug.msg='Adding to your calendars…'; renderRunSug();
+  // Training calendar first: it works with no sign-in, and never double-adds
+  let added=0;
+  for(const r of runSug.items){
+    const name='🏃 '+r.title+' · '+r.start;
+    if(!calEvents.some(e=>e.date===r.date&&e.name===name)){ calEvents.push({id:nextEvtId++,name,date:r.date,end:'',type:'training',loc:''}); added++; }
+  }
+  saveCalEvents(); try{ renderCal(); }catch(e){}
+  const status={training:added?`Added ${added} to your training calendar`:'Already in your training calendar',google:'',needsCalendar:false};
+  if(!isSignedIn()){ status.google='Sign in to also add it to Google Calendar.'; }
+  else{
+    let ok=0, dup=0;
+    for(const r of runSug.items){
+      try{
+        const d=await hubFetch('calendar_add',{method:'POST',body:{date:r.date,start:r.start,minutes:r.minutes,title:r.title,description:`${r.notes}\nIntensity: ${r.intensity}\nSuggested by your Pankra coach`.trim()}});
+        if(d.calendar==='not_connected'||d.calendar==='needs_permission'){ status.needsCalendar=d.calendar; break; }
+        if(d.already) dup++; else ok++;
+      }catch(e){ status.google='Google Calendar: '+e.message; break; }
+    }
+    if(status.needsCalendar==='not_connected') status.google='Connect Google Calendar to add runs there too.';
+    else if(status.needsCalendar==='needs_permission') status.google='Pankra needs permission to add events to your Google Calendar.';
+    else if(!status.google) status.google=ok||dup?`Google Calendar: ${ok?`${ok} added`:''}${ok&&dup?', ':''}${dup?`${dup} already there`:''}`:'';
+  }
+  runSug.status=status; runSug.busy=false; runSug.msg=''; renderRunSug();
+}
+
+function renderRunSug(){
+  const sel=document.getElementById('run-rest'); if(!sel) return;
+  if(!sel.options.length) sel.innerHTML=DAY_NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+  sel.value=String(getRestDay());
+  document.getElementById('run-go').disabled=runSug.busy;
+  document.getElementById('run-go').textContent=runSug.items.length?'Suggest a different run':'Suggest a run';
+  document.getElementById('run-msg').textContent=runSug.msg;
+  const body=document.getElementById('run-body'), s=runSug.status;
+  const rows=runSug.items.map(r=>{
+    const label=new Date(`${r.date}T12:00:00`).toLocaleDateString(userLocale,{weekday:'long',day:'numeric',month:'short'});
+    return `<div role="listitem" style="padding:8px 0;border-top:1px solid var(--bdr)"><div style="font-weight:600;font-size:14px">${esc(label)} · ${esc(r.start)} · ${r.minutes} min</div><div style="font-size:13px">${esc(r.title)} <span class="pill pill-blu">${esc(r.intensity)}</span></div>${r.notes?`<div style="font-size:12px;color:var(--mut2);margin-top:2px">${esc(r.notes)}</div>`:''}</div>`;
+  }).join('');
+  let html=rows?`<div role="list">${rows}</div>${runSug.summary?`<div style="font-size:12px;color:var(--mut2);margin:6px 0">${esc(runSug.summary)}</div>`:''}`:'';
+  if(rows&&!s) html+=`<button class="btn btn-primary" style="margin-top:6px" onclick="addRunsToCalendars()" ${runSug.busy?'disabled':''}>Add to my calendars</button>`;
+  if(s){
+    html+=`<div style="font-size:13px;line-height:1.7;margin-top:8px">✓ ${esc(s.training)}${s.google?`<br>${s.needsCalendar?'':'✓ '}${esc(s.google)}`:''}</div>`;
+    if(s.needsCalendar) html+=`<button class="btn btn-primary" style="margin-top:6px" onclick="connectHub('calendar')">${s.needsCalendar==='needs_permission'?'Give permission':'Connect Google Calendar'}</button><div style="font-size:12px;color:var(--mut2);margin-top:4px">After Google sends you back, press Suggest a run again or Add to my calendars.</div>`;
+  }
+  body.innerHTML=html;
+}
+
+function renderTrainingLog(){ try{ if(!runSug.items.length) loadRunSug(); renderRunSug(); }catch(e){} try{ renderLoadCard(); }catch(e){} try{ if(!week.loading&&!week.data&&week.calendar==null) loadWeek(); else renderWeek(); }catch(e){}
   const log = sortByDateDesc(getTrainingLog());
   const list = document.getElementById('training-log-list');
   if(!list) return;
