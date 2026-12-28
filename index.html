@@ -1081,7 +1081,7 @@ html,body{
         </div></div>
       </div>
 
-      <!-- Recovery (AthleteData) -->
+      <!-- Recovery (Google Health, through the hub) -->
       <div id="dash-recovery" style="display:none;margin-bottom:14px">
         <div style="display:flex;justify-content:space-between;align-items:baseline">
           <div class="sec-title">Recovery</div>
@@ -2135,20 +2135,6 @@ html,body{
     </div>
   </div>
 
-  <!-- ── ATHLETEDATA CARD (shown only for the linked account) ── -->
-  <div class="card" id="ad-card" style="display:none">
-    <div class="card-header">
-      <h3>📈 AthleteData</h3>
-      <span id="ad-badge" class="pill pill-grn">Connected ✓</span>
-    </div>
-    <div class="card-body">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div style="font-size:13px;color:var(--mut2);line-height:1.6" id="ad-status"></div>
-        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px;flex-shrink:0" onclick="syncAthleteData({force:true})">↻ Refresh</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ── GOOGLE HEALTH CONNECT CARD ── -->
   <div class="card" id="gfit-connect-card" style="display:none">
     <div class="card-header">
@@ -2915,7 +2901,7 @@ function buildAthleteContext(){
     }
   }catch(e){}
 
-  // ── Recovery and wearable data: AthleteData first, Google Health as fallback ──
+  // ── Recovery and wearable data from Google Health ──
   const adToday = recoveryIsToday();
   const wearSleep = adToday && adData.today.sleep_min ? Math.round(adData.today.sleep_min/6)/10 : gf?.sleep?.hours;
   // One sleep figure for last night: the watch's if there is one, else today's check-in
@@ -4210,7 +4196,7 @@ CORE RULES (apply to every response):
 2. Every recommendation must reference actual numbers from the athlete data — never give generic advice
 3. Be direct and specific — confident coach voice, not a chatbot
 4. Maintain numerical consistency — if you calculate 2,200 kcal, that number stays the same everywhere
-5. Prioritise data: AthleteData > Google Health > manual Pankra logs > profile targets. Exception: logged sessions and RPE are the authority on training load, because wearables under-read wrestling and grappling. Never prescribe rest on a readiness score alone — it needs support from HRV, resting HR, sleep, soreness or RPE
+5. Prioritise data: Google Health (watch, scale, MacroFactor) > manual Pankra logs > profile targets. Exception: logged sessions and RPE are the authority on training load, because wearables under-read wrestling and grappling. Never prescribe rest on a readiness score alone — it needs support from HRV, resting HR, sleep, soreness or RPE
 6. Flag data conflicts only when they would change your advice. Small gaps between a typed-in figure and a measured one are normal (for sleep, anything under 45 minutes): use the measured one without comment
 7. Always factor in the full picture: training load + recovery + nutrition + hydration + comp timeline + cycle phase
 8. When missed training days or injuries are logged, reflect that in load and recovery recommendations
@@ -8063,8 +8049,9 @@ async function loadHub({sync=false}={}){
   }catch(e){ error = e instanceof TypeError ? 'Could not reach the Pankra server. Check your connection' : e.message; }
   if(request !== hubRequest) return;
   hub={ ...hub, google, days, error, loading:false };
-  // Workouts from Google Health, the same sessions AthleteData used to bring in
+  // Workouts and recovery readings from Google Health
   if(cloudLogLoaded && hubSessions) importSessions(hubSessions);
+  syncRecovery({cloudOk:cloudLogLoaded});
   if(week.data) loadWeek();
   // Coaches read gfitLiveData. Where the older Google card isn't in use, fill it from here
   const day=[...days].reverse().find(d=>d.date>=hubDaysAgo(1) && ['resting_hr','sleep_min','steps'].some(k=>d.metrics[k]));
@@ -8216,22 +8203,12 @@ function renderHubChart(){
   document.getElementById('hub-table').innerHTML=`<tr><th style="text-align:left;padding:4px 0">Day</th><th style="text-align:right">${esc(c.name)}</th></tr>`+[...pts].reverse().map(p=>`<tr style="border-top:1px solid var(--bdr)"><td style="padding:5px 0">${esc(fmtDateShort(p.date))}</td><td style="text-align:right">${p.value==null?'No reading':esc(hubFmt(m,p.value))}</td></tr>`).join('');
 }
 
-// ===== ATHLETEDATA (recovery + Renpho) =====
-// Only the linked account gets data; the backend tells everyone else
-// { available:false } and they stay on Google Health. Read-only.
-const AD_CACHE_KEY = 'fos_recovery';
-const AD_MAX_AGE   = 10*60*1000;
-let adData = null, adFetchedAt = 0, adError = '';
-
-function loadCachedRecovery(){
-  try{ const c=JSON.parse(localStorage.getItem(AD_CACHE_KEY)||'null'); if(c){ adData=c.data; adFetchedAt=c.at; } }catch(e){}
-}
-function clearRecovery(){
-  adData=null; adFetchedAt=0; adError='';
-  localStorage.removeItem(AD_CACHE_KEY);
-  renderRecovery();
-}
-
+// ===== RECOVERY (Google Health, through the hub) =====
+// Built from the hub's daily readings: HRV, resting HR and sleep against her
+// 60-day normal, plus weigh-ins from her scale. AthleteData used to supply this.
+let adData = null;
+try{ localStorage.removeItem('fos_recovery'); }catch(e){}
+function clearRecovery(){ adData=null; renderRecovery(); }
 const recoveryIsToday = () => !!adData?.today && adData.as_of===todayStr();
 // Yesterday's readings still help before the watch has synced; older ones don't.
 function recoveryUsable(){
@@ -8239,31 +8216,28 @@ function recoveryUsable(){
   const y=new Date(); y.setDate(y.getDate()-1);
   return adData.as_of >= localDateStr(y);
 }
-const fmtMins = m => m==null ? '—' : `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`;
+const fmtMins = m => m==null ? '—' : `${Math.floor(m/60)}h ${String(Math.round(m%60)).padStart(2,'0')}m`;
 
+function recoveryFromHub(days){
+  if(!days?.length) return null;
+  const val=(d,k)=>d?.metrics?.[k]?.value ?? null, norm=(d,k)=>{ const n=d?.metrics?.[k]?.normal; return n==null?null:Math.round(n); };
+  const day=[...days].reverse().find(d=>d.date>=hubDaysAgo(1) && ['hrv','resting_hr','sleep_min'].some(k=>d.metrics[k]));
+  const body=[...days].reverse().find(d=>d.metrics.weight_kg||d.metrics.body_fat_pct);
+  const today=days.find(d=>d.date===todayStr());
+  return {
+    as_of: day?.date || null,
+    today: day ? { hrv:val(day,'hrv'), hrv_normal:norm(day,'hrv'), resting_hr:val(day,'resting_hr'), resting_hr_normal:norm(day,'resting_hr'),
+      sleep_min:val(day,'sleep_min'), sleep_normal_min:norm(day,'sleep_min'), steps:val(today,'steps'), skin_temp_delta:val(day,'skin_temp_delta') } : null,
+    body: body ? { date:body.date, weight_kg:val(body,'weight_kg'), body_fat_pct:val(body,'body_fat_pct') } : null,
+    week: days.slice(-7).map(d=>({ date:d.date, hrv:val(d,'hrv'), resting_hr:val(d,'resting_hr'), sleep_min:val(d,'sleep_min') })),
+    weights: days.filter(d=>val(d,'weight_kg')!=null).map(d=>({ date:d.date, kg:val(d,'weight_kg') })),
+  };
+}
 // cloudOk: weights are only imported after the cloud log has loaded, so a
-// half-loaded device can never overwrite the full log with just Renpho entries.
-async function syncAthleteData({force=false, cloudOk=false}={}){
-  if(!isSignedIn()) return;
-  if(force || Date.now()-adFetchedAt > AD_MAX_AGE){
-    const userId = ACCT.user?.id;
-    try{
-      const token = await getValidToken();
-      const res = await fetch(`${ACCT.backendUrl||gfitBackendUrl()}/api/health?action=recovery${localStorage.getItem('fos_sessions_imported')?'':'&days=30'}`, { headers:{'Authorization':`Bearer ${token}`} });
-      const d = await res.json().catch(()=>({}));
-      if(ACCT.user?.id !== userId) return; // signed out or switched while loading
-      if(!res.ok){
-        // 400 = backend without this route yet; 401 = session expired
-        adError = res.status===502 ? (d.error||'Sync failed') : '';
-      } else if(!d.available){
-        clearRecovery(); adFetchedAt=Date.now(); return;
-      } else {
-        adData=d; adFetchedAt=Date.now(); adError='';
-        try{ localStorage.setItem(AD_CACHE_KEY, JSON.stringify({data:d, at:adFetchedAt})); }catch(e){}
-      }
-    }catch(e){ adError = adData ? 'Could not reach the server' : ''; }
-  }
-  if(cloudOk && adData){ importRenphoWeights(adData.weights||[]); importSessions(adData.sessions); }
+// half-loaded device can never overwrite the full log with just scale entries.
+function syncRecovery({cloudOk=false}={}){
+  adData=recoveryFromHub(hub.days);
+  if(cloudOk && adData) importScaleWeights(adData.weights);
   renderRecovery();
 }
 
@@ -8276,13 +8250,13 @@ function skipImport(kind, key){
   p.importSkips={...p.importSkips, [kind]:[...new Set([...(p.importSkips?.[kind]||[]), key])].slice(-100)};
   saveProfile(p);
 }
-function importRenphoWeights(weights){
+function importScaleWeights(weights){
   const log = getLogEntries('weight');
   const taken = new Set([...log.map(w=>w.date), ...importSkips('weight')]);
   const profile = loadProfile();
   const perKg = profile?.weightUnit==='lbs' ? 2.20462 : 1;
   const added = weights.filter(w=>!taken.has(w.date))
-    .map(w=>({ id:Number(w.date.replace(/-/g,'')), date:w.date, val:Math.round(w.kg*perKg*10)/10, source:'renpho' }));
+    .map(w=>({ id:Number(w.date.replace(/-/g,'')), date:w.date, val:Math.round(w.kg*perKg*10)/10, source:'google_health' }));
   if(!added.length) return;
   saveLogEntries('weight', sortByDateAsc([...log, ...added]));
   // Same rule as logging by hand: today's weigh-in becomes the current weight
@@ -8332,16 +8306,6 @@ function rateSession(id, rpe){
 }
 
 function renderRecovery(){
-  const card = document.getElementById('ad-card');
-  if(card){
-    card.style.display = adData||adError ? 'block' : 'none';
-    const badge = document.getElementById('ad-badge');
-    badge.textContent = adError ? 'Sync problem' : 'Connected ✓';
-    badge.className   = 'pill ' + (adError ? 'pill-ora' : 'pill-grn');
-    document.getElementById('ad-status').textContent = adError
-      ? `${adError}. Pankra is using Google Health and your logs until this clears, and new sessions won't import.`
-      : adData ? `Readings from ${adData.as_of?fmtDateShort(adData.as_of):'—'} · updated ${new Date(adFetchedAt).toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'})}` : '';
-  }
   const box = document.getElementById('dash-recovery');
   if(!box) return;
   const show = recoveryUsable();
@@ -8355,22 +8319,20 @@ function renderRecovery(){
   document.getElementById('dash-recovery-grid').innerHTML =
     stat('HRV', t.hrv, 'ms', t.hrv_normal?`normal ${t.hrv_normal}`:'', 'grn') +
     stat('Resting HR', t.resting_hr, 'bpm', t.resting_hr_normal?`normal ${t.resting_hr_normal}`:'', 'acc') +
-    stat('Slept', t.sleep_min==null?null:fmtMins(t.sleep_min), '', t.sleep_need_min?`need ${fmtMins(t.sleep_need_min)}`:'', 'blu') +
-    stat('Body fat', b?.body_fat_pct, '%', b?`Renpho · ${fmtDateShort(b.date)}`:'no weigh-in', 'pur');
+    stat('Slept', t.sleep_min==null?null:fmtMins(t.sleep_min), '', t.sleep_normal_min?`normal ${fmtMins(t.sleep_normal_min)}`:'', 'blu') +
+    stat('Body fat', b?.body_fat_pct, '%', b?`scale · ${fmtDateShort(b.date)}`:'no weigh-in', 'pur');
 }
 
 // Recovery block for every coach prompt. Empty when there is nothing recent.
 function recoveryContext(){
   if(!recoveryUsable()) return '';
-  const t=adData.today, r=adData.readiness, b=adData.body;
+  const t=adData.today, b=adData.body;
   const v=(x,u='')=>x==null?'—':x+u;
   const trend=(label,key,f=v)=>`${label} ${(adData.week||[]).map(d=>f(d[key])).join(', ')}`;
-  return `\nRECOVERY DATA (AthleteData, ${recoveryIsToday()?'today':'YESTERDAY — today not synced yet'}):
+  return `\nRECOVERY DATA (Google Health, ${recoveryIsToday()?'today':'YESTERDAY — today not synced yet'}):
   HRV: ${v(t.hrv,'ms')} (60-day normal ${v(t.hrv_normal,'ms')}) | Resting HR: ${v(t.resting_hr,'bpm')} (normal ${v(t.resting_hr_normal,'bpm')})
-  Sleep: ${fmtMins(t.sleep_min)} (need ${fmtMins(t.sleep_need_min)}) | Catch-up sleep owed: ${fmtMins(t.sleep_debt_min)}${t.sleep_debt_min>=300?' or more':''}
-  Steps: ${t.steps==null?'—':fmtNum(t.steps)} | Active calories: ${v(t.active_kcal,' kcal')}`
-  + (r?`\n  AthleteData readiness: ${v(r.score)}/100 (${r.verdict||'—'}; its own advice on planned training: ${r.call||'—'}). General score that cannot see wrestling load — supporting evidence only.`:'')
-  + (b?`\n  Renpho (${b.date}): ${v(b.weight_kg,'kg')} | body fat ${v(b.body_fat_pct,'%')} | muscle ${v(b.muscle_pct,'%')} | water ${v(b.water_pct,'%')} | lean mass ${v(b.lean_mass_kg,'kg')}`:'')
+  Sleep: ${fmtMins(t.sleep_min)} (60-day normal ${fmtMins(t.sleep_normal_min)}) | Steps today: ${t.steps==null?'—':fmtNum(t.steps)}`
+  + (b?`\n  Scale (${b.date}): ${v(b.weight_kg,'kg')} | body fat ${v(b.body_fat_pct,'%')}`:'')
   + `\n  Last 7 days, oldest first: ${trend('HRV','hrv')} | ${trend('Resting HR','resting_hr')} | ${trend('Sleep','sleep_min',fmtMins)}`;
 }
 
@@ -9059,9 +9021,9 @@ async function loadFromCloud(){
     ACCT.lastSynced=new Date().toLocaleTimeString(userLocale,{hour:'2-digit',minute:'2-digit'});
     saveAccountSession(); updateSyncBadge();
     cloudLogLoaded=true;
-    syncAthleteData({cloudOk:true});
+    if(hub.days) syncRecovery({cloudOk:true});
     loadHub();
-  }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); syncAthleteData(); }
+  }catch(e){ console.error('Load from cloud failed',e); updateSyncBadge(false,true); }
 }
 
 async function manualSync(){
@@ -9131,7 +9093,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     }
   }, 3000);
   try{ initTheme(); }catch(e){}
-  try{ loadAccountSession(); updateAccountBtn(); if(isSignedIn()) loadCachedRecovery(); }catch(e){}
+  try{ loadAccountSession(); updateAccountBtn(); }catch(e){}
   try{ loadCalEvents(); }catch(e){}
   waterML = loadWaterToday();
 
@@ -10086,7 +10048,7 @@ function renderDashAIBanner(){
             if(tabId==='mobility')     { try{renderMobilityLog();}catch(e){} }
             if(tabId==='analysis')     { try{renderMatchRecord();renderMatchHistory();}catch(e){} }
             if(tabId==='coach')        { try{renderSavedBriefs();}catch(e){} }
-            if(tabId==='trackers')     { try{syncGoogleFit();syncAthleteData({force:true});await loadHub({sync:true});}catch(e){} }
+            if(tabId==='trackers')     { try{syncGoogleFit();await loadHub({sync:true});}catch(e){} }
           }
         }catch(e){ console.error('PTR refresh error:', e); }
 
