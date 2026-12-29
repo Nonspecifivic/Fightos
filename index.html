@@ -1798,6 +1798,7 @@ html,body{
       <div style="font-size:11px;color:var(--mut2);position:relative" id="w-goal-disp">of 3.5L</div>
     </div>
     <div style="font-size:13px;color:var(--mut2)" id="w-pct">0% of daily goal</div>
+    <div style="font-size:11px;color:var(--mut2);margin-top:3px" id="w-src"></div>
   </div>
 
   <!-- Quick-add preset buttons -->
@@ -2801,8 +2802,7 @@ function buildAthleteContext(){
   const bodyLog    = JSON.parse(localStorage.getItem('fos_body_log')||'[]');
   const foodLog    = JSON.parse(localStorage.getItem('fos_food_log')||'[]');
   const weightLog  = JSON.parse(localStorage.getItem('fos_weight_log')||'[]');
-  const waterML    = loadWaterToday();
-  const waterHist  = JSON.parse(localStorage.getItem('fos_water_history')||'[]');
+  const waterML    = waterToday();
   const calEvents  = JSON.parse(localStorage.getItem('fos_cal_events')||'[]');
   const strLog     = JSON.parse(localStorage.getItem('fos_strength_log')||'[]');
   const mobLog     = JSON.parse(localStorage.getItem('fos_mobility_log')||'[]');
@@ -2843,16 +2843,12 @@ function buildAthleteContext(){
   const avgSleep    = nights.length ? (nights.reduce((a,b)=>a+b,0)/nights.length).toFixed(1) : null;
 
   // ── Nutrition ──
-  const todayFood = foodLog.filter(f=>f.date===today);
-  const tCal = todayFood.reduce((s,f)=>s+(f.cal||0),0);
-  const tPro = todayFood.reduce((s,f)=>s+(f.pro||0),0);
-  const tCarb= todayFood.reduce((s,f)=>s+(f.carb||0),0);
-  const tFat = todayFood.reduce((s,f)=>s+(f.fat||0),0);
+  const fdToday = foodDay(today);
+  const tCal = fdToday?.cal||0, tPro = fdToday?.pro||0, tCarb = fdToday?.carb||0, tFat = fdToday?.fat||0;
   const yday = new Date(now); yday.setDate(yday.getDate()-1);
   const ydStr= `${yday.getFullYear()}-${String(yday.getMonth()+1).padStart(2,'0')}-${String(yday.getDate()).padStart(2,'0')}`;
-  const ydFood = foodLog.filter(f=>f.date===ydStr);
-  const yCal = ydFood.reduce((s,f)=>s+(f.cal||0),0);
-  const yPro = ydFood.reduce((s,f)=>s+(f.pro||0),0);
+  const fdYday = foodDay(ydStr);
+  const yCal = fdYday?.cal||0, yPro = fdYday?.pro||0;
 
   // Compute fresh targets
   const calTarget  = computeCalTarget(profile);
@@ -2862,9 +2858,8 @@ function buildAthleteContext(){
   // ── Hydration ──
   const goalML     = (profile.waterTarget||3.5)*1000;
   const waterPct   = Math.round(waterML/goalML*100);
-  const avgWater   = waterHist.length
-    ? (waterHist.slice(0,7).reduce((s,h)=>s+h.ml,0)/Math.min(7,waterHist.length)/1000).toFixed(1)
-    : null;
+  const prevWater  = [1,2,3,4,5,6,7].map(i=>{ const d=new Date(now); d.setDate(d.getDate()-i); return waterTotal(localDateStr(d)); }).filter(v=>v>0);
+  const avgWater   = prevWater.length ? (prevWater.reduce((a,b)=>a+b,0)/prevWater.length/1000).toFixed(1) : null;
 
   // ── Weight ──
   const wLogSorted = sortByDateAsc(weightLog);
@@ -2966,8 +2961,8 @@ Diet preference: ${profile.diet||'none'} | Cutting adaptation: ${tdeeResult.isCu
 
 ═══ TODAY (${today}) ═══
 Sleep last night: ${sleepTxt} | Soreness: ${soreTxt}
-Nutrition: ${tCal?`${tCal} kcal / ${calTarget} kcal (${Math.round(tCal/calTarget*100)}%) | P:${tPro}g C:${tCarb}g F:${tFat}g`:'not logged yet'}
-Water: ${(waterML/1000).toFixed(1)}L / ${profile.waterTarget||3.5}L (${waterPct}%)
+Nutrition: ${tCal?`${tCal} kcal / ${calTarget} kcal (${Math.round(tCal/calTarget*100)}%) | P:${tPro}g C:${tCarb}g F:${tFat}g${fdToday?.from==='google_health'?' (Google Health food log)':''}`:'not logged yet'}
+Water: ${(waterML/1000).toFixed(1)}L / ${profile.waterTarget||3.5}L (${waterPct}%)${waterGH(today)?` (includes ${(waterGH(today)/1000).toFixed(1)}L from Google Health)`:''}
 ${trackerCtx}
 
 ═══ YESTERDAY (${ydStr}) ═══
@@ -3096,16 +3091,9 @@ function renderNutritionWeekHistory(){
     days.push(localDateStr(d));
   }
 
-  // Aggregate food log by date
+  // One total per day: Google Health's food log when it has the day, else her own entries
   const byDate = {};
-  for(const entry of foodLog){
-    if(!byDate[entry.date]) byDate[entry.date] = {cal:0,pro:0,carb:0,fat:0,count:0};
-    byDate[entry.date].cal  += entry.cal||0;
-    byDate[entry.date].pro  += entry.pro||0;
-    byDate[entry.date].carb += entry.carb||0;
-    byDate[entry.date].fat  += entry.fat||0;
-    byDate[entry.date].count++;
-  }
+  for(const date of days){ const f = foodDay(date); if(f) byDate[date] = f; }
 
   const hasSomeData = days.some(d=>byDate[d]);
   if(!hasSomeData){
@@ -3127,7 +3115,7 @@ function renderNutritionWeekHistory(){
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
         <span style="font-size:12px;font-weight:${isToday?'700':'400'};color:${isToday?'var(--acc)':'var(--txt)'};width:70px;flex-shrink:0">${label}</span>
         <span style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:${barColor}">${fmtNum(d.cal)}</span>
-        <span style="font-size:11px;color:var(--mut2)">kcal${calTarget?' / '+fmtNum(calTarget):''}</span>
+        <span style="font-size:11px;color:var(--mut2)">kcal${calTarget?' / '+fmtNum(calTarget):''}${d.from==='pankra'?'':' · Google Health'}</span>
         <div style="flex:1;height:4px;background:var(--bdr2);border-radius:2px;overflow:hidden">
           <div style="height:100%;width:${pct}%;background:${barColor};border-radius:2px;transition:width .3s"></div>
         </div>
@@ -3158,11 +3146,8 @@ function renderWaterWeekHistory(){
   }
 
   // Today's live data + historical archive
-  const todayML = loadWaterToday();
-  const hist = JSON.parse(localStorage.getItem('fos_water_history')||'[]');
   const histByDate = {};
-  for(const h of hist) histByDate[h.date] = h.ml;
-  if(todayML > 0) histByDate[today] = todayML;
+  for(const d of days) histByDate[d] = waterTotal(d);
 
   const hasSomeData = days.some(d=>histByDate[d]);
   if(!hasSomeData){
@@ -4900,6 +4885,36 @@ function saveSleep(){
 }
 
 // ===== HYDRATION =====
+// ===== FOOD AND WATER FROM GOOGLE HEALTH =====
+// Food comes from MacroFactor through Google Health as one total per day, water from
+// whatever logs drinks into Google Health. Both are read-only here. Google Health's
+// food total is the day's total; typed-in Pankra entries are not added on top unless
+// she turns that on, because the same meals logged twice would count twice.
+const ghValue = (date,key) => hub.days?.find(d=>d.date===date)?.metrics?.[key]?.value ?? null;
+const countManualFood = () => { try{ return localStorage.getItem('fos_count_manual_food')==='1'; }catch(e){ return false; } };
+function setCountManualFood(on){ try{ localStorage.setItem('fos_count_manual_food', on?'1':'0'); }catch(e){} refreshIntakeViews(); }
+function foodDay(date){
+  const m = getLogEntries('food').filter(f=>f.date===date);
+  const sum = k => m.reduce((s,f)=>s+(Number(f[k])||0),0);
+  const manual = m.length ? { cal:sum('cal'), pro:sum('pro'), carb:sum('carb'), fat:sum('fat'), count:m.length } : null;
+  const kcal = ghValue(date,'kcal');
+  const gh = kcal==null ? null : { cal:Math.round(kcal), pro:Math.round(ghValue(date,'protein_g')??0), carb:Math.round(ghValue(date,'carbs_g')??0), fat:Math.round(ghValue(date,'fat_g')??0) };
+  if(gh && manual && countManualFood()) return { cal:gh.cal+manual.cal, pro:gh.pro+manual.pro, carb:gh.carb+manual.carb, fat:gh.fat+manual.fat, count:manual.count, from:'both', gh, manual };
+  if(gh) return { ...gh, count:0, from:'google_health', gh, manual };
+  return manual ? { ...manual, from:'pankra', gh:null, manual } : null;
+}
+const waterGH = date => ghValue(date,'water_ml') || 0;
+// Her own entries plus what Google Health has for the day
+function waterTotal(date){
+  const own = date===todayStr() ? loadWaterToday()
+    : (JSON.parse(localStorage.getItem('fos_water_history')||'[]').find(x=>x.date===date)?.ml || 0);
+  return own + waterGH(date);
+}
+const waterToday = () => waterTotal(todayStr());
+function refreshIntakeViews(){
+  for(const f of [renderWaterDisplay, renderWaterLog, renderWaterWeekHistory, renderFoodLog, renderNutritionWeekHistory, renderDashboard]) try{ f(); }catch(e){}
+}
+
 // ===== WATER / HYDRATION =====
 // Storage format: { date: 'YYYY-MM-DD', entries: [{id, time, ml}] }
 
@@ -4920,7 +4935,7 @@ function loadWaterEntries(){
 
 function saveWaterEntries(entries){
   const total = entries.reduce((s,e)=>s+e.ml, 0);
-  waterML = total;
+  waterML = total + waterGH(todayStr());
   try{
     localStorage.setItem('fos_water_today', JSON.stringify({
       date: todayStr(),
@@ -5034,7 +5049,7 @@ function clearWaterLog(){
 function renderWaterDisplay(){
   const profile = loadProfile()||{};
   const goalML  = (profile.waterTarget||3.5)*1000;
-  waterML       = loadWaterToday();
+  waterML       = waterToday();
   const pct     = Math.min(100, Math.round(waterML/goalML*100));
   const dispEl  = document.getElementById('w-disp');
   const goalEl  = document.getElementById('w-goal-disp');
@@ -5044,6 +5059,8 @@ function renderWaterDisplay(){
   if(goalEl) goalEl.textContent = 'of '+(profile.waterTarget||3.5)+'L';
   if(fillEl) fillEl.style.height = pct+'%';
   if(pctEl)  pctEl.textContent  = pct+'% of daily goal';
+  const srcEl = document.getElementById('w-src'), gh = waterGH(todayStr());
+  if(srcEl) srcEl.textContent = gh ? `${gh>=1000?(gh/1000).toFixed(1)+'L':gh+'ml'} from Google Health · ${(()=>{ const o=loadWaterToday(); return o>=1000?(o/1000).toFixed(1)+'L':o+'ml'; })()} logged here` : '';
 }
 
 function renderWaterLog(){
@@ -5054,12 +5071,17 @@ function renderWaterLog(){
 
   if(clearBtn) clearBtn.style.display = entries.length ? 'block' : 'none';
 
+  const gh = waterGH(todayStr());
+  const ghRow = gh ? `<div class="row" style="align-items:center;gap:8px">
+      <span style="font-size:12px;color:var(--mut2);flex-shrink:0">💚 Today</span>
+      <span style="font-size:13px;font-weight:500;flex:1;color:var(--blu)">${gh>=1000?(gh/1000).toFixed(1)+'L':gh+'ml'}</span>
+      <span style="font-size:11px;color:var(--mut2)">from Google Health · read-only</span></div>` : '';
   if(!entries.length){
-    logEl.innerHTML = '<div class="row" style="color:var(--mut2);font-size:13px">Tap a button above to start logging your hydration.</div>';
+    logEl.innerHTML = ghRow || '<div class="row" style="color:var(--mut2);font-size:13px">Tap a button above to start logging your hydration.</div>';
     return;
   }
 
-  logEl.innerHTML = entries.map(e=>`
+  logEl.innerHTML = ghRow + entries.map(e=>`
     <div class="row" style="align-items:center;gap:8px">
       <span style="font-size:12px;color:var(--mut2);flex-shrink:0">${e.time||'—'}</span>
       <span style="font-size:13px;font-weight:500;flex:1;color:var(--blu)">${e.ml>=1000?(e.ml/1000).toFixed(1)+'L':e.ml+'ml'}</span>
@@ -6858,14 +6880,19 @@ function renderFoodLog(){
   const logEl   = document.getElementById('food-log');
   if(!logEl) return;
 
+  const fd = foodDay(today), gh = fd?.gh, dim = !!gh && !countManualFood();
+  const ghRow = gh ? `<div class="row" style="flex-direction:column;align-items:stretch;gap:4px;background:rgba(0,230,118,.06)">
+      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div class="meal-name">💚 Google Health today <span style="font-size:10px;color:var(--mut2)">MacroFactor · read-only</span></div>
+      <div class="meal-macros">${gh.pro}P · ${gh.carb}C · ${gh.fat}F</div></div><div class="meal-kcal" style="flex-shrink:0">${gh.cal}</div></div>
+      ${todayFood.length?`<label style="font-size:11px;color:var(--mut2);display:flex;gap:6px;align-items:center"><input type="checkbox" ${countManualFood()?'checked':''} onchange="setCountManualFood(this.checked)"> Also count the entries below (otherwise today's total is Google Health's alone)</label>`:''}</div>` : '';
   if(!todayFood.length){
-    logEl.innerHTML='<div class="row" style="color:var(--mut2);font-size:13px">No food logged today — add entries above or import from MacroFactor.</div>';
+    logEl.innerHTML= ghRow || '<div class="row" style="color:var(--mut2);font-size:13px">No food logged today — add entries above or import from MacroFactor.</div>';
     return;
   }
 
   // Find index in full log for each today entry (needed for edit/delete)
-  logEl.innerHTML = todayFood.map(f=>`
-    <div class="row" style="align-items:center;gap:8px">
+  logEl.innerHTML = ghRow + todayFood.map(f=>`
+    <div class="row" style="align-items:center;gap:8px;${dim?'opacity:.55':''}">
       <div style="flex:1;min-width:0">
         <div class="meal-name">${esc(f.name)}${f.source==='macrofactor'?' <span style="font-size:10px;color:var(--mut2)">MF</span>':''}</div>
         <div class="meal-macros">${f.pro||0}P · ${f.carb||0}C · ${f.fat||0}F</div>
@@ -8107,7 +8134,7 @@ const HUB_METRICS = {
   // Already relative: Google compares each night with your usual (30-day median)
   skin_temp_delta:{ name:'Skin temp', unit:'°C', fmt:v=>`${v>0?'+':v<0?'−':'±'}${Math.abs(v).toLocaleString(userLocale,{minimumFractionDigits:1,maximumFractionDigits:2})} °C`, relative:true },
 };
-const HUB_READINGS = { 'daily-heart-rate-variability':'HRV', 'daily-resting-heart-rate':'resting HR', sleep:'sleep', steps:'steps', weight:'weight', 'body-fat':'body fat', 'nutrition-log':'food', 'daily-sleep-temperature-derivations':'skin temperature' };
+const HUB_READINGS = { 'daily-heart-rate-variability':'HRV', 'daily-resting-heart-rate':'resting HR', sleep:'sleep', steps:'steps', weight:'weight', 'body-fat':'body fat', 'nutrition-log':'food', 'hydration-log':'water', 'daily-sleep-temperature-derivations':'skin temperature' };
 const HUB_NORMAL_MIN = 14;
 let hub = { google:null, days:[], loading:false, metric:'hrv', error:'' };
 let hubRequest = 0; // a newer request, or signing out, makes older replies void
@@ -8332,6 +8359,7 @@ function syncRecovery({cloudOk=false}={}){
   if(cloudOk && adData) importScaleWeights(adData.weights);
   renderRecovery();
   try{ renderSleep(); }catch(e){}
+  try{ refreshIntakeViews(); }catch(e){}
 }
 
 // Fills days with no weight entry. Never touches an existing entry, and never
@@ -9098,7 +9126,7 @@ async function loadFromCloud(){
       loadCalEvents(); // the calendar edits its in-memory copy, so refresh it first
       const profile=loadProfile();
       if(profile){ applyProfile(profile); }
-      waterML=loadWaterToday();
+      waterML=waterToday();
       try{ renderDashboard(); }catch(e){}
       try{ renderTrainingLog(); }catch(e){}
       try{ renderCal(); }catch(e){}
@@ -9189,7 +9217,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
   try{ initTheme(); }catch(e){}
   try{ loadAccountSession(); updateAccountBtn(); }catch(e){}
   try{ loadCalEvents(); }catch(e){}
-  waterML = loadWaterToday();
+  waterML = waterToday();
 
   // Pre-fill today's date fields
   const today=todayStr();
@@ -9912,7 +9940,7 @@ function renderDashboard(){
   const curWt      = currentWeight(profile);
   const toCut      = (targetKg && curWt) ? Math.max(0, currentKg(profile) - targetKg).toFixed(1) : null;
 
-  const waterML    = loadWaterToday();
+  const waterML    = waterToday();
   const goalML     = (profile.waterTarget||3.5)*1000;
   const waterPct   = Math.min(100,Math.round(waterML/goalML*100));
   const trainingLog = sortByDateDesc(getTrainingLog());
@@ -9921,10 +9949,9 @@ function renderDashboard(){
   const thisWeek   = trainingLog.filter(s=>{try{const d=parseDate(s.date);return !s.isMissedDay&&d>=weekStart&&d<=now;}catch(e){return false;}});
 
   // Today's food
-  const foodLogAll = JSON.parse(localStorage.getItem('fos_food_log')||'[]');
-  const todayFood  = foodLogAll.filter(f=>f.date===todayStr());
-  const tCalToday  = todayFood.reduce((s,f)=>s+(f.cal||0),0);
-  const tProToday  = todayFood.reduce((s,f)=>s+(f.pro||0),0);
+  const fdDash     = foodDay(todayStr());
+  const tCalToday  = fdDash?.cal||0;
+  const tProToday  = fdDash?.pro||0;
 
   // Body log for readiness
   const bodyLogAll = JSON.parse(localStorage.getItem('fos_body_log')||'[]');
