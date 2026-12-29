@@ -2680,8 +2680,16 @@ const TAB_NAMES = {
 // between Pankra tabs instead of leaving the page.
 let _handlingPopState = false;
 
+// The page she was on, read once at load, so a browser refresh reopens it instead of the dashboard
+const _bootTab = (()=>{ try{
+  const t = (history.state&&history.state.fosTab) || sessionStorage.getItem('fos_last_tab');
+  return t && t!=='dashboard' ? t : null; }catch(e){ return null; } })();
+function startTab(){
+  return _bootTab && document.getElementById('tab-'+_bootTab) ? _bootTab : 'dashboard';
+}
 function showTab(id){
   ensureAppShell();
+  try{ sessionStorage.setItem('fos_last_tab', id); }catch(e){}
   // Activate tab
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   const tab = document.getElementById('tab-'+id);
@@ -8898,7 +8906,7 @@ function handleAccountOAuthCallback(){
         applyProfile(profile); renderNutritionStats(profile); renderWeightStats(profile);
         document.getElementById('onboarding').style.display='none';
         document.getElementById('main-app').style.display='flex';
-        showTab('dashboard'); renderDashAIBanner(); renderCal(); renderTrainingLog();
+        showTab(startTab()); renderDashAIBanner(); renderCal(); renderTrainingLog();
       } else {
         // New user — came from social login, go to onboarding step 1
         obProceedToOnboarding();
@@ -8923,7 +8931,7 @@ function handleAccountOAuthCallback(){
         applyProfile(profile); renderNutritionStats(profile); renderWeightStats(profile);
         document.getElementById('onboarding').style.display='none';
         document.getElementById('main-app').style.display='flex';
-        showTab('dashboard'); renderDashAIBanner(); renderCal(); renderTrainingLog();
+        showTab(startTab()); renderDashAIBanner(); renderCal(); renderTrainingLog();
       } else {
         obProceedToOnboarding();
       }
@@ -9246,8 +9254,9 @@ document.addEventListener('DOMContentLoaded', async ()=>{
       applyProfile(profile);
     }catch(e){ console.error('Profile apply error:',e); }
 
-    // Show app
+    // Show app, on the page she was on before a refresh
     hideOnboarding();
+    if(startTab()!=='dashboard') try{ showTab(startTab()); }catch(e){}
 
     // Render tabs (deferred so UI paints first)
     setTimeout(()=>{
@@ -9381,7 +9390,7 @@ async function obSubmitEmail(){
         renderWeightStats(profile);
         document.getElementById('onboarding').style.display='none';
         document.getElementById('main-app').style.display='flex';
-        showTab('dashboard');
+        showTab(startTab());
         renderDashAIBanner();
         renderCal();
         renderTrainingLog();
