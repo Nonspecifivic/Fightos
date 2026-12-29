@@ -1628,28 +1628,40 @@ html,body{
         <label class="lbl">Injury / pain notes</label>
         <textarea id="injury-notes" placeholder="Describe any pain, niggles, or injuries — location, type (sharp/aching/stiff), when it started..."></textarea>
       </div>
-      <div class="f2 fg">
-        <div><label class="lbl">Sleep quality</label>
-          <select id="sleep-q">
-            <option>Excellent</option>
-            <option>Good</option>
-            <option>Fair</option>
-            <option>Poor</option>
-            <option>Very poor</option>
-          </select>
-        </div>
-        <div><label class="lbl">Sleep duration</label>
-          <div style="display:flex;align-items:center;gap:6px">
-            <input type="number" id="sleep-h-hrs" min="0" max="20" step="1" placeholder="7" style="width:64px;text-align:center">
-            <span style="font-size:13px;color:var(--mut2)">hr</span>
-            <input type="number" id="sleep-h-min" min="0" max="59" step="1" placeholder="30" style="width:64px;text-align:center">
-            <span style="font-size:13px;color:var(--mut2)">min</span>
-          </div>
-          <div style="font-size:10px;color:var(--mut2);margin-top:3px">e.g., 7hr 30 min</div>
-        </div>
-      </div>
       <button class="btn btn-acc btn-full" onclick="saveBodyCheckIn()">SAVE CHECK-IN</button>
     </div>
+  </div>
+  <div class="card" id="sleep-card">
+    <div class="card-header"><h3>😴 Sleep</h3></div>
+    <div class="card-body">
+      <div class="stat-grid" id="sleep-tiles" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px"></div>
+      <div id="sleep-chart" style="margin-bottom:12px"></div>
+      <div class="fg">
+        <label class="lbl" for="sleep-q">How did you feel you slept?</label>
+        <select id="sleep-q">
+          <option>Excellent</option>
+          <option>Good</option>
+          <option>Fair</option>
+          <option>Poor</option>
+          <option>Very poor</option>
+        </select>
+      </div>
+      <div class="fg" id="sleep-manual" style="display:none">
+        <label class="lbl">Sleep duration</label>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input type="number" id="sleep-h-hrs" min="0" max="20" step="1" placeholder="7" style="width:64px;text-align:center" aria-label="Hours slept">
+          <span style="font-size:13px;color:var(--mut2)">hr</span>
+          <input type="number" id="sleep-h-min" min="0" max="59" step="1" placeholder="30" style="width:64px;text-align:center" aria-label="Minutes slept">
+          <span style="font-size:13px;color:var(--mut2)">min</span>
+        </div>
+      </div>
+      <div id="sleep-note" style="font-size:12px;line-height:1.5;color:var(--mut2);margin-bottom:10px"></div>
+      <button class="btn btn-acc btn-full" id="sleep-save" onclick="saveSleep()">SAVE SLEEP</button>
+    </div>
+  </div>
+  <div class="card" id="sleep-log-card">
+    <div class="card-header"><h3>Recent sleep</h3></div>
+    <div id="sleep-log-list"></div>
   </div>
   <div class="card" id="body-log-card">
     <div class="card-header"><h3>Recent body logs</h3></div>
@@ -2827,7 +2839,7 @@ function buildAthleteContext(){
   const body7 = bodyLog.filter(b=>b.date>=localDateStr(weekStart7) && b.date<=today);
   const avgSoreness = body7.length ? (body7.reduce((s,b)=>s+(b.soreness||0),0)/body7.length).toFixed(1) : null;
   const watchNights = recoveryUsable() ? (adData.week||[]).filter(d=>d.sleep_min).map(d=>d.sleep_min/60) : [];
-  const nights      = watchNights.length ? watchNights : body7.filter(b=>b.sleepHours).map(b=>b.sleepHours);
+  const nights      = watchNights.length ? watchNights : lastNights(7).map(sleepNight).filter(n=>n.minutes).map(n=>n.minutes/60);
   const avgSleep    = nights.length ? (nights.reduce((a,b)=>a+b,0)/nights.length).toFixed(1) : null;
 
   // ── Nutrition ──
@@ -2904,11 +2916,12 @@ function buildAthleteContext(){
   // ── Recovery and wearable data from Google Health ──
   const adToday = recoveryIsToday();
   const wearSleep = adToday && adData.today.sleep_min ? Math.round(adData.today.sleep_min/6)/10 : gf?.sleep?.hours;
-  // One sleep figure for last night: the watch's if there is one, else today's check-in
+  // One sleep figure for last night: the watch's if there is one, else what she typed in the Sleep card
+  const tonight = sleepNight(today);
   const sleepTxt = (adToday && adData.today.sleep_min ? fmtMins(adData.today.sleep_min)+' (watch)'
     : wearSleep ? wearSleep+'h (watch)'
-    : todayBody?.sleepHHMM || (todayBody?.sleepHours ? todayBody.sleepHours+'h' : 'not logged today'))
-    + (todayBody?.sleepQuality ? ` – felt: ${todayBody.sleepQuality}` : '');
+    : tonight.minutes!=null ? fmtMins(tonight.minutes) : 'not logged today')
+    + (tonight.quality ? ` – felt: ${tonight.quality}` : '');
   let trackerCtx = recoveryContext();
   if(gf && adToday){
     if(gf.heart_rate?.current) trackerCtx += `\n  Current HR: ${gf.heart_rate.current}bpm`;
@@ -2922,8 +2935,8 @@ function buildAthleteContext(){
   if(gf?.skin_temp_delta!=null) trackerCtx += `\n  Last night's skin temperature: ${gf.skin_temp_delta>0?'+':''}${gf.skin_temp_delta} °C against her usual (Google Health). A rise of about 0.3 °C or more for several nights is typical after ovulation; read it with the cycle notes, never as illness on its own.`;
   if(!trackerCtx) trackerCtx = '\nWEARABLE DATA: not connected — relying on manual logs only';
   // Flag if wearable sleep differs significantly from manually logged sleep
-  if(todayBody?.sleepHours && wearSleep && Math.abs(todayBody.sleepHours - wearSleep) > 0.75){
-    trackerCtx += `\n  ⚠️ Note: wearable sleep (${wearSleep}h) differs from manually logged sleep (${todayBody.sleepHours}h) by more than 45 min — use wearable data as primary`;
+  if(tonight.typedMin!=null && wearSleep && Math.abs(tonight.typedMin/60 - wearSleep) > 0.75){
+    trackerCtx += `\n  ⚠️ Note: wearable sleep (${wearSleep}h) differs from manually logged sleep (${(tonight.typedMin/60).toFixed(1)}h) by more than 45 min — use wearable data as primary`;
   }
 
   // ── Missed training days ──
@@ -3186,6 +3199,7 @@ function renderHydrationTab(){
 }
 
 function renderBodyLog(){
+  try{ renderSleep(); }catch(e){}
   const raw=JSON.parse(localStorage.getItem('fos_body_log')||'[]');
   const log=sortByDateDesc(raw);
   const el=document.getElementById('body-log-list');
@@ -3197,7 +3211,7 @@ function renderBodyLog(){
     return `<div class="row" style="align-items:flex-start;gap:8px">
       <div style="flex:1;min-width:0">
         <div style="font-size:13px;font-weight:500">${fmtDate(b.date)} — Soreness ${b.soreness??'—'}/10</div>
-        <div style="font-size:11px;color:var(--mut2)">Sleep ${b.sleepHHMM||( b.sleepHours ? b.sleepHours+'h' : '?')} · ${b.sleepQuality||''}${b.injuries?' · '+esc(b.injuries.slice(0,40)):''}</div>
+        <div style="font-size:11px;color:var(--mut2)">${[(b.sleepHHMM||b.sleepHours||b.sleepQuality)?`Sleep ${b.sleepHHMM||(b.sleepHours?b.sleepHours+'h':'?')}${b.sleepQuality?' · '+esc(b.sleepQuality):''}`:'', b.injuries?esc(b.injuries.slice(0,40)):''].filter(Boolean).join(' · ')||'No notes'}</div>
       </div>
       <div style="display:flex;gap:4px;flex-shrink:0;align-items:center">
         <span class="pill ${pill}">${label}</span>
@@ -3802,6 +3816,7 @@ const LOG_KEYS = {
   strength: 'fos_strength_log',
   mobility: 'fos_mobility_log',
   body:     'fos_body_log',
+  sleep:    'fos_sleep_log',
   weight:   'fos_weight_log',
   food:     'fos_food_log',
 };
@@ -3828,6 +3843,7 @@ function deleteActivityEntry(type, idOrIdx){
     strength: renderStrengthLog,
     mobility: renderMobilityLog,
     body:     ()=>{ renderBodyLog(); renderDashboard(); },
+    sleep:    ()=>{ renderSleep(); renderDashboard(); },
     weight:   ()=>{ renderWeightChart(); renderDashboard(); },
     food:     ()=>{ renderFoodLog(); renderNutritionStats(); renderNutritionWeekHistory(); renderDashboard(); },
   };
@@ -3879,16 +3895,27 @@ function editActivityEntry(type, idOrIdx){
     extraFields = `
       <div class="f2 fg">
         <div><label class="lbl">Soreness (0–10)</label><input type="number" id="ae-soreness" min="0" max="10" value="${entry.soreness||''}"></div>
-        <div><label class="lbl">Sleep duration</label>
+        ${entry.sleepHours?`<div><label class="lbl">Sleep duration (older entry)</label>
           <div style="display:flex;align-items:center;gap:6px">
             <input type="number" id="ae-sleep-hrs" min="0" max="20" step="1" value="${Math.floor(entry.sleepHours||0)||''}" placeholder="7" style="width:56px;text-align:center">
             <span style="font-size:12px;color:var(--mut2)">hr</span>
             <input type="number" id="ae-sleep-min" min="0" max="59" step="1" value="${Math.round(((entry.sleepHours||0)%1)*60)||''}" placeholder="0" style="width:56px;text-align:center">
             <span style="font-size:12px;color:var(--mut2)">min</span>
           </div>
-        </div>
+        </div>`:''}
       </div>
       <div class="fg"><label class="lbl">Notes / injuries</label><textarea id="ae-injuries" style="min-height:55px">${esc(entry.injuries)}</textarea></div>`;
+  } else if(type==='sleep'){
+    const m=entry.hours!=null?Math.round(entry.hours*60):null;
+    extraFields = `
+      <div class="fg"><label class="lbl">How you felt</label><select id="ae-sleep-q">${['Excellent','Good','Fair','Poor','Very poor'].map(q=>`<option${q===entry.quality?' selected':''}>${q}</option>`).join('')}</select></div>
+      <div class="fg"><label class="lbl">Duration typed in (the watch figure still takes priority)</label>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input type="number" id="ae-sleep-hrs" min="0" max="20" step="1" value="${m!=null?Math.floor(m/60):''}" placeholder="7" style="width:56px;text-align:center">
+          <span style="font-size:12px;color:var(--mut2)">hr</span>
+          <input type="number" id="ae-sleep-min" min="0" max="59" step="1" value="${m!=null?m%60:''}" placeholder="0" style="width:56px;text-align:center">
+          <span style="font-size:12px;color:var(--mut2)">min</span>
+        </div></div>`;
   } else if(type==='weight'){
     extraFields = `<div class="fg"><label class="lbl">Weight</label><input type="number" id="ae-val" step="0.1" value="${entry.val||''}"></div>`;
   } else if(type==='food'){
@@ -3904,7 +3931,7 @@ function editActivityEntry(type, idOrIdx){
       </div>`;
   }
 
-  const typeLabel = {training:'Training session',strength:'Strength session',mobility:'Mobility session',body:'Body check-in',weight:'Weight entry',food:'Food entry'}[type]||type;
+  const typeLabel = {training:'Training session',strength:'Strength session',mobility:'Mobility session',body:'Body check-in',sleep:'Sleep',weight:'Weight entry',food:'Food entry'}[type]||type;
 
   modal.innerHTML = `
     <div style="background:var(--surf);border:1px solid var(--bdr2);border-radius:16px;padding:22px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto">
@@ -3945,11 +3972,19 @@ function saveActivityEdit(type, idOrIdx){
     const editMin = parseInt(g('ae-sleep-min'))||0;
     let sleepHours = entries[i].sleepHours;
     let sleepHHMM  = entries[i].sleepHHMM;
-    if(editHrs > 0 || editMin > 0){
+    if(g('ae-sleep-hrs')!==null && (editHrs > 0 || editMin > 0)){
       sleepHours = Math.round((editHrs + editMin/60) * 10) / 10;
       sleepHHMM  = `${editHrs}h ${editMin}m`;
     }
-    entries[i] = {...entries[i], date, soreness:parseInt(g('ae-soreness'))??entries[i].soreness, sleepHours, sleepHHMM, injuries:g('ae-injuries')};
+    entries[i] = {...entries[i], date, soreness:parseInt(g('ae-soreness'))??entries[i].soreness, injuries:g('ae-injuries')};
+    if(sleepHours!=null){ entries[i].sleepHours=sleepHours; entries[i].sleepHHMM=sleepHHMM; }
+  } else if(type==='sleep'){
+    const sh=parseInt(g('ae-sleep-hrs'))||0, sm=parseInt(g('ae-sleep-min'))||0;
+    const upd={...entries[i], date, quality:g('ae-sleep-q')||entries[i].quality};
+    if(sh>0||sm>0){ upd.hours=Math.round((sh+sm/60)*10)/10; upd.hhmm=`${sh}h ${sm}m`; } else { delete upd.hours; delete upd.hhmm; }
+    entries[i]=upd;
+    // One night per date: an edit that lands on another entry's date replaces it
+    for(let k=entries.length-1;k>=0;k--) if(k!==i && entries[k].date===date) entries.splice(k,1);
   } else if(type==='weight'){
     if(date !== entries[i].date) skipImport('weight', entries[i].date);
     entries[i] = {...entries[i], date, val:parseFloat(g('ae-val'))||entries[i].val};
@@ -3969,6 +4004,7 @@ function saveActivityEdit(type, idOrIdx){
     strength: renderStrengthLog,
     mobility: renderMobilityLog,
     body:     ()=>{ renderBodyLog(); renderDashboard(); },
+    sleep:    ()=>{ renderSleep(); renderDashboard(); },
     weight:   ()=>{ renderWeightChart(); renderDashboard(); },
     food:     ()=>{ renderFoodLog(); renderNutritionStats(); renderNutritionWeekHistory(); renderDashboard(); },
   };
@@ -4776,35 +4812,91 @@ function updateSorenessColor(v){
 }
 function saveBodyCheckIn(){
   const sor = parseInt(document.getElementById('soreness-slider').value)||0;
-  const sleep = document.getElementById('sleep-q').value;
-  const shHrs = parseInt(document.getElementById('sleep-h-hrs')?.value)||0;
-  const shMin = parseInt(document.getElementById('sleep-h-min')?.value)||0;
-  let sleepHours = null;
-  let sleepHHMM  = '';
-  if(shHrs > 0 || shMin > 0){
-    sleepHours = Math.round((shHrs + shMin/60) * 10) / 10;
-    sleepHHMM  = `${shHrs}h ${shMin}m`;
-  }
   // The body map: "Sore: Left knee · Injured: Neck", added to the notes
   const marked = ['tight','sore','injured'].map(k=>{
     const parts=[...document.querySelectorAll('#body-part-tags .body-tag.'+k)].map(t=>t.dataset.part);
     return parts.length ? `${k[0].toUpperCase()+k.slice(1)}: ${parts.join(', ')}` : '';
   }).filter(Boolean).join(' · ');
   const injuries = [marked, document.getElementById('injury-notes')?.value.trim()].filter(Boolean).join(' — ');
-  const entry = { id:Date.now(), date:todayStr(), soreness:sor, sleepQuality:sleep, sleepHours, sleepHHMM, injuries };
+  const entry = { id:Date.now(), date:todayStr(), soreness:sor, injuries };
   const bodyLog = JSON.parse(localStorage.getItem('fos_body_log')||'[]');
   bodyLog.unshift(entry);
   const sortedBody = sortByDateDesc(bodyLog);
   try{ localStorage.setItem('fos_body_log', JSON.stringify(sortedBody.slice(0,365))); debouncedSync(); }catch(e){}
   const injEl=document.getElementById('injury-notes'); if(injEl) injEl.value='';
-  const hrsEl=document.getElementById('sleep-h-hrs'); if(hrsEl) hrsEl.value='';
-  const minEl=document.getElementById('sleep-h-min'); if(minEl) minEl.value='';
   initBodyParts(); // clear the body map
   // Flash confirmation
-  const btn=document.querySelector('#tab-body .btn-acc');
+  const btn=document.querySelector('#tab-body .btn-acc[onclick="saveBodyCheckIn()"]');
   if(btn){ const o=btn.textContent; btn.textContent='✅ SAVED'; setTimeout(()=>btn.textContent=o,1500); }
   renderBodyLog();
   renderDashboard();
+}
+
+// ===== SLEEP =====
+// Its own log. Duration comes from Google Health when it has the night; what she
+// types is the fallback. How she felt is always hers. Check-ins saved before this
+// split still carry sleep fields, so those nights still count.
+function getSleepLog(){ return getLogEntries('sleep'); }
+function sleepNight(date){
+  const e = getSleepLog().find(s=>s.date===date);
+  const old = e ? null : getLogEntries('body').find(b=>b.date===date && (b.sleepHours||b.sleepQuality));
+  const typedHours = e ? e.hours : old?.sleepHours;
+  const typedMin = typedHours!=null ? Math.round(typedHours*60) : null;
+  const w = (adData?.week||[]).find(d=>d.date===date && d.sleep_min);
+  return { date, id:e?.id, quality:e?.quality||old?.sleepQuality||'', typedMin,
+    minutes: w ? w.sleep_min : typedMin, source: w ? 'google_health' : (typedMin!=null ? 'manual' : null) };
+}
+const lastNights = n => [...Array(n)].map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-(n-1-i)); return localDateStr(d); });
+
+function renderSleep(){
+  const tiles=document.getElementById('sleep-tiles'); if(!tiles) return;
+  const today=todayStr(), night=sleepNight(today), norm=adData?.today?.sleep_normal_min;
+  const connected = hub.google && hub.google.status!=='not_connected';
+  const stat=(l,v,s,c)=>`<div class="stat"><div class="stat-l">${l}</div><div class="stat-v ${c}">${v}</div><div class="stat-s">${s}</div></div>`;
+  const diff = night.minutes!=null && norm ? Math.round(night.minutes-norm) : null;
+  tiles.innerHTML =
+    stat('Slept', night.minutes==null?'—':fmtMins(night.minutes), night.source==='google_health'?'Google Health':night.source==='manual'?'typed in':'not in yet','blu') +
+    stat('Vs normal', diff==null?'—':`${diff>0?'+':diff<0?'−':''}${Math.abs(diff)}m`, norm?`normal ${fmtMins(norm)}`:'60-day normal','acc') +
+    stat('Felt', night.quality||'—', night.quality?'your rating':'rate it below','grn');
+  // Seven nights, watch bars solid, typed bars outlined
+  const nights=lastNights(7).map(sleepNight), top=Math.max(norm||0,...nights.map(n=>n.minutes||0),1)*1.1;
+  document.getElementById('sleep-chart').innerHTML=`<div role="img" aria-label="Sleep over the last seven nights" style="display:flex;align-items:flex-end;gap:6px;height:84px;position:relative">`+
+    (norm?`<div style="position:absolute;left:0;right:0;bottom:${(norm/top*100).toFixed(1)}%;border-top:1px dashed var(--mut2);opacity:.5" title="Your normal"></div>`:'')+
+    nights.map(n=>{ const pct=n.minutes?Math.max(4,n.minutes/top*100):0;
+      return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%" title="${esc(fmtDateShort(n.date))}: ${n.minutes?fmtMins(n.minutes):'no data'}">
+        <div style="width:100%;height:${pct}%;border-radius:4px 4px 0 0;${n.source==='google_health'?'background:var(--blu)':n.source==='manual'?'border:1.5px solid var(--blu);background:transparent':'background:var(--bdr)'};${n.minutes?'':'height:3px'}"></div></div>`; }).join('')+`</div>`+
+    `<div style="display:flex;gap:6px;margin-top:4px">`+nights.map(n=>`<div style="flex:1;text-align:center;font-size:10px;color:var(--mut2)">${new Date(n.date+'T12:00:00').toLocaleDateString(userLocale,{weekday:'narrow'})}</div>`).join('')+`</div>`;
+  // Typing the duration is only needed when the watch hasn't supplied it
+  const needTyped = night.source!=='google_health';
+  document.getElementById('sleep-manual').style.display = needTyped ? '' : 'none';
+  const q=document.getElementById('sleep-q'); if(q && night.quality) q.value=night.quality;
+  if(needTyped && night.typedMin!=null){ document.getElementById('sleep-h-hrs').value=Math.floor(night.typedMin/60)||''; document.getElementById('sleep-h-min').value=night.typedMin%60||''; }
+  document.getElementById('sleep-note').textContent =
+    night.source==='google_health' ? 'Duration comes from your watch through Google Health. You only rate how it felt.'
+    : connected ? "Google Health hasn't synced last night yet. Enter it yourself, or come back later: the watch figure takes over when it arrives."
+    : 'Connect Google Health in Trackers to fill the duration in automatically, or enter it here.';
+  // Recent list
+  const list=document.getElementById('sleep-log-list'); if(!list) return;
+  const rows=lastNights(14).reverse().map(sleepNight).filter(n=>n.minutes!=null||n.quality);
+  list.innerHTML = rows.length ? rows.map(n=>`<div class="row" style="align-items:center;gap:8px">
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${esc(fmtDate(n.date))} — ${n.minutes!=null?fmtMins(n.minutes):'duration not logged'}</div>
+      <div style="font-size:11px;color:var(--mut2)">${n.source==='google_health'?'Google Health':n.source==='manual'?'Typed in':''}${n.quality?` · felt ${esc(n.quality.toLowerCase())}`:''}</div></div>
+      ${n.id?`<div style="display:flex;gap:4px;flex-shrink:0"><button aria-label="Edit sleep entry" onclick="editActivityEntry('sleep',${n.id})" style="padding:3px 7px;border-radius:5px;border:1px solid var(--bdr2);background:transparent;color:var(--mut2);font-size:11px;cursor:pointer">✏️</button>
+      <button aria-label="Delete sleep entry" onclick="deleteActivityEntry('sleep',${n.id})" style="padding:3px 7px;border-radius:5px;border:1px solid rgba(255,59,48,.2);background:transparent;color:var(--acc2);font-size:11px;cursor:pointer">✕</button></div>`:''}</div>`).join('')
+    : '<div class="row" style="color:var(--mut2);font-size:13px">No sleep logged yet.</div>';
+}
+
+function saveSleep(){
+  const date=todayStr(), quality=document.getElementById('sleep-q').value;
+  const typing = document.getElementById('sleep-manual').style.display!=='none';
+  const hrs = typing ? parseInt(document.getElementById('sleep-h-hrs').value)||0 : 0;
+  const min = typing ? parseInt(document.getElementById('sleep-h-min').value)||0 : 0;
+  const entry={ id:Date.now(), date, quality };
+  if(hrs>0||min>0){ entry.hours=Math.round((hrs+min/60)*10)/10; entry.hhmm=`${hrs}h ${min}m`; }
+  saveLogEntries('sleep', sortByDateDesc([entry,...getSleepLog().filter(s=>s.date!==date)]).slice(0,365));
+  const btn=document.getElementById('sleep-save');
+  if(btn){ const o=btn.textContent; btn.textContent='✅ SAVED'; setTimeout(()=>btn.textContent=o,1500); }
+  renderSleep(); renderDashboard();
 }
 
 // ===== HYDRATION =====
@@ -8239,6 +8331,7 @@ function syncRecovery({cloudOk=false}={}){
   adData=recoveryFromHub(hub.days);
   if(cloudOk && adData) importScaleWeights(adData.weights);
   renderRecovery();
+  try{ renderSleep(); }catch(e){}
 }
 
 // Fills days with no weight entry. Never touches an existing entry, and never
@@ -8876,6 +8969,7 @@ const SYNC_KEYS = {
   profile:      { key:'fightos_profile',     parse:true  },
   training_log: { key:'fos_training_log',    parse:true  },
   body_log:     { key:'fos_body_log',        parse:true  },
+  sleep_log:    { key:'fos_sleep_log',       parse:true  },
   food_log:     { key:'fos_food_log',        parse:true  },
   weight_log:   { key:'fos_weight_log',      parse:true  },
   water_today:  { key:'fos_water_today',     parse:true  },
